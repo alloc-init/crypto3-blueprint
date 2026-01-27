@@ -1,9 +1,21 @@
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
+
+set(CMAKE_PREFIX_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake/modules")
+find_package(CM)
+
 include(CMConfig)
+include(CMTest)
 include(CMSetupVersion)
 
+cm_workspace(crypto3)
 cm_project(blueprint WORKSPACE_NAME ${CMAKE_WORKSPACE_NAME} LANGUAGES C CXX)
 
 cm_setup_version(VERSION 0.1.0 PREFIX ${CMAKE_WORKSPACE_NAME}_${CURRENT_PROJECT_NAME})
+
+find_package(Boost REQUIRED COMPONENTS
+        container random filesystem log log_setup program_options thread unit_test_framework timer)
+
+add_subdirectory(crypto3)
 
 add_library(${CMAKE_WORKSPACE_NAME}_${CURRENT_PROJECT_NAME} INTERFACE)
 add_library(${CMAKE_WORKSPACE_NAME}::${CURRENT_PROJECT_NAME} ALIAS ${CMAKE_WORKSPACE_NAME}_${CURRENT_PROJECT_NAME})
@@ -25,7 +37,6 @@ target_link_libraries(${CMAKE_WORKSPACE_NAME}_${CURRENT_PROJECT_NAME} INTERFACE
         crypto3::random
         crypto3::hash
 )
-include(CMTest)
 add_tests(test)
 
 if(BUILD_EXAMPLES)
