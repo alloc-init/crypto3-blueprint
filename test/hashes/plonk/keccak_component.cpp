@@ -51,7 +51,7 @@
 #include <nil/blueprint/components/hashes/keccak/keccak_component.hpp>
 
 #include "../../test_plonk_component.hpp"
-#include <nil/crypto3/test_tools/random_test_initializer.hpp>
+#include "../../detail/random_test_initializer.hpp"
 
 template <typename BlueprintFieldType, std::size_t max_blocks = 10>
 void test_keccaks(

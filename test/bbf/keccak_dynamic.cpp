@@ -34,7 +34,7 @@
 #include <nil/crypto3/algebra/curves/alt_bn128.hpp>
 #include <nil/crypto3/hash/keccak.hpp>
 #include <nil/blueprint/bbf/circuit_builder.hpp>
-#include <nil/crypto3/test_tools/random_test_initializer.hpp>
+#include "../detail/random_test_initializer.hpp"
 
 using namespace nil::crypto3;
 using namespace nil::blueprint;
