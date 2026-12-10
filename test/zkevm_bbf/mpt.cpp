@@ -96,16 +96,13 @@ public:
     }
 
     template <typename field_type>
-    void test_zkevm_mpt(
-        std::string data_source,
-        std::size_t max_mpt_size,
-        bool expected_result = true
-    ) {
+    typename mpt_dynamic<field_type, GenerationStage::ASSIGNMENT>::input_type
+    read_mpt_input(const std::string &data_source) {
         boost::property_tree::ptree src_data = load_json_input(data_source);
 
         auto root = zkevm_word_from_string(src_data.get_child("root").data());
 
-        std::vector<mpt_node> nodes;
+        mpt_nodes_vector nodes;
         
 
         boost::property_tree::ptree _nodes = src_data.get_child("nodes");
@@ -128,10 +125,19 @@ public:
         }
 
 
+        return {7, std::move(nodes), root, {}};
+    }
+
+    template <typename field_type>
+    void test_zkevm_mpt(
+        std::string data_source,
+        std::size_t max_mpt_size,
+        bool expected_result = true
+    ) {
         bool result = test_bbf_component<field_type, mpt_dynamic>(
             "mpt_dynamic",         //  Circuit name
-            {} ,                   //  Public input
-            { 7,  nodes, root },         //  Assignment input: rlc_challenge, paths to prove
+            {},
+            read_mpt_input<field_type>(data_source),
             max_mpt_size           //  Maximum size of mpt circuit
         );
         BOOST_CHECK((!check_satisfiability && !generate_proof) || result == expected_result); // Max_rw, Max_mpt
@@ -182,6 +188,15 @@ BOOST_GLOBAL_FIXTURE(zkEVMGlobalFixture);
 
 BOOST_FIXTURE_TEST_SUITE(zkevm_bbf_mpt_leaf, zkEVMMPTTestFixture)
     using field_type = nil::crypto3::algebra::curves::alt_bn128_254::scalar_field_type;
+BOOST_AUTO_TEST_CASE(root_is_public) {
+    circuit_builder<field_type, mpt_dynamic, std::size_t> builder(50);
+    const auto input = read_mpt_input<field_type>("mpt_storage_path_0.json");
+    auto [assignment, component, description] = builder.assign(input);
+    BOOST_REQUIRE(builder.is_satisfied(assignment, {.thread_pool_size = 2}));
+
+    assignment.public_input(0, 1) += 1;
+    BOOST_CHECK(!builder.is_satisfied(assignment, {.thread_pool_size = 2}));
+}
 BOOST_AUTO_TEST_CASE(one_mpt_path) {
     test_zkevm_mpt<field_type>("mpt_storage_path_0.json", 500);
     test_zkevm_mpt<field_type>("mpt_storage_path_1.json", 500);

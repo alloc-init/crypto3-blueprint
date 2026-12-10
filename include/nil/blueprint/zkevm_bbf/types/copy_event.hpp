@@ -47,10 +47,12 @@ namespace nil {
                 returndata = 6,
                 zero = 7
             };
-            std::size_t copy_op_to_num(copy_operand_type copy_op){
+
+            std::size_t copy_op_to_num(copy_operand_type copy_op) {
                 return std::size_t(copy_op);
             }
-            std::string copy_op_to_string(copy_operand_type copy_op){
+
+            std::string copy_op_to_string(copy_operand_type copy_op) {
                 switch (copy_op) {
                     case copy_operand_type::padding: return "padding";
                     case copy_operand_type::memory: return "memory";
@@ -63,10 +65,11 @@ namespace nil {
                     default: return "unknown";
                 }
             }
+
             static constexpr std::size_t copy_operand_types_amount = 8;
 
 
-            struct copied_data_item{
+            struct copied_data_item {
                 rw_operation_type op;
                 std::size_t context_id;
                 zkevm_word_type address;
@@ -75,51 +78,51 @@ namespace nil {
                 zkevm_word_type value;
             };
 
-            struct copy_event{
+            struct copy_event {
                 using zkevm_word_type = nil::blueprint::zkevm_word_type;
 
-                copy_operand_type   source_type;
-                zkevm_word_type     source_id;
-                std::size_t         src_counter_1; // Before copy reading
-                std::size_t         src_counter_2;
-                copy_operand_type   destination_type;
-                zkevm_word_type     destination_id;
-                std::size_t         dst_counter_1; // Before copy writing
-                std::size_t         dst_counter_2;
-                std::size_t         length;
+                copy_operand_type source_type;
+                zkevm_word_type source_id;
+                std::size_t src_counter_1; // Before copy reading
+                std::size_t src_counter_2;
+                copy_operand_type destination_type;
+                zkevm_word_type destination_id;
+                std::size_t dst_counter_1; // Before copy writing
+                std::size_t dst_counter_2;
+                std::size_t length;
 
                 std::size_t get_op(std::size_t i) const {
-                    if( bytes.size() != 0 ) return std::size_t(rw_operation_type::memory);
+                    if (bytes.size() != 0) return std::size_t(rw_operation_type::memory);
                     BOOST_ASSERT(i < values.size());
                     return std::size_t(values[i].op);
                 }
 
                 zkevm_word_type get_address(std::size_t i) const {
-                    if( bytes.size() != 0 ) return 0;
+                    if (bytes.size() != 0) return 0;
                     BOOST_ASSERT(i < values.size());
                     return values[i].address;
                 }
 
                 std::size_t get_field_type(std::size_t i) const {
-                    if( bytes.size() != 0 ) return 0;
+                    if (bytes.size() != 0) return 0;
                     BOOST_ASSERT(i < values.size());
                     return std::size_t(values[i].field_type);
                 }
 
                 zkevm_word_type get_key(std::size_t i) const {
-                    if( bytes.size() != 0 ) return 0;
+                    if (bytes.size() != 0) return 0;
                     BOOST_ASSERT(i < values.size());
                     return values[i].key;
                 }
 
-                const std::size_t get_context_id(std::size_t i) const{
-                    if( bytes.size() != 0 ) return 0;
+                const std::size_t get_context_id(std::size_t i) const {
+                    if (bytes.size() != 0) return 0;
                     return values[i].context_id;
                 }
 
                 zkevm_word_type get_value(std::size_t i) const {
-                    BOOST_ASSERT( bytes.size() == 0 || values.size() == 0);
-                    if( bytes.size() != 0 ) {
+                    BOOST_ASSERT(bytes.size() == 0 || values.size() == 0);
+                    if (bytes.size() != 0) {
                         BOOST_ASSERT(i < bytes.size());
                         return bytes[i];
                     }
@@ -127,7 +130,7 @@ namespace nil {
                     return values[i].value;
                 }
 
-                const std::vector<std::uint8_t> &get_bytes() const{
+                const std::vector<std::uint8_t> &get_bytes() const {
                     return bytes;
                 }
 
@@ -135,13 +138,14 @@ namespace nil {
                     bytes.push_back(byte);
                 }
 
-                void push_data(copied_data_item data){
+                void push_data(copied_data_item data) {
                     values.push_back(data);
                 }
 
                 std::size_t size() const {
                     return bytes.size() == 0 ? values.size() : bytes.size();
                 }
+
             protected:
                 std::vector<std::uint8_t> bytes;
                 std::vector<copied_data_item> values;
@@ -153,7 +157,7 @@ namespace nil {
                 std::size_t rw_counter,
                 zkevm_word_type hash_value,
                 std::size_t length
-            ){
+            ) {
                 copy_event cpy;
                 cpy.source_type = copy_operand_type::memory;
                 cpy.source_id = call_id;
@@ -172,7 +176,7 @@ namespace nil {
                 std::size_t offset,
                 std::size_t rw_counter,
                 std::size_t length
-            ){
+            ) {
                 copy_event cpy;
                 cpy.source_type = copy_operand_type::memory;
                 cpy.source_id = call_id;
@@ -192,7 +196,7 @@ namespace nil {
                 std::size_t callee_id,
                 std::size_t rw_counter,
                 std::size_t length
-            ){
+            ) {
                 copy_event cpy;
                 cpy.source_type = copy_operand_type::returndata;
                 cpy.source_id = callee_id;
@@ -212,7 +216,7 @@ namespace nil {
                 std::size_t dst_address,
                 std::size_t rw_counter,
                 std::size_t length
-            ){
+            ) {
                 copy_event cpy;
 
                 cpy.source_type = copy_operand_type::calldata;
@@ -234,7 +238,7 @@ namespace nil {
                 std::size_t callee_id,
                 std::size_t args_offset,
                 std::size_t args_length
-            ){
+            ) {
                 copy_event cpy;
                 cpy.source_type = copy_operand_type::memory;
                 cpy.source_id = caller_id;
@@ -255,7 +259,7 @@ namespace nil {
                 std::size_t dest_offset,
                 std::size_t rw_counter,
                 std::size_t length
-            ){
+            ) {
                 copy_event cpy;
                 cpy.source_type = copy_operand_type::returndata;
                 cpy.source_id = lastcall_id;
@@ -269,7 +273,7 @@ namespace nil {
                 return cpy;
             }
 
-            copy_event memcpy_copy_event(){
+            copy_event memcpy_copy_event() {
                 copy_event cpy;
                 return cpy;
             }
@@ -281,7 +285,7 @@ namespace nil {
                 std::size_t dst_offset,
                 std::size_t rw_counter,
                 std::size_t length
-            ){
+            ) {
                 copy_event cpy;
                 cpy.source_type = copy_operand_type::bytecode;
                 cpy.source_id = bytecode_hash;
@@ -300,7 +304,7 @@ namespace nil {
                 std::size_t offset,
                 std::size_t rw_counter,
                 std::size_t length
-            ){
+            ) {
                 copy_event cpy;
                 cpy.source_type = copy_operand_type::zero;
                 cpy.source_id = 0; // No source id for zero

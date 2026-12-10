@@ -49,13 +49,12 @@ namespace nil {
                     hmac_component(blueprint<FieldType> &bp,
                                    const block_variable<FieldType> &key,
                                    const block_variable<FieldType> &message,
-                                   const typename Hash2::hash_variable_type &output) :
-                        component<FieldType>(bp) {
+                                   const typename Hash2::hash_variable_type &output) : component<FieldType>(bp) {
                         assert(Hash1::get_block_len() == Hash2::get_block_len());
                         assert(Hash1::get_block_len() == 0 || key.block_size <= Hash1::get_block_len());
 
                         std::size_t padded_key_size =
-                            (Hash1::get_block_len() != 0 ? Hash1::get_block_len() : key.block_size);
+                                (Hash1::get_block_len() != 0 ? Hash1::get_block_len() : key.block_size);
                         zero.allocate(bp);
                         blueprint_variable_vector<FieldType> padding(padded_key_size - key.block_size, zero);
                         padded_key.reserve(padded_key_size);
@@ -95,7 +94,7 @@ namespace nil {
                         assert(Hash1::get_block_len() == 0 || key.size() <= Hash1::get_block_len());
 
                         std::size_t padded_key_size =
-                            (Hash1::get_block_len() != 0 ? Hash1::get_block_len() : key.size());
+                                (Hash1::get_block_len() != 0 ? Hash1::get_block_len() : key.size());
 
                         std::vector<bool> padded_key;
                         padded_key.reserve(padded_key_size);
@@ -167,9 +166,9 @@ namespace nil {
                         return bits;
                     }
                 };
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_HMAC_COMPONENT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_HMAC_COMPONENT_HPP

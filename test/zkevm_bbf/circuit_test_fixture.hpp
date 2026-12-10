@@ -24,13 +24,16 @@
 
 #pragma once
 
+#include <chrono>
+#include <initializer_list>
+
 #include <nil/crypto3/algebra/random_element.hpp>
 
 #include <nil/crypto3/hash/algorithm/hash.hpp>
 #include <nil/crypto3/hash/keccak.hpp>
 #include <nil/crypto3/zk/snark/arithmetization/plonk/params.hpp>
 
-#include <nil/crypto3/bench/scoped_profiler.hpp>
+#include <nil/blueprint/zkevm_bbf/util/scoped_profiler.hpp>
 #include <nil/blueprint/blueprint/plonk/circuit.hpp>
 #include <nil/blueprint/blueprint/plonk/assignment.hpp>
 
@@ -40,7 +43,11 @@
 #include <nil/crypto3/zk/snark/systems/plonk/placeholder/preprocessor.hpp>
 #include <nil/blueprint/bbf/circuit_builder.hpp>
 
+#if __has_include(<nil/crypto3/math/polynomial/types/polymorphic_polynomial_dfs.hpp>)
+#include <nil/crypto3/math/polynomial/types/polymorphic_polynomial_dfs.hpp>
+#else
 #include <nil/crypto3/math/polynomial/polymorphic_polynomial_dfs.hpp>
+#endif
 
 #include <nil/blueprint/utils/constraint_system_stat.hpp>
 #include <boost/algorithm/string.hpp>
@@ -161,6 +168,8 @@ struct l1_size_restrictions{
     std::size_t max_zkevm_rows;
     std::size_t max_zkevm_small_field_rows = 0;
     std::size_t max_exp_rows;
+    std::size_t max_small_field_exponentiation_steps = 0;
+    std::size_t max_small_field_read_write_rows = 0;
     std::size_t max_state = 500;
     std::size_t max_bytecodes_amount = 50;
     std::size_t max_mpt;
@@ -176,12 +185,16 @@ std::vector<std::uint8_t> hex_string_to_bytes(std::string const &hex_string) {
 }
 
 template<typename FieldType>
+using proof_public_input = std::vector<std::vector<typename FieldType::value_type>>;
+
+template<typename FieldType>
 bool check_proof(
     const nil::blueprint::circuit<
         zk::snark::plonk_constraint_system<typename FieldType::small_subfield>> &bp,
     const crypto3::zk::snark::plonk_assignment_table<typename FieldType::small_subfield>
         &assignment,
-    const zk::snark::plonk_table_description<typename FieldType::small_subfield> &desc) {
+    const zk::snark::plonk_table_description<typename FieldType::small_subfield> &desc,
+    std::initializer_list<std::pair<proof_public_input<FieldType>, bool>> public_input_checks = {}) {
     using SmallFieldType = typename FieldType::small_subfield;
 
     std::size_t max_step = std::getenv("NIL_CO3_TEST_MAX_STEP")
@@ -226,6 +239,17 @@ bool check_proof(
         grinding_bits != 0, grinding_bits);
     lpc_scheme_type lpc_scheme(fri_params);
 
+    using timer = std::chrono::steady_clock;
+    const bool report_timings = std::getenv("NIL_CO3_TEST_TIMINGS") != nullptr;
+    auto stage_start = timer::now();
+    auto record_time = [&](const char *name) {
+        if (report_timings) {
+            const auto now = timer::now();
+            const auto ms = std::chrono::duration<double, std::milli>(now - stage_start).count();
+            std::cout << name << "_ms=" << ms << '\n';
+            stage_start = now;
+        }
+    };
     SCOPED_LOG("Public preprocessor");
     typename nil::crypto3::zk::snark::placeholder_public_preprocessor<
         SmallFieldType, lpc_placeholder_params_type>::preprocessed_data_type
@@ -236,6 +260,7 @@ bool check_proof(
                                                       lpc_scheme,
                                                       max_quotient_poly_chunks);
 
+    record_time("public_preprocess");
     SCOPED_LOG("Private preprocessor");
     typename nil::crypto3::zk::snark::placeholder_private_preprocessor<
         SmallFieldType, lpc_placeholder_params_type>::preprocessed_data_type
@@ -245,21 +270,41 @@ bool check_proof(
                 lpc_placeholder_params_type>::process(bp, assignment.private_table(),
                                                       desc);
 
+    record_time("private_preprocess");
     SCOPED_LOG("Prover");
     auto lpc_proof = nil::crypto3::zk::snark::
         placeholder_prover<FieldType, lpc_placeholder_params_type>::process(
             lpc_preprocessed_public_data, std::move(lpc_preprocessed_private_data), desc,
             bp, lpc_scheme);
 
-    // We must not use the same instance of lpc_scheme.
-    lpc_scheme_type verifier_lpc_scheme(fri_params);
-
+    record_time("prove");
     SCOPED_LOG("Verifier");
-    bool verifier_res = nil::crypto3::zk::snark::
-        placeholder_verifier<FieldType, lpc_placeholder_params_type>::process(
-            *lpc_preprocessed_public_data.common_data, lpc_proof, desc, bp,
-            verifier_lpc_scheme);
-    return verifier_res;
+    using verifier_type = zk::snark::placeholder_verifier<FieldType, lpc_placeholder_params_type>;
+    const auto &common_data = *lpc_preprocessed_public_data.common_data;
+    if (public_input_checks.size() != 0) {
+        if constexpr (requires(lpc_scheme_type &scheme, const proof_public_input<FieldType> &inputs) {
+            verifier_type::process(common_data, lpc_proof, desc, bp, scheme, inputs);
+        }) {
+            bool passed = true;
+            for (const auto &[inputs, expected] : public_input_checks) {
+                lpc_scheme_type verifier_lpc_scheme(fri_params);
+                const bool verified = verifier_type::process(common_data, lpc_proof, desc, bp,
+                                                             verifier_lpc_scheme, inputs);
+                record_time(expected ? "verify_expected" : "verify_altered");
+                BOOST_CHECK_EQUAL(verified, expected);
+                passed = passed && (verified == expected);
+            }
+            return passed;
+        }
+        BOOST_ERROR("This test requires a Core verifier that checks explicit public inputs");
+        return false;
+    }
+
+    // The verifier requires a fresh commitment scheme instance.
+    lpc_scheme_type verifier_lpc_scheme(fri_params);
+    const bool verified = verifier_type::process(common_data, lpc_proof, desc, bp, verifier_lpc_scheme);
+    record_time("verify");
+    return verified;
 }
 
 class CircuitTestFixture {

@@ -45,8 +45,7 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class flexible_swap<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, BlueprintFieldType>
-                : public plonk_component<BlueprintFieldType> {
-
+                    : public plonk_component<BlueprintFieldType> {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -85,7 +84,7 @@ namespace nil {
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
 
                 struct input_type {
-	                std::array<var, 3> inp; // the array of pairs of elements
+                    std::array<var, 3> inp; // the array of pairs of elements
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         std::vector<std::reference_wrapper<var>> result;
@@ -97,7 +96,7 @@ namespace nil {
                 };
 
                 struct result_type {
-		            std::array<var, 2> output; // the array with possibly swapped elements
+                    std::array<var, 2> output; // the array with possibly swapped elements
 
                     result_type(const flexible_swap &component, std::size_t start_row_index) {
                         output[0] = var(component.W(3), start_row_index, false);
@@ -113,39 +112,39 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit flexible_swap(ContainerType witness, std::size_t _n) :
-                    component_type(witness, {}, {}, get_manifest()) {};
+                explicit flexible_swap(ContainerType witness, std::size_t _n) : component_type(
+                    witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 flexible_swap(WitnessContainerType witness, ConstantContainerType constant,
-                         PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()){};
+                              PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 flexible_swap(
                     std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest())
-                    {};
+                    public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename BlueprintFieldType>
             using plonk_flexible_swap =
-                flexible_swap<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                               BlueprintFieldType>;
+            flexible_swap<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                BlueprintFieldType>;
 
             template<typename BlueprintFieldType>
             typename plonk_flexible_swap<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_flexible_swap<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_swap<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = plonk_flexible_swap<BlueprintFieldType>;
                 using value_type = typename BlueprintFieldType::value_type;
                 auto b = var_value(assignment, instance_input.inp[0]);
@@ -155,20 +154,19 @@ namespace nil {
                 assignment.witness(component.W(0), start_row_index) = b;
                 assignment.witness(component.W(1), start_row_index) = c;
                 assignment.witness(component.W(2), start_row_index) = d;
-                assignment.witness(component.W(3), start_row_index) = b == 0? c: d;
-                assignment.witness(component.W(4), start_row_index) = b == 0? d: c;
+                assignment.witness(component.W(3), start_row_index) = b == 0 ? c : d;
+                assignment.witness(component.W(4), start_row_index) = b == 0 ? d : c;
                 return typename component_type::result_type(component, start_row_index);
-	        }
+            }
 
             template<typename BlueprintFieldType>
             typename plonk_flexible_swap<BlueprintFieldType>::result_type generate_empty_assignments(
                 const plonk_flexible_swap<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_swap<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = plonk_flexible_swap<BlueprintFieldType>;
                 using value_type = typename BlueprintFieldType::value_type;
                 auto b = var_value(assignment, instance_input.inp[0]);
@@ -178,19 +176,19 @@ namespace nil {
                 assignment.witness(component.W(0), start_row_index) = b;
                 assignment.witness(component.W(1), start_row_index) = c;
                 assignment.witness(component.W(2), start_row_index) = d;
-                assignment.witness(component.W(3), start_row_index) = b == 0? c: d;
-                assignment.witness(component.W(4), start_row_index) = b == 0? d: c;
+                assignment.witness(component.W(3), start_row_index) = b == 0 ? c : d;
+                assignment.witness(component.W(4), start_row_index) = b == 0 ? d : c;
                 return typename component_type::result_type(component, start_row_index);
-	        }
+            }
 
             template<typename BlueprintFieldType>
             std::size_t generate_gates(
                 const plonk_flexible_swap<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_swap<BlueprintFieldType>::input_type
-                    &instance_input
+                &instance_input
             ) {
                 using component_type = plonk_flexible_swap<BlueprintFieldType>;
                 using var = typename component_type::var;
@@ -199,14 +197,14 @@ namespace nil {
                 std::vector<constraint_type> constraints;
 
                 var input_b_var = var(component.W(0), 0, true),
-                    input_c_var = var(component.W(1), 0, true),
-                    input_d_var = var(component.W(2), 0, true),
-                    output0_var = var(component.W(3), 0, true),
-                    output1_var = var(component.W(4), 0, true);
+                        input_c_var = var(component.W(1), 0, true),
+                        input_d_var = var(component.W(2), 0, true),
+                        output0_var = var(component.W(3), 0, true),
+                        output1_var = var(component.W(4), 0, true);
 
                 constraints.emplace_back(input_b_var * (input_b_var - 1));
-                constraints.emplace_back(output0_var - ((1-input_b_var) * input_c_var + input_b_var * input_d_var));
-                constraints.emplace_back(output1_var - ((1-input_b_var) * input_d_var + input_b_var * input_c_var));
+                constraints.emplace_back(output0_var - ((1 - input_b_var) * input_c_var + input_b_var * input_d_var));
+                constraints.emplace_back(output1_var - ((1 - input_b_var) * input_d_var + input_b_var * input_c_var));
 
                 return bp.add_gate(constraints);
             }
@@ -216,11 +214,10 @@ namespace nil {
                 const plonk_flexible_swap<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_swap<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using component_type = plonk_flexible_swap<BlueprintFieldType>;
                 using var = typename component_type::var;
 
@@ -237,9 +234,9 @@ namespace nil {
                 const plonk_flexible_swap<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_swap<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index
             ) {
                 using component_type = plonk_flexible_swap<BlueprintFieldType>;
@@ -251,8 +248,8 @@ namespace nil {
 
                 return typename component_type::result_type(component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FLEXIBLE_swap_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FLEXIBLE_swap_HPP

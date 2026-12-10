@@ -23,9 +23,9 @@
 //---------------------------------------------------------------------------//
 #pragma once
 
-#include<nil/blueprint/zkevm_bbf/types/short_rw_operation.hpp>
+#include <nil/blueprint/zkevm_bbf/types/short_rw_operation.hpp>
 
-namespace nil::blueprint::bbf::zkevm_small_field{
+namespace nil::blueprint::bbf::zkevm_small_field {
     template<typename FieldType, GenerationStage stage>
     class rw_256_table_instance : public generic_component<FieldType, stage> {
         using typename generic_component<FieldType, stage>::context_type;
@@ -34,26 +34,30 @@ namespace nil::blueprint::bbf::zkevm_small_field{
         using generic_component<FieldType, stage>::constrain;
         using generic_component<FieldType, stage>::lookup;
         using generic_component<FieldType, stage>::lookup_table;
+
     public:
-        using typename generic_component<FieldType,stage>::TYPE;
-        using input_type = typename std::conditional<stage==GenerationStage::ASSIGNMENT, short_rw_operations_vector, std::nullptr_t>::type;
-        using integral_type =  boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<257>>;
+        using typename generic_component<FieldType, stage>::TYPE;
+        using input_type = typename std::conditional<stage == GenerationStage::ASSIGNMENT, short_rw_operations_vector,
+            std::nullptr_t>::type;
+        using integral_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<
+            257>>;
+
     protected:
-        std::size_t start;                              // first index used in rw_trace building
-        std::size_t end;                                // last assigned operation in rw_trace
-        std::size_t max_rw_size;                        // rows_amount
+        std::size_t start; // first index used in rw_trace building
+        std::size_t end; // last assigned operation in rw_trace
+        std::size_t max_rw_size; // rows_amount
     public:
         // rw_table_256
-        std::vector<TYPE> op;                           // stack, call_context
-        std::vector<TYPE> id;                           // 2 chunks fitted in field element less than 2^25
-        std::vector<TYPE> address;                      // < 1024
-        std::vector<TYPE> rw_id;                        // 2 chunks fitted in field element less than 2^25
-        std::vector<TYPE> is_write;                     // bool
-        std::vector<std::array<TYPE, 16>> value;        // 16 chunks
-        std::vector<TYPE> internal_counter;             // 2  chunks fitted in field element less than 2^25
-        std::vector<TYPE> is_filled;                    // bool
+        std::vector<TYPE> op; // stack, call_context
+        std::vector<TYPE> id; // 2 chunks fitted in field element less than 2^25
+        std::vector<TYPE> address; // < 1024
+        std::vector<TYPE> rw_id; // 2 chunks fitted in field element less than 2^25
+        std::vector<TYPE> is_write; // bool
+        std::vector<std::array<TYPE, 16>> value; // 16 chunks
+        std::vector<TYPE> internal_counter; // 2  chunks fitted in field element less than 2^25
+        std::vector<TYPE> is_filled; // bool
 
-        static std::size_t get_witness_amount(){
+        static std::size_t get_witness_amount() {
             return 21;
         }
 
@@ -74,7 +78,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             const input_type &input,
             std::size_t _max_rw_size,
             std::size_t _start
-        ) :generic_component<FieldType,stage>(context_object),
+        ) : generic_component<FieldType, stage>(context_object),
             max_rw_size(_max_rw_size),
             start(_start),
             op(max_rw_size),
@@ -84,17 +88,16 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             is_write(max_rw_size),
             value(max_rw_size),
             internal_counter(max_rw_size),
-            is_filled(max_rw_size)
-        {
-            if constexpr  (stage == GenerationStage::ASSIGNMENT) {
+            is_filled(max_rw_size) {
+            if constexpr (stage == GenerationStage::ASSIGNMENT) {
                 auto rw_trace = input;
                 std::size_t current_row = 0;
                 std::size_t current_op = start;
 
-                while( current_row < max_rw_size && current_op < rw_trace.size() ){
+                while (current_row < max_rw_size && current_op < rw_trace.size()) {
                     const auto &rwop = rw_trace[current_op];
                     current_op++;
-                    if(
+                    if (
                         rwop.op != rw_operation_type::start
                         && rwop.op != rw_operation_type::call_context
                         && rwop.op != rw_operation_type::stack
@@ -108,33 +111,34 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                     is_write[current_row] = rwop.is_write;
                     rw_id[current_row] = rwop.rw_counter;
                     auto v = w_to_16(rwop.value);
-                    for( std::size_t j = 0; j < 16; j++ ){
+                    for (std::size_t j = 0; j < 16; j++) {
                         value[current_row][j] = v[j];
                     }
                     BOOST_LOG_TRIVIAL(trace) << "rw_256_op " << current_row << ": " << std::hex << rwop << std::dec;
                     current_row++;
                 }
-                if( current_op == rw_trace.size() ||
+                if (current_op == rw_trace.size() ||
                     std::size_t(rw_trace[current_op].op) > std::size_t(rw_operation_type::stack)
-                ) end = rw_trace.size();
-                if( end != rw_trace.size() ) BOOST_LOG_TRIVIAL(trace) << "Last opertaion " << current_op << "." << rw_trace[current_op];
+                )
+                    end = rw_trace.size();
+                if (end != rw_trace.size())
+                    BOOST_LOG_TRIVIAL(trace) << "Last opertaion " << current_op << "." << rw_trace[current_op];
                 BOOST_LOG_TRIVIAL(trace) << "rw_256 filled rows amount = " << current_row;
-                for( std::size_t i = current_row; i < max_rw_size; i++ ){
+                for (std::size_t i = current_row; i < max_rw_size; i++) {
                     op[i] = std::size_t(rw_operation_type::padding);
                 }
             }
 
-            for( std::size_t i = 0; i < max_rw_size; i++ ){
+            for (std::size_t i = 0; i < max_rw_size; i++) {
                 std::size_t current_column = 0;
-                allocate(op[i], current_column++, i);                       // 0
-                allocate(id[i], current_column++, i);                       // 1
-                allocate(address[i], current_column++, i);                  // 2
-                allocate(rw_id[i], current_column++, i);                    // 3
-                allocate(is_write[i], current_column++, i);                 // 4
-                for(std::size_t j = 0; j < 16; j++)
-                    allocate(value[i][j], current_column++, i);             // 5 - 21
+                allocate(op[i], current_column++, i); // 0
+                allocate(id[i], current_column++, i); // 1
+                allocate(address[i], current_column++, i); // 2
+                allocate(rw_id[i], current_column++, i); // 3
+                allocate(is_write[i], current_column++, i); // 4
+                for (std::size_t j = 0; j < 16; j++)
+                    allocate(value[i][j], current_column++, i); // 5 - 21
             }
-
         }
 
         static constexpr std::size_t get_rw_id_column_index() {
@@ -151,13 +155,17 @@ namespace nil::blueprint::bbf::zkevm_small_field{
         using generic_component<FieldType, stage>::lookup;
         using generic_component<FieldType, stage>::lookup_table;
         using generic_component<FieldType, stage>::multi_lookup_table;
+
     public:
-        using typename generic_component<FieldType,stage>::TYPE;
-        using input_type = typename std::conditional<stage==GenerationStage::ASSIGNMENT, short_rw_operations_vector, std::nullptr_t>::type;
-        using integral_type =  boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<257>>;
+        using typename generic_component<FieldType, stage>::TYPE;
+        using input_type = typename std::conditional<stage == GenerationStage::ASSIGNMENT, short_rw_operations_vector,
+            std::nullptr_t>::type;
+        using integral_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<
+            257>>;
         using InstanceType = rw_256_table_instance<FieldType, stage>;
+
     public:
-        static std::size_t get_witness_amount(std::size_t instances_rw_256){
+        static std::size_t get_witness_amount(std::size_t instances_rw_256) {
             return instances_rw_256 * InstanceType::get_witness_amount();
         }
 
@@ -169,17 +177,16 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             const input_type &input,
             std::size_t max_rw_size,
             std::size_t instances_rw_256
-        ) : generic_component<FieldType,stage>(context_object),
-            rw_256_table_areas(instances_rw_256)
-        {
+        ) : generic_component<FieldType, stage>(context_object),
+            rw_256_table_areas(instances_rw_256) {
             std::size_t current_column = 0;
 
             if constexpr (stage == GenerationStage::ASSIGNMENT) {
                 BOOST_ASSERT(input[0].op == rw_operation_type::start);
             }
-            for( std::size_t i = 0; i < instances_rw_256; i++ ){
+            for (std::size_t i = 0; i < instances_rw_256; i++) {
                 rw_256_table_areas[i].resize(InstanceType::get_witness_amount());
-                for( std::size_t j = 0; j < InstanceType::get_witness_amount(); j++ ){
+                for (std::size_t j = 0; j < InstanceType::get_witness_amount(); j++) {
                     rw_256_table_areas[i][j] = current_column++;
                 }
                 context_type instance_context = context_object.subcontext(rw_256_table_areas[i], 0, max_rw_size);
@@ -191,10 +198,10 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                 );
             }
             if constexpr (stage == GenerationStage::ASSIGNMENT) {
-                if( instances.back().get_last_assigned_index() < input.size() ) {
+                if (instances.back().get_last_assigned_index() < input.size()) {
                     std::size_t need_more = 0;
-                    for( std::size_t i = instances.back().get_last_assigned_index(); i < input.size(); i++ ){
-                        if(
+                    for (std::size_t i = instances.back().get_last_assigned_index(); i < input.size(); i++) {
+                        if (
                             input[i].op == rw_operation_type::stack ||
                             input[i].op == rw_operation_type::call_context
                         ) {
@@ -217,15 +224,15 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE call_id,
             std::size_t field,
             TYPE value
-        ){
+        ) {
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::call_context)),
                 call_id,
-                TYPE(field),                                          // address
-                call_id + field,                                      // rw_id
-                TYPE(0),                                              // is_write
+                TYPE(field), // address
+                call_id + field, // rw_id
+                TYPE(0), // is_write
             };
-            for( std::size_t i = 0; i < 15; i++ ){
+            for (std::size_t i = 0; i < 15; i++) {
                 result.push_back(TYPE(0));
             }
             result.push_back(value);
@@ -237,18 +244,18 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE call_id,
             std::size_t field,
             const std::array<TYPE, 10> &value
-        ){
+        ) {
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::call_context)),
                 call_id,
-                TYPE(field),                                          // address
-                call_id + field,                                      // rw_id
-                TYPE(0),                                              // is_write
+                TYPE(field), // address
+                call_id + field, // rw_id
+                TYPE(0), // is_write
             };
-            for( std::size_t i = 0; i < 6; i++ ){
+            for (std::size_t i = 0; i < 6; i++) {
                 result.push_back(TYPE(0));
             }
-            for( std::size_t i = 0; i < 10; i++ ){
+            for (std::size_t i = 0; i < 10; i++) {
                 result.push_back(value[i]);
             }
             return result;
@@ -258,15 +265,15 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE call_id,
             std::size_t field,
             const std::array<TYPE, 16> &value
-        ){
+        ) {
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::call_context)),
                 call_id,
-                TYPE(field),                                          // address
-                call_id + field,                                      // rw_id
-                TYPE(0),                                              // is_write
+                TYPE(field), // address
+                call_id + field, // rw_id
+                TYPE(0), // is_write
             };
-            for( std::size_t i = 0; i < 16; i++ ){
+            for (std::size_t i = 0; i < 16; i++) {
                 result.push_back(value[i]);
             }
             return result;
@@ -314,7 +321,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE rw_counter,
             TYPE is_write,
             std::vector<TYPE> value
-        ){
+        ) {
             BOOST_ASSERT(value.size() == 16);
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::stack)),
@@ -323,7 +330,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                 rw_counter,
                 is_write
             };
-            for( std::size_t i = 0; i < 16; i++ ){
+            for (std::size_t i = 0; i < 16; i++) {
                 result.push_back(value[i]);
             }
             return result;
@@ -334,8 +341,8 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE stack_pointer,
             TYPE rw_counter,
             TYPE is_write,
-            std::array<TYPE,16> value
-        ){
+            std::array<TYPE, 16> value
+        ) {
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::stack)),
                 call_id,
@@ -343,7 +350,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                 rw_counter,
                 is_write
             };
-            for( std::size_t i = 0; i < 16; i++ ){
+            for (std::size_t i = 0; i < 16; i++) {
                 result.push_back(value[i]);
             }
             return result;
@@ -355,7 +362,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE rw_counter,
             TYPE is_write,
             TYPE value
-        ){
+        ) {
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::stack)),
                 call_id,
@@ -363,7 +370,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                 rw_counter,
                 is_write
             };
-            for( std::size_t i = 0; i < 15; i++ ){
+            for (std::size_t i = 0; i < 15; i++) {
                 result.push_back(TYPE(0));
             }
             result.push_back(value);
@@ -375,8 +382,8 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE stack_pointer,
             TYPE rw_counter,
             TYPE is_write,
-            std::array<TYPE,16> value
-        ){
+            std::array<TYPE, 16> value
+        ) {
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::stack)),
                 call_id,
@@ -384,7 +391,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                 rw_counter,
                 is_write
             };
-            for( std::size_t i = 0; i < 16; i++ ){
+            for (std::size_t i = 0; i < 16; i++) {
                 result.push_back(value[15 - i]);
             }
             return result;
@@ -396,7 +403,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE rw_counter,
             TYPE is_write,
             const std::vector<TYPE> &value
-        ){
+        ) {
             BOOST_ASSERT(value.size() == 16);
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::stack)),
@@ -405,7 +412,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                 rw_counter,
                 is_write
             };
-            for( std::size_t i = 0; i < 16; i++ ){
+            for (std::size_t i = 0; i < 16; i++) {
                 result.push_back(value[15 - i]);
             }
             return result;
@@ -416,8 +423,8 @@ namespace nil::blueprint::bbf::zkevm_small_field{
             TYPE stack_pointer,
             TYPE rw_counter,
             TYPE is_write,
-            std::array<TYPE,32> value
-        ){
+            std::array<TYPE, 32> value
+        ) {
             std::vector<TYPE> result = {
                 TYPE(std::size_t(rw_operation_type::stack)),
                 call_id,
@@ -425,8 +432,8 @@ namespace nil::blueprint::bbf::zkevm_small_field{
                 rw_counter,
                 is_write
             };
-            for( std::size_t i = 0; i < 32; i += 2 ){
-                result.push_back(value[i] * 256 + value[i+1]);
+            for (std::size_t i = 0; i < 32; i += 2) {
+                result.push_back(value[i] * 256 + value[i + 1]);
             }
             return result;
         }

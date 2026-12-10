@@ -27,25 +27,32 @@
 #include <nil/crypto3/multiprecision/cpp_int_modular.hpp>
 #include <nil/crypto3/multiprecision/cpp_int_modular/literals.hpp>
 
+#include <nil/crypto3/algebra/fields/field.hpp>
 #include <nil/crypto3/hash/type_traits.hpp>
 #include <nil/crypto3/hash/algorithm/hash.hpp>
 #include <nil/crypto3/hash/keccak.hpp>
 
 namespace nil {
     namespace blueprint {
-        using zkevm_word_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>;
+        using zkevm_word_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<
+            256>>;
+
+        constexpr zkevm_word_type subtract_words(const zkevm_word_type &lhs, const zkevm_word_type &rhs) {
+            if (lhs >= rhs) {
+                return lhs - rhs;
+            }
+            // Since lhs < rhs, lhs + (2^256 - 1 - rhs) + 1 fits in a word.
+            return lhs + ~rhs + 1;
+        }
 
         constexpr zkevm_word_type negate_word(const zkevm_word_type &x) {
-            if (x.is_zero()) {
-                return x;
-            }
-            return ~x;
+            return subtract_words(0, x);
         }
 
         inline static constexpr zkevm_word_type neg_one = negate_word(zkevm_word_type(1));
         inline static constexpr zkevm_word_type min_neg = zkevm_word_type(1) << 255;
         inline static constexpr auto extended_zkevm_mod =
-            boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<512>>(1) << 256;
+                boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<512>>(1) << 256;
 
         template<typename BlueprintFieldType>
         std::vector<typename BlueprintFieldType::value_type> zkevm_word_to_field_element(
@@ -102,18 +109,18 @@ namespace nil {
             return 0;
         }
 
-        zkevm_word_type zkevm_word_from_string(std::string val){
+        zkevm_word_type zkevm_word_from_string(std::string val) {
             zkevm_word_type result;
-            for(std::size_t i = 0; i < val.size(); i++ ){
+            for (std::size_t i = 0; i < val.size(); i++) {
                 result *= 16;
                 result += char_to_hex(val[i]);
             }
             return result;
         }
 
-        zkevm_word_type zkevm_word_from_bytes(const std::vector<std::uint8_t> &buffer){
+        zkevm_word_type zkevm_word_from_bytes(const std::vector<std::uint8_t> &buffer) {
             zkevm_word_type result;
-            for(std::size_t i = 0; i < buffer.size(); i++ ){
+            for (std::size_t i = 0; i < buffer.size(); i++) {
                 result *= 256;
                 result += buffer[i];
             }
@@ -123,7 +130,7 @@ namespace nil {
         template<typename BlueprintFieldType>
         typename BlueprintFieldType::value_type w_hi(const zkevm_word_type &val) {
             static constexpr zkevm_word_type mask =
-                0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000000000000000000000_cppui_modular256;
+                    0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000000000000000000000_cppui_modular256;
             return (val & mask) >> 128;
         }
 
@@ -137,8 +144,9 @@ namespace nil {
         std::array<std::uint8_t, 64> w_to_4(const zkevm_word_type &val) {
             std::array<std::uint8_t, 64> result;
             zkevm_word_type tmp(val);
-            for(std::size_t i = 0; i < 64; i++){
-                result[63-i] = std::uint8_t(tmp & 0xF); tmp >>=  4;
+            for (std::size_t i = 0; i < 64; i++) {
+                result[63 - i] = std::uint8_t(tmp & 0xF);
+                tmp >>= 4;
             }
             return result;
         }
@@ -146,8 +154,9 @@ namespace nil {
         std::array<std::uint8_t, 32> w_to_8(const zkevm_word_type &val) {
             std::array<std::uint8_t, 32> result;
             zkevm_word_type tmp(val);
-            for(std::size_t i = 0; i < 32; i++){
-                result[31-i] = std::uint8_t(tmp & 0xFF); tmp >>=  8;
+            for (std::size_t i = 0; i < 32; i++) {
+                result[31 - i] = std::uint8_t(tmp & 0xFF);
+                tmp >>= 8;
             }
             return result;
         }
@@ -155,43 +164,40 @@ namespace nil {
         std::array<zkevm_word_type, 32> w_8(const zkevm_word_type &val) {
             std::array<std::uint8_t, 32> uints = w_to_8(val);
             std::array<zkevm_word_type, 32> result;
-            for (size_t i = 0; i < 32; i++)
-            {
+            for (size_t i = 0; i < 32; i++) {
                 result[i] = zkevm_word_type(uints[i]);
             }
             return result;
-            
         }
 
         std::array<zkevm_word_type, 64> w_4(const zkevm_word_type &val) {
             std::array<std::uint8_t, 64> uints = w_to_4(val);
             std::array<zkevm_word_type, 64> result;
-            for (size_t i = 0; i < 64; i++)
-            {
+            for (size_t i = 0; i < 64; i++) {
                 result[i] = zkevm_word_type(uints[i]);
             }
             return result;
-            
         }
 
         std::array<std::size_t, 16> w_to_16(const zkevm_word_type &val) {
             std::array<std::size_t, 16> result;
             zkevm_word_type tmp(val);
-            for(std::size_t i = 0; i < 16; i++){
-                result[15-i] = std::size_t(tmp & 0xFFFF); tmp >>=  16;
+            for (std::size_t i = 0; i < 16; i++) {
+                result[15 - i] = std::size_t(tmp & 0xFFFF);
+                tmp >>= 16;
             }
             return result;
         }
 
-        template <typename T = size_t>
+        template<typename T = size_t>
         std::array<T, 16> w_to_16_le(const zkevm_word_type &val) {
             std::array<T, 16> result;
             export_bits(val, result.begin(), 16, false);
             return result;
         }
 
-        template <typename BlueprintFieldType>
-        std::array<typename BlueprintFieldType::value_type, 2> w_to_128(const zkevm_word_type &val){
+        template<typename BlueprintFieldType>
+        std::array<typename BlueprintFieldType::value_type, 2> w_to_128(const zkevm_word_type &val) {
             std::array<typename BlueprintFieldType::value_type, 2> result;
             result[0] = w_hi;
             result[1] = w_lo;
@@ -199,7 +205,7 @@ namespace nil {
         }
 
         // Return a/b, a%b
-        std::pair<zkevm_word_type, zkevm_word_type> eth_div(const zkevm_word_type &a, const zkevm_word_type &b){
+        std::pair<zkevm_word_type, zkevm_word_type> eth_div(const zkevm_word_type &a, const zkevm_word_type &b) {
             zkevm_word_type r_integral = b != 0u ? a / b : 0u;
             zkevm_word_type r = r_integral;
             zkevm_word_type q = b != 0u ? a % b : 0u;
@@ -210,8 +216,9 @@ namespace nil {
 
         zkevm_word_type abs_word(zkevm_word_type x) { return is_negative(x) ? negate_word(x) : x; }
 
-        zkevm_word_type zkevm_keccak_hash(std::vector<uint8_t> input){
-            nil::crypto3::hashes::keccak_1600<256>::digest_type d = nil::crypto3::hash<nil::crypto3::hashes::keccak_1600<256>>(input);
+        zkevm_word_type zkevm_keccak_hash(std::vector<uint8_t> input) {
+            nil::crypto3::hashes::keccak_1600<256>::digest_type d = nil::crypto3::hash<nil::crypto3::hashes::keccak_1600
+                <256>>(input);
             nil::crypto3::algebra::fields::field<256>::integral_type n(d);
             zkevm_word_type result(n);
 
@@ -220,20 +227,19 @@ namespace nil {
 
         // Return a/b, a%b
         std::pair<zkevm_word_type, zkevm_word_type> eth_signed_div(const zkevm_word_type &a,
-                                                                   const zkevm_word_type &b_input) {
-            zkevm_word_type b = (a == neg_one) && (b_input == min_neg) ? 1u : b_input;
-            zkevm_word_type a_abs = abs_word(a),
-                        b_abs = abs_word(b);
+                                                                   const zkevm_word_type &b) {
+            if (b.is_zero()) {
+                return {0u, 0u};
+            }
 
-            // TODO(ioxid): optimize this, use divide_qr
-            zkevm_word_type r_abs = b != 0u ? a_abs / b_abs : 0u;
-            zkevm_word_type q_abs = b != 0u ? a_abs % b_abs : a_abs,
-                            r = (is_negative(a) == is_negative(b)) ? r_abs : negate_word(r_abs),
-                            q = is_negative(a) ? negate_word(q_abs) : q_abs;
-
-            zkevm_word_type q_out = b != 0u ? q : 0u;  // according to EVM spec a % 0 = 0
-
-            return {r, q_out};
+            const auto a_abs = abs_word(a);
+            const auto b_abs = abs_word(b);
+            const zkevm_word_type quotient = a_abs / b_abs;
+            const zkevm_word_type remainder = a_abs % b_abs;
+            return {
+                is_negative(a) == is_negative(b) ? quotient : negate_word(quotient),
+                is_negative(a) ? negate_word(remainder) : remainder
+            };
         }
-    }   // namespace blueprint
-}   // namespace nil
+    } // namespace blueprint
+} // namespace nil

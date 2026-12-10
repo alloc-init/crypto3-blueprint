@@ -31,7 +31,7 @@
 #include <nil/blueprint/bbf/generic.hpp>
 #include <nil/blueprint/zkevm_bbf/types/hashed_buffers.hpp>
 
-namespace nil::blueprint::bbf::zkevm_big_field{
+namespace nil::blueprint::bbf::zkevm_big_field {
     // Component for keccak table
     template<typename FieldType, GenerationStage stage>
     class keccak_table : public generic_component<FieldType, stage> {
@@ -43,11 +43,11 @@ namespace nil::blueprint::bbf::zkevm_big_field{
         using generic_component<FieldType, stage>::lookup_table;
 
     public:
-        using typename generic_component<FieldType,stage>::TYPE;
+        using typename generic_component<FieldType, stage>::TYPE;
 
         using private_input_type = std::conditional_t<
-                stage == GenerationStage::ASSIGNMENT,
-                zkevm_keccak_buffers, std::monostate
+            stage == GenerationStage::ASSIGNMENT,
+            zkevm_keccak_buffers, std::monostate
         >;
 
         struct input_type {
@@ -62,16 +62,15 @@ namespace nil::blueprint::bbf::zkevm_big_field{
         std::vector<TYPE> hash_lo = std::vector<TYPE>(max_blocks);
         std::vector<TYPE> RLC = std::vector<TYPE>(max_blocks);
 
-        static std::size_t get_witness_amount(){
+        static std::size_t get_witness_amount() {
             return 4;
         }
 
         keccak_table(context_type &context_object,
-            input_type input,
-            std::size_t max_blocks_
-        ) :
-            max_blocks(max_blocks_),
-            generic_component<FieldType,stage>(context_object) {
+                     input_type input,
+                     std::size_t max_blocks_
+        ) : max_blocks(max_blocks_),
+            generic_component<FieldType, stage>(context_object) {
             if constexpr (stage == GenerationStage::ASSIGNMENT) {
                 TYPE theta = input.rlc_challenge;
 
@@ -80,8 +79,8 @@ namespace nil::blueprint::bbf::zkevm_big_field{
                 std::vector<std::uint8_t> msg;
                 zkevm_word_type hash;
 
-                while( block_counter < max_blocks ) {
-                    if( input_idx < input.private_input.input.size() ){
+                while (block_counter < max_blocks) {
+                    if (input_idx < input.private_input.input.size()) {
                         msg = std::get<0>(input.private_input.input[input_idx]);
                         hash = std::get<1>(input.private_input.input[input_idx]);
                         input_idx++;
@@ -90,9 +89,9 @@ namespace nil::blueprint::bbf::zkevm_big_field{
                         hash = zkevm_keccak_hash(msg);
                     }
                     TYPE RLC_value = calculateRLC<FieldType>(msg, theta);
-                    for( std::size_t block = 0; block < std::ceil(float(msg.size() + 1)/136); block++){
+                    for (std::size_t block = 0; block < std::ceil(float(msg.size() + 1) / 136); block++) {
                         assert(block_counter < max_blocks);
-                        if( block != std::ceil(float(msg.size() + 1)/136) - 1){
+                        if (block != std::ceil(float(msg.size() + 1) / 136) - 1) {
                             is_last[block_counter] = 0;
                         } else {
                             is_last[block_counter] = 1;
@@ -105,14 +104,14 @@ namespace nil::blueprint::bbf::zkevm_big_field{
                 }
             }
             // allocate everything. NB: this replaces the map from the original component
-            for(std::size_t i = 0; i < max_blocks; i++) {
-                allocate(is_last[i],0,i);
-                allocate(RLC[i],1,i);
-                allocate(hash_hi[i],2,i);
-                allocate(hash_lo[i],3,i);
+            for (std::size_t i = 0; i < max_blocks; i++) {
+                allocate(is_last[i], 0, i);
+                allocate(RLC[i], 1, i);
+                allocate(hash_hi[i], 2, i);
+                allocate(hash_lo[i], 3, i);
             }
             // declare dynamic lookup table
-            lookup_table("keccak_table",std::vector<std::size_t>({0,1,2,3}),0,max_blocks);
+            lookup_table("keccak_table", std::vector<std::size_t>({0, 1, 2, 3}), 0, max_blocks);
         };
     };
 }

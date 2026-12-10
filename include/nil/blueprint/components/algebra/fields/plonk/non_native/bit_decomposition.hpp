@@ -59,17 +59,17 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class bit_decomposition<
-                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                                 : public bit_builder_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                    BlueprintFieldType>> {
-
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                    : public bit_builder_component<crypto3::zk::snark::plonk_constraint_system<
+                        BlueprintFieldType>> {
                 void check_params(std::size_t bits_amount, bit_composition_mode mode) const {
                     BLUEPRINT_RELEASE_ASSERT(bits_amount > 0 && bits_amount < BlueprintFieldType::modulus_bits);
                     BLUEPRINT_RELEASE_ASSERT(mode == bit_composition_mode::LSB || mode == bit_composition_mode::MSB);
                 }
+
             public:
                 using component_type =
-                    bit_builder_component<
+                bit_builder_component<
                     crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
                 using var = typename component_type::var;
@@ -85,8 +85,8 @@ namespace nil {
                 static gate_manifest get_gate_manifest(std::size_t witness_amount,
                                                        std::size_t bits_amount, bit_composition_mode mode) {
                     gate_manifest manifest =
-                        gate_manifest(gate_manifest_type())
-                        .merge_with(component_type::get_gate_manifest(witness_amount, bits_amount, true, mode));
+                            gate_manifest(gate_manifest_type())
+                            .merge_with(component_type::get_gate_manifest(witness_amount, bits_amount, true, mode));
                     return manifest;
                 }
 
@@ -117,13 +117,14 @@ namespace nil {
 
                 struct result_type {
                     std::vector<var> output;
+
                     result_type(const bit_decomposition &component, std::uint32_t start_row_index) {
                         output.resize(component.bits_amount);
                         auto padded_bit_index = [&component](std::size_t i) {
                             return component.padding_bits_amount() +
-                                    (component.mode == bit_composition_mode::MSB ?
-                                        i
-                                        : component.bits_amount - i - 1);
+                                   (component.mode == bit_composition_mode::MSB ?
+                                        i :
+                                        component.bits_amount - i - 1);
                         };
 
                         for (std::size_t i = 0; i < component.bits_amount; i++) {
@@ -131,6 +132,7 @@ namespace nil {
                             output[i] = var(component.W(pos.second), pos.first, false);
                         }
                     }
+
                     result_type(const bit_decomposition &component, std::uint32_t start_row_index, bool skip) {
                         output.resize(component.bits_amount);
 
@@ -149,10 +151,10 @@ namespace nil {
 
                 template<typename ContainerType>
                 explicit bit_decomposition(ContainerType witness, std::uint32_t bits_amount,
-                                           bit_composition_mode mode_) :
-                    component_type(witness, get_manifest(bits_amount, mode_), bits_amount, true),
-                    mode(mode_) {
-
+                                           bit_composition_mode mode_) : component_type(
+                                                                             witness, get_manifest(bits_amount, mode_),
+                                                                             bits_amount, true),
+                                                                         mode(mode_) {
                     check_params(bits_amount, mode);
                 };
 
@@ -160,39 +162,37 @@ namespace nil {
                          typename PublicInputContainerType>
                 bit_decomposition(WitnessContainerType witness, ConstantContainerType constant,
                                   PublicInputContainerType public_input, std::uint32_t bits_amount,
-                                  bit_composition_mode mode_) :
-                    component_type(witness, constant, public_input,
-                                   get_manifest(bits_amount, mode_), bits_amount, true),
-                    mode(mode_) {
-
+                                  bit_composition_mode mode_) : component_type(witness, constant, public_input,
+                                                                               get_manifest(bits_amount, mode_),
+                                                                               bits_amount, true),
+                                                                mode(mode_) {
                     check_params(bits_amount, mode);
                 };
 
                 bit_decomposition(
                     std::initializer_list<typename component_type::witness_container_type::value_type>
-                        witnesses,
+                    witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs,
-                    std::uint32_t bits_amount, bit_composition_mode mode_) :
-                    component_type(witnesses, constants, public_inputs,
-                                   get_manifest(bits_amount, mode_), bits_amount, true),
-                    mode(mode_) {
-
+                    public_inputs,
+                    std::uint32_t bits_amount, bit_composition_mode mode_) : component_type(witnesses, constants,
+                                                                                 public_inputs,
+                                                                                 get_manifest(bits_amount, mode_),
+                                                                                 bits_amount, true),
+                                                                             mode(mode_) {
                     check_params(bits_amount, mode);
                 };
 
                 static std::vector<bool> calculate(typename BlueprintFieldType::value_type input,
-                                                    std::uint32_t bits_amount, bit_composition_mode mode) {
+                                                   std::uint32_t bits_amount, bit_composition_mode mode) {
                     auto bit_index = [&mode, &bits_amount](std::size_t i) {
                         return mode == bit_composition_mode::MSB ? i : bits_amount - i - 1;
                     };
-                    std::vector<bool> bits(bits_amount);
-                    {
+                    std::vector<bool> bits(bits_amount); {
                         nil::marshalling::status_type status;
                         std::array<bool, BlueprintFieldType::modulus_bits> bytes_all =
-                            nil::marshalling::pack<nil::marshalling::option::big_endian>(input, status);
+                                nil::marshalling::pack<nil::marshalling::option::big_endian>(input, status);
                         THROW_IF_ERROR_STATUS(status, "bit_decomposition::calculate");
                         std::copy(bytes_all.end() - bits_amount, bytes_all.end(), bits.begin());
                     }
@@ -210,21 +210,19 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_bit_decomposition<BlueprintFieldType>::result_type
-                generate_assignments(
-                    const plonk_bit_decomposition<BlueprintFieldType>
-                        &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_bit_decomposition<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
-
-                std::vector<bool> input_bits(component.bits_amount);
-                {
+            generate_assignments(
+                const plonk_bit_decomposition<BlueprintFieldType>
+                &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_bit_decomposition<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
+                std::vector<bool> input_bits(component.bits_amount); {
                     nil::marshalling::status_type status;
                     std::array<bool, BlueprintFieldType::modulus_bits> bytes_all =
-                        nil::marshalling::pack<nil::marshalling::option::big_endian>(
-                            var_value(assignment, instance_input.input), status);
+                            nil::marshalling::pack<nil::marshalling::option::big_endian>(
+                                var_value(assignment, instance_input.input), status);
                     THROW_IF_ERROR_STATUS(status, "bit_decomposition::generate_assignments");
                     std::copy(bytes_all.end() - component.bits_amount, bytes_all.end(), input_bits.begin());
                 }
@@ -233,19 +231,19 @@ namespace nil {
                     component, assignment, input_bits, start_row_index);
 
                 return typename plonk_bit_decomposition<BlueprintFieldType>::result_type(
-                            component, start_row_index);
+                    component, start_row_index);
             }
 
             template<typename BlueprintFieldType>
             typename plonk_bit_decomposition<BlueprintFieldType>::result_type
-                generate_empty_assignments(
-                    const plonk_bit_decomposition<BlueprintFieldType>
-                        &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_bit_decomposition<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
+            generate_empty_assignments(
+                const plonk_bit_decomposition<BlueprintFieldType>
+                &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_bit_decomposition<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
                 using component_type = plonk_bit_decomposition<BlueprintFieldType>;
                 using value_type = typename BlueprintFieldType::value_type;
 
@@ -258,21 +256,20 @@ namespace nil {
                 }
 
                 return typename plonk_bit_decomposition<BlueprintFieldType>::result_type(
-                            component, start_row_index, true);
+                    component, start_row_index, true);
             }
 
             template<typename BlueprintFieldType>
             void generate_copy_constraints(
                 const plonk_bit_decomposition<BlueprintFieldType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_bit_decomposition<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using var = typename plonk_bit_decomposition<BlueprintFieldType>::var;
 
                 std::size_t row = start_row_index;
@@ -288,40 +285,42 @@ namespace nil {
                     auto sum_bit_pos_1 = component.sum_bit_position(row, i);
                     auto sum_bit_pos_2 = component.sum_bit_position(row, i + 1);
                     bp.add_copy_constraint(
-                        {var(component.W(sum_bit_pos_1.second), sum_bit_pos_1.first, false),
-                         var(component.W(sum_bit_pos_2.second), sum_bit_pos_2.first, false)});
+                        {
+                            var(component.W(sum_bit_pos_1.second), sum_bit_pos_1.first, false),
+                            var(component.W(sum_bit_pos_2.second), sum_bit_pos_2.first, false)
+                        });
                 }
 
                 auto sum_pos = component.sum_bit_position(row, component.sum_bits_amount() - 1);
-                bp.add_copy_constraint({instance_input.input,
-                                        var(component.W(sum_pos.second), sum_pos.first, false)});
+                bp.add_copy_constraint({
+                    instance_input.input,
+                    var(component.W(sum_pos.second), sum_pos.first, false)
+                });
             }
 
             template<typename BlueprintFieldType>
             typename plonk_bit_decomposition<BlueprintFieldType>::result_type
-                generate_circuit(
-                    const plonk_bit_decomposition<BlueprintFieldType>
-                        &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_bit_decomposition<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::size_t start_row_index) {
-
+            generate_circuit(
+                const plonk_bit_decomposition<BlueprintFieldType>
+                &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_bit_decomposition<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::size_t start_row_index) {
                 // calling bit_builder_component's generate_circuit
                 generate_circuit<BlueprintFieldType>(
-                                    component, bp, assignment, start_row_index);
+                    component, bp, assignment, start_row_index);
                 // copy constraints are specific to this component
                 generate_copy_constraints(component, bp, assignment, instance_input, start_row_index);
 
                 return typename plonk_bit_decomposition<BlueprintFieldType>::result_type(
-                            component, start_row_index);
+                    component, start_row_index);
             }
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_VARIABLE_BASE_MULTIPLICATION_EDWARD25519_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_VARIABLE_BASE_MULTIPLICATION_EDWARD25519_HPP

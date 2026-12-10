@@ -43,7 +43,6 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace components {
-
                 template<typename ArithmetizationType, std::size_t k, std::size_t... WireIndexes>
                 class combined_inner_product;
 
@@ -52,10 +51,9 @@ namespace nil {
                          std::size_t W7, std::size_t W8, std::size_t W9, std::size_t W10, std::size_t W11,
                          std::size_t W12, std::size_t W13, std::size_t W14>
                 class combined_inner_product<snark::plonk_constraint_system<BlueprintFieldType>,
-                                             k, W0, W1, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14> {
-
+                            k, W0, W1, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14> {
                     typedef snark::plonk_constraint_system<BlueprintFieldType>
-                        ArithmetizationType;
+                    ArithmetizationType;
 
                     using var = snark::plonk_variable<typename BlueprintFieldType::value_type>;
 
@@ -64,7 +62,7 @@ namespace nil {
                     constexpr static const std::size_t witness_per_row = 5;
 
                     constexpr static const std::size_t main_rows =
-                        (k + ((witness_per_row - (k % witness_per_row)) % witness_per_row)) / witness_per_row;
+                            (k + ((witness_per_row - (k % witness_per_row)) % witness_per_row)) / witness_per_row;
 
                 public:
                     constexpr static const std::size_t rows_amount = 1 + main_rows;
@@ -86,11 +84,10 @@ namespace nil {
                     };
 
                     static result_type
-                        generate_circuit(blueprint<ArithmetizationType> &bp,
-                                         blueprint_public_assignment_table<ArithmetizationType> &assignment,
-                                         const params_type &params,
-                                         std::size_t start_row_index) {
-
+                    generate_circuit(blueprint<ArithmetizationType> &bp,
+                                     blueprint_public_assignment_table<ArithmetizationType> &assignment,
+                                     const params_type &params,
+                                     std::size_t start_row_index) {
                         generate_assignments_constant(bp, assignment, params, start_row_index);
 
                         auto selector_iterator = assignment.find_selector(selector_seed);
@@ -159,7 +156,6 @@ namespace nil {
                                                blueprint_public_assignment_table<ArithmetizationType> &assignment,
                                                const params_type &params,
                                                const std::size_t first_selector_index) {
-
                         auto constraint_1 = bp.add_constraint(var(W0, 0) - var(W0, +1));
                         auto constraint_2 = bp.add_constraint(var(W13, 0) - var(W13, +1));
                         snark::plonk_constraint<BlueprintFieldType> xi_deg = var(W13, +1);
@@ -179,24 +175,32 @@ namespace nil {
                     }
 
                     static void
-                        generate_copy_constraints(blueprint<ArithmetizationType> &bp,
-                                                  blueprint_public_assignment_table<ArithmetizationType> &assignment,
-                                                  const params_type &params,
-                                                  std::size_t component_start_row) {
+                    generate_copy_constraints(blueprint<ArithmetizationType> &bp,
+                                              blueprint_public_assignment_table<ArithmetizationType> &assignment,
+                                              const params_type &params,
+                                              std::size_t component_start_row) {
                         bp.add_copy_constraint({{W0, static_cast<int>(component_start_row), false}, params.r});
                         bp.add_copy_constraint({{W13, static_cast<int>(component_start_row), false}, params.xi});
-                        bp.add_copy_constraint({{W1, static_cast<int>(component_start_row), false},
-                                                {0, static_cast<int32_t>(component_start_row + 1), false, var::column_type::constant}});
-                        bp.add_copy_constraint({{W2, static_cast<int>(component_start_row), false},
-                                                {0, static_cast<int32_t>(component_start_row), false, var::column_type::constant}});
+                        bp.add_copy_constraint({
+                            {W1, static_cast<int>(component_start_row), false},
+                            {0, static_cast<int32_t>(component_start_row + 1), false, var::column_type::constant}
+                        });
+                        bp.add_copy_constraint({
+                            {W2, static_cast<int>(component_start_row), false},
+                            {0, static_cast<int32_t>(component_start_row), false, var::column_type::constant}
+                        });
 
                         for (std::size_t i = 0; i < k; i++) {
                             bp.add_copy_constraint(
-                                {{3 + (2 * i) % 10, static_cast<int>(component_start_row + (i / 5)), false},
-                                 params.f_zeta1[i]});
+                                {
+                                    {3 + (2 * i) % 10, static_cast<int>(component_start_row + (i / 5)), false},
+                                    params.f_zeta1[i]
+                                });
                             bp.add_copy_constraint(
-                                {{4 + (2 * i) % 10, static_cast<int>(component_start_row + (i / 5)), false},
-                                 params.f_zeta2[i]});
+                                {
+                                    {4 + (2 * i) % 10, static_cast<int>(component_start_row + (i / 5)), false},
+                                    params.f_zeta2[i]
+                                });
                         }
                     }
 
@@ -211,9 +215,9 @@ namespace nil {
                         assignment.constant(0)[row + 1] = 1;
                     }
                 };
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FIELD_COMBINED_INNER_PRODUCT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FIELD_COMBINED_INNER_PRODUCT_HPP

@@ -42,7 +42,8 @@
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/add_sub.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/addmod.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/div_mod.hpp>
-// #include <nil/blueprint/zkevm_bbf/small_field/opcodes/mulmod.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/exp.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/mulmod.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/bitwise.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/byte.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/cmp.hpp>
@@ -56,9 +57,10 @@
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/jump.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/jumpi.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/dupx.hpp>
-// #include <nil/blueprint/zkevm_bbf/small_field/opcodes/sdiv_smod.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/sdiv_smod.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/return.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/error_gas.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/identity_precompile.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/err1.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/signextend.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/sload.hpp>
@@ -68,20 +70,21 @@
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/shl.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/shr.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/sar.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/clz.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/swapx.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/pop.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/calldatacopy.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/codecopy.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/stop.hpp>
-#include <nil/blueprint/zkevm_bbf/small_field/opcodes/exp.hpp>
-// #include <nil/blueprint/zkevm_bbf/small_field/opcodes/keccak.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/keccak.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/mcopy.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/returndatasize.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/returndatacopy.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/error_returndata.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/call.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/delegatecall.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/staticcall.hpp>
-// #include <nil/blueprint/zkevm_bbf/small_field/opcodes/gas.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/gas.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/revert.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/start_block.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/start_transaction.hpp>
@@ -91,28 +94,38 @@
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/end_block.hpp>
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/codesize.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/extcodesize.hpp>
-// #include <nil/blueprint/zkevm_bbf/small_field/opcodes/pc.hpp>
-// #include <nil/blueprint/zkevm_bbf/small_field/opcodes/msize.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/pc.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/msize.hpp>
 // #include <nil/blueprint/zkevm_bbf/small_field/opcodes/logx.hpp>
-// #include <nil/blueprint/zkevm_bbf/small_field/opcodes/address.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/address.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/opcodes/block_context.hpp>
 
-namespace nil::blueprint::bbf::zkevm_small_field{
-    template <typename BlueprintFieldType>
-    std::map<zkevm_opcode, std::shared_ptr<opcode_abstract<BlueprintFieldType>>> get_opcode_implementations(){
+namespace nil::blueprint::bbf::zkevm_small_field {
+    template<typename BlueprintFieldType>
+    std::map<zkevm_opcode, std::shared_ptr<opcode_abstract<BlueprintFieldType>>> get_opcode_implementations(
+        bool include_exp = true, bool include_keccak = false, bool include_returndata = false,
+        bool include_block_context = false, bool prove_storage = false) {
         std::map<zkevm_opcode, std::shared_ptr<opcode_abstract<BlueprintFieldType>>> opcodes;
-        // add all the implemented opcodes here
+        if (include_block_context) {
+            opcodes[zkevm_opcode::NUMBER] =
+                std::make_shared<zkevm_block_context_operation<BlueprintFieldType, zkevm_opcode::NUMBER>>();
+            opcodes[zkevm_opcode::TIMESTAMP] =
+                std::make_shared<zkevm_block_context_operation<BlueprintFieldType, zkevm_opcode::TIMESTAMP>>();
+        }
 
         opcodes[zkevm_opcode::STOP] = std::make_shared<zkevm_stop_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::ADD] = std::make_shared<zkevm_add_sub_operation<BlueprintFieldType>>(true);
         opcodes[zkevm_opcode::MUL] = std::make_shared<zkevm_mul_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::SUB] = std::make_shared<zkevm_add_sub_operation<BlueprintFieldType>>(false);
         opcodes[zkevm_opcode::DIV] = std::make_shared<zkevm_div_mod_operation<BlueprintFieldType>>(true);
-        // opcodes[zkevm_opcode::SDIV] = std::make_shared<zkevm_sdiv_smod_operation<BlueprintFieldType>>(true);
+        opcodes[zkevm_opcode::SDIV] = std::make_shared<zkevm_sdiv_smod_operation<BlueprintFieldType>>(true);
         opcodes[zkevm_opcode::MOD] = std::make_shared<zkevm_div_mod_operation<BlueprintFieldType>>(false);
-        // opcodes[zkevm_opcode::SMOD] = std::make_shared<zkevm_sdiv_smod_operation<BlueprintFieldType>>(false);
+        opcodes[zkevm_opcode::SMOD] = std::make_shared<zkevm_sdiv_smod_operation<BlueprintFieldType>>(false);
         opcodes[zkevm_opcode::ADDMOD] = std::make_shared<zkevm_addmod_operation<BlueprintFieldType>>();
-        // opcodes[zkevm_opcode::MULMOD] = std::make_shared<zkevm_mulmod_operation<BlueprintFieldType>>();
-        opcodes[zkevm_opcode::EXP] = std::make_shared<zkevm_exp_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::MULMOD] = std::make_shared<zkevm_mulmod_operation<BlueprintFieldType>>();
+        if (include_exp) {
+            opcodes[zkevm_opcode::EXP] = std::make_shared<zkevm_exp_operation<BlueprintFieldType>>();
+        }
         opcodes[zkevm_opcode::SIGNEXTEND] = std::make_shared<zkevm_signextend_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::LT] = std::make_shared<zkevm_cmp_operation<BlueprintFieldType>>(cmp_type::C_LT);
         opcodes[zkevm_opcode::GT] = std::make_shared<zkevm_cmp_operation<BlueprintFieldType>>(cmp_type::C_GT);
@@ -128,16 +141,19 @@ namespace nil::blueprint::bbf::zkevm_small_field{
         opcodes[zkevm_opcode::SHL] = std::make_shared<zkevm_shl_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::SHR] = std::make_shared<zkevm_shr_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::SAR] = std::make_shared<zkevm_sar_operation<BlueprintFieldType>>();
-        // opcodes[zkevm_opcode::KECCAK256] = std::make_shared<zkevm_keccak_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::CLZ] = std::make_shared<zkevm_clz_operation<BlueprintFieldType>>();
+        if (include_keccak) {
+            opcodes[zkevm_opcode::KECCAK256] = std::make_shared<zkevm_keccak_operation<BlueprintFieldType>>();
+        }
         // // Memory operations
         opcodes[zkevm_opcode::MSTORE] = std::make_shared<zkevm_mstore_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::MSTORE8] = std::make_shared<zkevm_mstore8_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::MLOAD] = std::make_shared<zkevm_mload_operation<BlueprintFieldType>>();
-        // opcodes[zkevm_opcode::MSIZE] = std::make_shared<zkevm_msize_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::MSIZE] = std::make_shared<zkevm_msize_operation<BlueprintFieldType>>();
 
         // Storage operations
-        opcodes[zkevm_opcode::SLOAD] = std::make_shared<zkevm_sload_operation<BlueprintFieldType>>();
-        opcodes[zkevm_opcode::SSTORE] = std::make_shared<zkevm_sstore_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::SLOAD] = std::make_shared<zkevm_sload_operation<BlueprintFieldType>>(prove_storage);
+        opcodes[zkevm_opcode::SSTORE] = std::make_shared<zkevm_sstore_operation<BlueprintFieldType>>(prove_storage);
 
         // // Storage operations
         // opcodes[zkevm_opcode::TLOAD] = std::make_shared<zkevm_tload_operation<BlueprintFieldType>>();
@@ -152,7 +168,7 @@ namespace nil::blueprint::bbf::zkevm_small_field{
         // // PC operations
         opcodes[zkevm_opcode::JUMPI] = std::make_shared<zkevm_jumpi_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::JUMP] = std::make_shared<zkevm_jump_operation<BlueprintFieldType>>();
-        // opcodes[zkevm_opcode::PC] = std::make_shared<zkevm_pc_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::PC] = std::make_shared<zkevm_pc_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::JUMPDEST] = std::make_shared<zkevm_jumpdest_operation<BlueprintFieldType>>();
 
         opcodes[zkevm_opcode::PUSH0] = std::make_shared<zkevm_pushx_operation<BlueprintFieldType>>(0);
@@ -193,20 +209,24 @@ namespace nil::blueprint::bbf::zkevm_small_field{
         opcodes[zkevm_opcode::RETURN] = std::make_shared<zkevm_return_operation<BlueprintFieldType>>();
 
         // // MEMORY EXPANSION
+        opcodes[zkevm_opcode::error_codecopy] = std::make_shared<zkevm_codecopy_operation<BlueprintFieldType, true>>();
         opcodes[zkevm_opcode::CODECOPY] = std::make_shared<zkevm_codecopy_operation<BlueprintFieldType>>();
         // opcodes[zkevm_opcode::MCOPY] = std::make_shared<zkevm_mcopy_operation<BlueprintFieldType>>();
-        opcodes[zkevm_opcode::RETURNDATACOPY] = std::make_shared<zkevm_returndatacopy_operation<BlueprintFieldType>>();
 
         // // not implemented yet opcodes
 
-        opcodes[zkevm_opcode::RETURNDATASIZE] = std::make_shared<zkevm_returndatasize_operation<BlueprintFieldType>>();
+        if (include_returndata) {
+            opcodes[zkevm_opcode::RETURNDATASIZE] = std::make_shared<zkevm_returndatasize_operation<BlueprintFieldType>>();
+            opcodes[zkevm_opcode::RETURNDATACOPY] = std::make_shared<zkevm_returndatacopy_operation<BlueprintFieldType>>();
+            opcodes[zkevm_opcode::error_returndata] = std::make_shared<zkevm_error_returndata_operation<BlueprintFieldType>>();
+        }
         opcodes[zkevm_opcode::CALL] = std::make_shared<zkevm_call_operation<BlueprintFieldType>>();
         // opcodes[zkevm_opcode::DELEGATECALL] = std::make_shared<zkevm_delegatecall_operation<BlueprintFieldType>>();
-        // opcodes[zkevm_opcode::GAS] = std::make_shared<zkevm_gas_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::GAS] = std::make_shared<zkevm_gas_operation<BlueprintFieldType>>();
         // opcodes[zkevm_opcode::STATICCALL] = std::make_shared<zkevm_staticcall_operation<BlueprintFieldType>>();
         // opcodes[zkevm_opcode::EXTCODESIZE] = std::make_shared<zkevm_extcodesize_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::CODESIZE] = std::make_shared<zkevm_codesize_operation<BlueprintFieldType>>();
-        // opcodes[zkevm_opcode::ADDRESS] = std::make_shared<zkevm_address_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::ADDRESS] = std::make_shared<zkevm_address_operation<BlueprintFieldType>>();
         // opcodes[zkevm_opcode::BALANCE] = std::make_shared<zkevm_address_operation<BlueprintFieldType>>();
 
         // DUP
@@ -252,17 +272,23 @@ namespace nil::blueprint::bbf::zkevm_small_field{
         // opcodes[zkevm_opcode::LOG3] = std::make_shared<zkevm_logx_operation<BlueprintFieldType>>(3);
         // opcodes[zkevm_opcode::LOG4] = std::make_shared<zkevm_logx_operation<BlueprintFieldType>>(4);
 
-        // opcodes[zkevm_opcode::REVERT] = std::make_shared<zkevm_revert_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::REVERT] = std::make_shared<zkevm_return_operation<BlueprintFieldType, true>>();
+        opcodes[zkevm_opcode::identity_precompile] =
+            std::make_shared<zkevm_identity_precompile_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::error_stack] = std::make_shared<zkevm_error_stack_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::INVALID] = std::make_shared<zkevm_invalid_operation<BlueprintFieldType>>();
 
         // fake opcodes for errors and padding
         // opcodes[zkevm_opcode::err1] = std::make_shared<zkevm_err1_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::padding] = std::make_shared<zkevm_padding_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::error_gas] = std::make_shared<zkevm_error_gas_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::start_block] = std::make_shared<zkevm_start_block_operation<BlueprintFieldType>>();
-        opcodes[zkevm_opcode::start_transaction] = std::make_shared<zkevm_start_transaction_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::start_transaction] = std::make_shared<zkevm_start_transaction_operation<
+            BlueprintFieldType>>();
         opcodes[zkevm_opcode::start_call] = std::make_shared<zkevm_start_call_operation<BlueprintFieldType>>();
         opcodes[zkevm_opcode::end_call] = std::make_shared<zkevm_end_call_operation<BlueprintFieldType>>();
-        opcodes[zkevm_opcode::end_transaction] = std::make_shared<zkevm_end_transaction_operation<BlueprintFieldType>>();
+        opcodes[zkevm_opcode::end_transaction] = std::make_shared<zkevm_end_transaction_operation<
+            BlueprintFieldType>>();
         opcodes[zkevm_opcode::end_block] = std::make_shared<zkevm_end_block_operation<BlueprintFieldType>>();
         return opcodes;
     }

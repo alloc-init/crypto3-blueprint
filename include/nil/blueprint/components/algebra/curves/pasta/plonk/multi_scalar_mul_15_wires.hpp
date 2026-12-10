@@ -44,7 +44,6 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace components {
-
                 template<typename ArithmetizationType, typename CurveType, std::size_t PointsAmount,
                          std::size_t... WireIndexes>
                 class element_g1_multi_scalar_mul;
@@ -54,19 +53,18 @@ namespace nil {
                          std::size_t W4, std::size_t W5, std::size_t W6, std::size_t W7, std::size_t W8, std::size_t W9,
                          std::size_t W10, std::size_t W11, std::size_t W12, std::size_t W13, std::size_t W14>
                 class element_g1_multi_scalar_mul<
-                    snark::plonk_constraint_system<BlueprintFieldType>, CurveType, PointsAmount,
-                    W0, W1, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14> {
-
+                            snark::plonk_constraint_system<BlueprintFieldType>, CurveType, PointsAmount,
+                            W0, W1, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14> {
                     typedef snark::plonk_constraint_system<BlueprintFieldType>
-                        ArithmetizationType;
+                    ArithmetizationType;
 
                     using scalar_mul_component =
-                        zk::components::curve_element_variable_base_scalar_mul<ArithmetizationType, CurveType, W0, W1,
-                                                                               W2, W3, W4, W5, W6, W7, W8, W9, W10, W11,
-                                                                               W12, W13, W14>;
+                    zk::components::curve_element_variable_base_scalar_mul<ArithmetizationType, CurveType, W0, W1,
+                        W2, W3, W4, W5, W6, W7, W8, W9, W10, W11,
+                        W12, W13, W14>;
                     using add_component =
-                        zk::components::curve_element_unified_addition<ArithmetizationType, CurveType, W0, W1, W2, W3,
-                                                                       W4, W5, W6, W7, W8, W9, W10>;
+                    zk::components::curve_element_unified_addition<ArithmetizationType, CurveType, W0, W1, W2, W3,
+                        W4, W5, W6, W7, W8, W9, W10>;
 
                     using var = snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     using var_ec_point = typename zk::components::var_ec_point<BlueprintFieldType>;
@@ -74,7 +72,7 @@ namespace nil {
                 public:
                     constexpr static const std::size_t selector_seed = 0x0f07;
                     constexpr static const std::size_t rows_amount =
-                        PointsAmount * (scalar_mul_component::rows_amount + add_component::rows_amount);
+                            PointsAmount * (scalar_mul_component::rows_amount + add_component::rows_amount);
                     constexpr static const std::size_t gates_amount = 0;
 
                     struct params_type {
@@ -90,11 +88,10 @@ namespace nil {
                     };
 
                     static result_type
-                        generate_circuit(blueprint<ArithmetizationType> &bp,
-                                         blueprint_public_assignment_table<ArithmetizationType> &assignment,
-                                         const params_type &params,
-                                         const std::size_t start_row_index) {
-
+                    generate_circuit(blueprint<ArithmetizationType> &bp,
+                                     blueprint_public_assignment_table<ArithmetizationType> &assignment,
+                                     const params_type &params,
+                                     const std::size_t start_row_index) {
                         std::size_t row = start_row_index;
                         std::array<var, 2> res;
                         for (std::size_t i = 0; i < PointsAmount; i++) {
@@ -122,10 +119,10 @@ namespace nil {
                     }
 
                     static void
-                        generate_gates(blueprint<ArithmetizationType> &bp,
-                                       blueprint_public_assignment_table<ArithmetizationType> &public_assignment,
-                                       const params_type &params,
-                                       std::size_t component_start_row) {
+                    generate_gates(blueprint<ArithmetizationType> &bp,
+                                   blueprint_public_assignment_table<ArithmetizationType> &public_assignment,
+                                   const params_type &params,
+                                   std::size_t component_start_row) {
                     }
 
                     static void generate_copy_constraints(
@@ -138,7 +135,6 @@ namespace nil {
                     static result_type generate_assignments(blueprint_assignment_table<ArithmetizationType> &assignment,
                                                             const params_type &params,
                                                             const std::size_t start_row_index) {
-
                         std::size_t row = start_row_index;
                         std::array<var, 2> res;
                         for (std::size_t i = 0; i < PointsAmount; i++) {
@@ -163,9 +159,9 @@ namespace nil {
                         return result;
                     }
                 };
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_MULTI_SCALAR_MUL_COMPONENT_15_WIRES_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_MULTI_SCALAR_MUL_COMPONENT_15_WIRES_HPP

@@ -54,10 +54,12 @@ namespace nil {
                 using gate_type = nil::crypto3::zk::snark::plonk_gate<BlueprintFieldType, constraint_type>;
 
                 zoning_info() = default;
+
                 zoning_info(std::size_t rows_amount_, std::size_t selector_amount_)
                     : rows_amount(rows_amount_), selector_amount(selector_amount_),
                       zones(rows_amount_ + selector_amount_ + 1),
-                      constant_priority(rows_amount_, false) {}
+                      constant_priority(rows_amount_, false) {
+                }
 
                 std::size_t rows_amount;
                 std::size_t zones_amount;
@@ -91,6 +93,7 @@ namespace nil {
                     zones_amount = seen.size();
                 }
             };
+
             // We want to know which parts of the circuit are connected to each other via gate constraints
             // And which can be rearranged with relative impunity
             // Additionally, we want to separate the zones by gate types inside the zones
@@ -104,10 +107,10 @@ namespace nil {
                 using var = typename nil::crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
 
                 std::map<std::size_t, std::array<bool, 6>> gate_range_map;
-                for (const auto &gate : bp.gates()) {
+                for (const auto &gate: bp.gates()) {
                     gate_range_map[gate.selector_index] = {false, false, false, false, false, false};
                     std::array<bool, 6> &island = gate_range_map[gate.selector_index];
-                    for (const auto &constraint : gate.constraints) {
+                    for (const auto &constraint: gate.constraints) {
                         std::set<var> variable_set;
                         std::function<void(var)> variable_extractor = [&variable_set](var variable) {
                             variable_set.insert(variable);
@@ -115,7 +118,7 @@ namespace nil {
                         nil::crypto3::zk::snark::expression_for_each_variable_visitor<var> visitor(variable_extractor);
                         visitor.visit(constraint);
 
-                        for (const auto &variable : variable_set) {
+                        for (const auto &variable: variable_set) {
                             BOOST_ASSERT(variable.rotation == -1 || variable.rotation == 0 || variable.rotation == 1);
                             if (variable.type == var::column_type::constant) {
                                 island[variable.rotation + 4] = true;
@@ -128,7 +131,7 @@ namespace nil {
 
                 zoning_info<BlueprintFieldType> zones(rows_amount, bp.num_gates());
                 for (std::size_t i = start_row_index; i < start_row_index + rows_amount; i++) {
-                    for (const auto &[selector, connection] : gate_range_map) {
+                    for (const auto &[selector, connection]: gate_range_map) {
                         if (i >= assignment.selector_column_size(selector) || assignment.selector(selector, i) == 0u) {
                             continue;
                         }
@@ -178,7 +181,7 @@ namespace nil {
                 typedef zoning_info<BlueprintFieldType> zone_type;
                 using var = typename nil::crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                 using gate_type = typename nil::crypto3::zk::snark::plonk_gate<BlueprintFieldType,
-                                                    nil::crypto3::zk::snark::plonk_constraint<BlueprintFieldType>>;
+                    nil::crypto3::zk::snark::plonk_constraint<BlueprintFieldType>>;
 
                 // overloading this because this isn't a proper component (not in the inheritance hierarchy)
                 std::size_t witness_amount() const {
@@ -200,16 +203,17 @@ namespace nil {
                 mutable bool remapping_computed = false;
 
                 void compute_remapping(
-                        assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &assignment,
-                        std::size_t old_witness_amount,
-                        const input_type &instance_input) const {
+                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &assignment,
+                    std::size_t old_witness_amount,
+                    const input_type &instance_input) const {
                     circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> tmp_circuit;
-                    nil::blueprint::assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> tmp_assignment(
-                        assignment.witnesses_amount(), assignment.public_inputs_amount(),
-                        assignment.constants_amount(), assignment.selectors_amount()
-                    );
+                    nil::blueprint::assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                            tmp_assignment(
+                                assignment.witnesses_amount(), assignment.public_inputs_amount(),
+                                assignment.constants_amount(), assignment.selectors_amount()
+                            );
                     auto converted_input = input_type_converter<ComponentType>::convert(instance_input, assignment,
-                                                                                        tmp_assignment);
+                        tmp_assignment);
                     generate_circuit(this->component, tmp_circuit, tmp_assignment, converted_input, 0);
                     generate_assignments(this->component, tmp_assignment, converted_input, 0);
                     zones = generate_zones(tmp_circuit, tmp_assignment, 0, this->component.rows_amount);
@@ -218,7 +222,7 @@ namespace nil {
                     // See [https://en.wikipedia.org/wiki/Identical-machines_scheduling].
                     // We use an approximation algorithm.
                     std::list<std::pair<std::size_t, std::size_t>> zone_sizes_for_packing;
-                    for (auto [zone, size] : zones.zone_sizes) {
+                    for (auto [zone, size]: zones.zone_sizes) {
                         zone_sizes_for_packing.push_back({zone, size});
                     }
                     zone_mapping = detail::huang_lu(zone_sizes_for_packing, stretch_coeff);
@@ -237,8 +241,8 @@ namespace nil {
 
                     // Hack to deal with constants
                     std::set<var> constrained_constant_vars;
-                    for (auto &[first_var, second_var] : tmp_circuit.copy_constraints()) {
-                        for (auto &curr_var : {std::ref(first_var), std::ref(second_var)}) {
+                    for (auto &[first_var, second_var]: tmp_circuit.copy_constraints()) {
+                        for (auto &curr_var: {std::ref(first_var), std::ref(second_var)}) {
                             if (curr_var.get().type != var::column_type::constant) {
                                 continue;
                             }
@@ -249,7 +253,7 @@ namespace nil {
                     while (constant_assigned[first_unassigned_const]) {
                         first_unassigned_const++;
                     }
-                    for (auto curr_var : constrained_constant_vars) {
+                    for (auto curr_var: constrained_constant_vars) {
                         std::size_t new_rotation = line_mapping[curr_var.rotation];
                         if (constant_assigned[new_rotation]) {
                             // Need to remap
@@ -260,7 +264,7 @@ namespace nil {
                             }
                         } else {
                             // We rely on default remapping
-                             constant_remapping[curr_var.rotation] = new_rotation;
+                            constant_remapping[curr_var.rotation] = new_rotation;
                             constant_assigned[new_rotation] = true;
                             if (first_unassigned_const == new_rotation) {
                                 while (constant_assigned[first_unassigned_const]) {
@@ -293,10 +297,11 @@ namespace nil {
                             BOOST_ASSERT_MSG(
                                 old.relative == false,
                                 "We should not move relative variables with move_var, use move_gate_var for gate variables. Copy constraints should be absolute.");
-                            new_var = var(zone_mapping[zones.zones.find_set(old.rotation)] * old_witness_amount + old.index,
-                                          new_rotation,
-                                          old.relative,
-                                          var::column_type::witness);
+                            new_var = var(
+                                zone_mapping[zones.zones.find_set(old.rotation)] * old_witness_amount + old.index,
+                                new_rotation,
+                                old.relative,
+                                var::column_type::witness);
                             break;
                         case var::column_type::selector:
                             BOOST_ASSERT_MSG(false, "Selectors should be moved while moving gates.");
@@ -324,8 +329,9 @@ namespace nil {
                             break;
                         case var::column_type::witness:
                             new_var = var(
-                                zone_mapping[zones.zones.find_set(this->component.rows_amount + selector)] * old_witness_amount +
-                                    old.index,
+                                zone_mapping[zones.zones.find_set(this->component.rows_amount + selector)] *
+                                old_witness_amount +
+                                old.index,
                                 old.rotation,
                                 old.relative,
                                 var::column_type::witness);
@@ -342,18 +348,18 @@ namespace nil {
 
                 void move_circuit(
                     const circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &tmp_circuit,
+                    &tmp_circuit,
                     assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &tmp_assignment,
+                    &tmp_assignment,
                     circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &bp,
+                    &bp,
                     assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
+                    &assignment,
                     const input_type &instance_input,
                     std::size_t start_row_index) const {
                     // Need to do multiple things here:
                     // 1) Move gates, including properly generating them
-                    for (auto gate : tmp_circuit.gates()) {
+                    for (auto gate: tmp_circuit.gates()) {
                         std::vector<nil::crypto3::zk::snark::plonk_constraint<BlueprintFieldType>> new_constraints;
                         gate_mover gate_displacer = gate_mover<BlueprintFieldType>(
                             std::bind(&component_stretcher::move_gate_var,
@@ -369,7 +375,7 @@ namespace nil {
                         for (std::size_t s = 0; s < tmp_assignment.selectors_amount(); s++) {
                             if (i < tmp_assignment.selector_column_size(s) && tmp_assignment.selector(s, i) != 0) {
                                 assignment.selector(gate_mapping[s], start_row_index + line_mapping[i]) =
-                                    tmp_assignment.selector(s, i);
+                                        tmp_assignment.selector(s, i);
                             }
                         }
                     }
@@ -382,20 +388,22 @@ namespace nil {
                                 }
                                 if (constant_remapping.find(i) != constant_remapping.end()) {
                                     assignment.constant(c, start_row_index + constant_remapping[i]) =
-                                        tmp_assignment.constant(c, i);
+                                            tmp_assignment.constant(c, i);
                                 } else if (zones.constant_priority[i]) {
                                     assignment.constant(c, start_row_index + line_mapping[i]) =
-                                        tmp_assignment.constant(c, i);
+                                            tmp_assignment.constant(c, i);
                                 }
                             }
                         }
                     }
                     // 4) Move copy constraints
-                    for (auto constraint : tmp_circuit.copy_constraints()) {
+                    for (auto constraint: tmp_circuit.copy_constraints()) {
                         var new_first, new_second;
-                        for (auto &[new_var, old_var] :
-                                              {std::make_pair(std::ref(new_first), constraint.first),
-                                               std::make_pair(std::ref(new_second), constraint.second)}) {
+                        for (auto &[new_var, old_var]:
+                             {
+                                 std::make_pair(std::ref(new_first), constraint.first),
+                                 std::make_pair(std::ref(new_second), constraint.second)
+                             }) {
                             if (old_var.type == var::column_type::constant &&
                                 constant_remapping.find(old_var.rotation) != constant_remapping.end()) {
                                 new_var = move_var(
@@ -413,26 +421,25 @@ namespace nil {
                             constraint.second.type == var::column_type::constant) {
                         }
                         nil::crypto3::zk::snark::plonk_copy_constraint<BlueprintFieldType>
-                            new_constraint(new_first, new_second);
+                                new_constraint(new_first, new_second);
                         bp.add_copy_constraint(new_constraint);
                     }
                 }
 
                 void move_assignment(
                     const component_stretcher<BlueprintFieldType, ComponentType>
-                        &component,
+                    &component,
                     const assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &tmp_assignment,
+                    &tmp_assignment,
                     assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
+                    &assignment,
                     std::size_t start_row_index) const {
-
                     for (std::size_t i = 0; i < this->component.rows_amount; i++) {
                         std::size_t zone = zone_mapping[zones.zones.find_set(i)];
                         for (std::size_t w = 0; w < old_witness_amount; w++) {
                             if (i < tmp_assignment.witness_column_size(w)) {
                                 assignment.witness(w + old_witness_amount * zone, start_row_index + line_mapping[i]) =
-                                    tmp_assignment.witness(w, i);
+                                        tmp_assignment.witness(w, i);
                             }
                         }
                     }
@@ -442,32 +449,32 @@ namespace nil {
                 }
 
                 component_stretcher(ComponentType &component_,
-                                   std::size_t old_witness_amount_,
-                                   std::size_t stretched_witness_amount_)
+                                    std::size_t old_witness_amount_,
+                                    std::size_t stretched_witness_amount_)
                     : component(component_), old_witness_amount(old_witness_amount_),
                       stretched_witness_amount(stretched_witness_amount_),
-                      stretch_coeff(stretched_witness_amount_ / old_witness_amount_) {}
+                      stretch_coeff(stretched_witness_amount_ / old_witness_amount_) {
+                }
             };
 
             template<typename BlueprintFieldType, typename ComponentType>
             typename ComponentType::result_type generate_circuit(
                 const component_stretcher<BlueprintFieldType, ComponentType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename component_stretcher<BlueprintFieldType,
-                                                         ComponentType>::input_type
-                    &instance_input,
+                    ComponentType>::input_type
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 if (!component.remapping_computed) {
                     component.compute_remapping(assignment, component.witness_amount(), instance_input);
                 }
                 nil::blueprint::assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    tmp_assignment(assignment.witnesses_amount(), assignment.public_inputs_amount(),
-                                   assignment.constants_amount(), assignment.selectors_amount());
+                        tmp_assignment(assignment.witnesses_amount(), assignment.public_inputs_amount(),
+                                       assignment.constants_amount(), assignment.selectors_amount());
                 circuit<crypto3::zk::snark::plonk_constraint_system<
                     BlueprintFieldType>> tmp_circuit;
 
@@ -482,26 +489,25 @@ namespace nil {
             template<typename BlueprintFieldType, typename ComponentType>
             typename ComponentType::result_type generate_assignments(
                 const component_stretcher<BlueprintFieldType, ComponentType>
-                    &component,
+                &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename component_stretcher<BlueprintFieldType, ComponentType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 if (!component.remapping_computed) {
-                    component.compute_remapping(assignment, component.witness_amount(),instance_input);
+                    component.compute_remapping(assignment, component.witness_amount(), instance_input);
                 }
 
                 nil::blueprint::assignment<crypto3::zk::snark::plonk_constraint_system<
                     BlueprintFieldType>> tmp_assignment(
-                        assignment.witnesses_amount(), assignment.public_inputs_amount(),
-                        assignment.constants_amount(), assignment.selectors_amount());
+                    assignment.witnesses_amount(), assignment.public_inputs_amount(),
+                    assignment.constants_amount(), assignment.selectors_amount());
                 circuit<crypto3::zk::snark::plonk_constraint_system<
                     BlueprintFieldType>> tmp_circuit;
 
                 auto converted_input = input_type_converter<ComponentType>::convert(instance_input, assignment,
-                                                                                    tmp_assignment);
+                    tmp_assignment);
                 // We need to generate a circuit here, because the constants are generated in generate_circuit.
                 // The assignment might rely on the generated constants.
                 generate_circuit(
@@ -515,16 +521,17 @@ namespace nil {
             }
 
             template<typename BlueprintFieldType, typename ComponentType>
-            struct is_component_stretcher : std::false_type {};
+            struct is_component_stretcher : std::false_type {
+            };
 
             template<typename BlueprintFieldType, typename ComponentType>
             struct is_component_stretcher<
-                BlueprintFieldType,
-                component_stretcher<BlueprintFieldType, ComponentType>>
-                    : std::true_type {};
-
+                        BlueprintFieldType,
+                        component_stretcher<BlueprintFieldType, ComponentType>>
+                    : std::true_type {
+            };
         } // namespace components
-    }     // namespace blueprint
-}   // namespace nil
+    } // namespace blueprint
+} // namespace nil
 
-#endif   // CRYPTO3_BLUEPRINT_PLONK_COMPONENT_STRETCHER_HPP
+#endif // CRYPTO3_BLUEPRINT_PLONK_COMPONENT_STRETCHER_HPP

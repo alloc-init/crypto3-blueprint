@@ -75,7 +75,7 @@ namespace nil {
                 using dfri_linear_check_component_type = plonk_dfri_linear_check<BlueprintFieldType>;
                 using final_polynomial_component_type = plonk_final_polynomial_check<BlueprintFieldType>;
 
-                std::size_t rows_amount;    // calculator, please
+                std::size_t rows_amount; // calculator, please
 
                 using fri_params_type = detail::dfri_component_params<field_type>;
 
@@ -83,11 +83,13 @@ namespace nil {
                 //              It just costs a number of copy constraints and constant columns
 
                 //              Full component input
-                fri_params_type                                                         fri_params;
-                std::map<std::size_t, std::size_t>                                      batches_sizes;
-                std::size_t                                                             evaluation_points_amount;
-                std::map<std::pair<std::size_t, std::size_t>, std::vector<std::size_t>> eval_map;    //(batch_id,poly_id) => point_id
-                std::vector<std::pair<std::size_t, std::size_t>>                        ordered_eval_map; // = order_eval_map(eval_map, batches_sizes);   
+                fri_params_type fri_params;
+                std::map<std::size_t, std::size_t> batches_sizes;
+                std::size_t evaluation_points_amount;
+                std::map<std::pair<std::size_t, std::size_t>, std::vector<std::size_t>> eval_map;
+                //(batch_id,poly_id) => point_id
+                std::vector<std::pair<std::size_t, std::size_t>> ordered_eval_map;
+                // = order_eval_map(eval_map, batches_sizes);   
 
                 struct challenges_struct {
                     std::vector<var> fri_alphas;
@@ -117,30 +119,34 @@ namespace nil {
                         std::size_t _evaluation_points_amount,
                         const std::map<std::pair<std::size_t, std::size_t>, std::vector<std::size_t>> &_eval_map) {
                         std::size_t m = 0;
-                        for (const auto [k, v] : _eval_map) {
+                        for (const auto [k, v]: _eval_map) {
                             m += v.size();
                         }
 
                         num_gates = poseidon_component_type::get_gate_manifest(witness_amount).get_gates_amount();
                         num_gates += constant_pow_component_type::get_gate_manifest(
-                                         witness_amount, (field_type::modulus - 1) / fri_params.domain_size)
-                                         .get_gates_amount();
+                                    witness_amount, (field_type::modulus - 1) / fri_params.domain_size)
+                                .get_gates_amount();
                         num_gates += constant_pow_component_type::get_gate_manifest(witness_amount, (1 << fri_params.r))
-                                         .get_gates_amount();
+                                .get_gates_amount();
                         num_gates +=
-                            x_index_component_type::get_gate_manifest(witness_amount, log2(fri_params.domain_size) - 1)
+                                x_index_component_type::get_gate_manifest(
+                                    witness_amount, log2(fri_params.domain_size) - 1)
                                 .get_gates_amount();
                         num_gates += colinear_checks_component_type::get_gate_manifest(witness_amount, fri_params.r)
-                                         .get_gates_amount();
+                                .get_gates_amount();
                         num_gates += final_polynomial_component_type::get_gate_manifest(
-                                         witness_amount,
-                                         std::pow(2, std::log2(fri_params.max_degree + 1) - fri_params.r + 1) - 2,
-                                         fri_params.lambda)
-                                         .get_gates_amount();
+                                    witness_amount,
+                                    std::pow(2, std::log2(fri_params.max_degree + 1) - fri_params.r + 1) - 2,
+                                    fri_params.lambda)
+                                .get_gates_amount();
                         num_gates +=
-                            dfri_linear_check_component_type::get_gate_manifest(witness_amount, m).get_gates_amount();
-                        num_gates += negate_component_type::get_gate_manifest(witness_amount, fri_params.lambda).get_gates_amount(); 
+                                dfri_linear_check_component_type::get_gate_manifest(witness_amount, m).
+                                get_gates_amount();
+                        num_gates += negate_component_type::get_gate_manifest(witness_amount, fri_params.lambda).
+                                get_gates_amount();
                     }
+
                     std::uint32_t gates_amount() const override {
                         return num_gates;
                     }
@@ -159,7 +165,7 @@ namespace nil {
 
                 static manifest_type get_manifest() {
                     static manifest_type manifest =
-                        manifest_type(std::shared_ptr<manifest_param>(new manifest_single_value_param(15)), false);
+                            manifest_type(std::shared_ptr<manifest_param>(new manifest_single_value_param(15)), false);
                     return manifest;
                 }
 
@@ -190,7 +196,7 @@ namespace nil {
                     std::size_t x_index_rows_amount = 0;
 
                     std::size_t m = 0;
-                    for (const auto [k, v] : _eval_map) {
+                    for (const auto [k, v]: _eval_map) {
                         m += v.size();
                     }
 
@@ -198,14 +204,15 @@ namespace nil {
                     std::size_t constant_pow_rows = constant_pow_component_type::get_rows_amount(
                         witness_amount, (BlueprintFieldType::modulus - 1) / _fri_params.domain_size);
                     std::size_t constant_pow2_rows =
-                        constant_pow_component_type::get_rows_amount(witness_amount, 1 << _fri_params.r);
+                            constant_pow_component_type::get_rows_amount(witness_amount, 1 << _fri_params.r);
                     std::size_t x_index_rows =
-                        x_index_component_type::get_rows_amount(witness_amount, log2(_fri_params.domain_size) - 1);
+                            x_index_component_type::get_rows_amount(witness_amount, log2(_fri_params.domain_size) - 1);
                     std::size_t colinear_checks_rows =
-                        colinear_checks_component_type::get_rows_amount(witness_amount, _fri_params.r);
-                    std::size_t negate_rows = negate_component_type::get_rows_amount(witness_amount, _fri_params.lambda);
+                            colinear_checks_component_type::get_rows_amount(witness_amount, _fri_params.r);
+                    std::size_t negate_rows =
+                            negate_component_type::get_rows_amount(witness_amount, _fri_params.lambda);
                     std::size_t dfri_linear_check_rows =
-                        dfri_linear_check_component_type::get_rows_amount(witness_amount, m);
+                            dfri_linear_check_component_type::get_rows_amount(witness_amount, m);
                     std::size_t final_polynomial_rows = final_polynomial_component_type::get_rows_amount(
                         witness_amount, std::pow(2, std::log2(_fri_params.max_degree + 1) - _fri_params.r + 1) - 3,
                         _fri_params.lambda);
@@ -239,7 +246,7 @@ namespace nil {
                         x_index_rows_amount += x_index_rows;
                     }
 
-                    rows_amount +=  negate_rows;
+                    rows_amount += negate_rows;
                     for (std::size_t i = 0; i < _fri_params.lambda; i++) {
                         rows_amount += 2 * dfri_linear_check_rows;
                         dfri_linear_check_rows_amount += 2 * dfri_linear_check_rows;
@@ -249,7 +256,7 @@ namespace nil {
                         colinear_checks_rows_amount += colinear_checks_rows;
                     }
                     for (std::size_t i = 0; i < _fri_params.lambda; i++) {
-                        for (const auto &[batch_id, batch_size] : _batches_sizes) {
+                        for (const auto &[batch_id, batch_size]: _batches_sizes) {
                             for (std::size_t k = 0; k < batch_size; k++) {
                                 rows_amount += poseidon_rows;
                                 poseidon_rows_amount += poseidon_rows;
@@ -275,7 +282,7 @@ namespace nil {
                     std::cout << "Component rows (without swaps):" << rows_amount << std::endl;
                     std::cout << "\tposeidon rows         = " << poseidon_rows_amount << std::endl;
                     std::cout << "\tfinal_polynomial_rows = " << final_polynomial_rows
-                              << std::endl;    // Called only once
+                            << std::endl; // Called only once
                     std::cout << "\tconstant_pow_rows     = " << constant_pow_rows_amount << std::endl;
                     std::cout << "\tconstant_pow2_rows    = " << constant_pow2_rows_amount << std::endl;
                     std::cout << "\tx_index_rows          = " << x_index_rows_amount << std::endl;
@@ -298,18 +305,17 @@ namespace nil {
                 static std::vector<std::pair<std::size_t, std::size_t>> order_eval_map(
                     const std::map<std::pair<std::size_t, std::size_t>, std::vector<std::size_t>> &eval_map,
                     const std::map<std::size_t, std::size_t> &batches_sizes) {
-
                     std::vector<std::pair<std::size_t, std::size_t>> ordered_eval_map;
                     std::map<std::size_t, std::size_t> offsets;
                     std::size_t offset = 0;
-                    for (const auto &[k, v] : batches_sizes) {
+                    for (const auto &[k, v]: batches_sizes) {
                         offsets[k] = offset;
                         offset += v;
                     }
-                    
-                    for (const auto &[k, v] : eval_map) {
+
+                    for (const auto &[k, v]: eval_map) {
                         std::size_t polynomial_id = k.second + offsets[k.first];
-                        for (const auto &point_id : v) {
+                        for (const auto &point_id: v) {
                             ordered_eval_map.push_back({polynomial_id, point_id});
                         }
                     }
@@ -332,22 +338,29 @@ namespace nil {
                     const fri_params_type &_fri_params,
                     const std::map<std::size_t, std::size_t> &_batches_sizes,
                     std::size_t _evaluation_points_amount,
-                    const std::map<std::pair<std::size_t, std::size_t>, std::vector<std::size_t>> &_eval_map) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()), fri_params(_fri_params),
-                    poseidon_instance(witnesses, constants, public_inputs),
-                    constant_pow_instance(witnesses, constants, public_inputs,(BlueprintFieldType::modulus - 1) / fri_params.domain_size),
-                    constant_pow2_instance(witnesses, constants, public_inputs, 1 << fri_params.r),
-                    x_index_instance(witnesses, constants, public_inputs, log2(fri_params.domain_size) - 1, fri_params.omega),
-                    colinear_checks_instance(witnesses, constants, public_inputs, fri_params.r),
-                    final_polynomial_instance(witnesses, constants, public_inputs, std::pow(2, std::log2(fri_params.max_degree + 1) - fri_params.r + 1) - 3, fri_params.lambda),
-                    negate_instance(witnesses, constants, public_inputs, fri_params.lambda),
-                    batches_sizes(_batches_sizes), 
-                    evaluation_points_amount(_evaluation_points_amount),
-                    eval_map(_eval_map),
-                    ordered_eval_map(order_eval_map(_eval_map, _batches_sizes)),
-                    dfri_linear_check_instance(witnesses, constants, public_inputs, ordered_eval_map.size(), ordered_eval_map) {
-
-                        rows_amount = get_rows_amount(witnesses.size(), fri_params, batches_sizes, evaluation_points_amount, eval_map);
+                    const std::map<std::pair<std::size_t, std::size_t>, std::vector<std::size_t>> &
+                    _eval_map) : component_type(witnesses, constants, public_inputs, get_manifest()),
+                                 fri_params(_fri_params),
+                                 poseidon_instance(witnesses, constants, public_inputs),
+                                 constant_pow_instance(witnesses, constants, public_inputs,
+                                                       (BlueprintFieldType::modulus - 1) / fri_params.domain_size),
+                                 constant_pow2_instance(witnesses, constants, public_inputs, 1 << fri_params.r),
+                                 x_index_instance(witnesses, constants, public_inputs, log2(fri_params.domain_size) - 1,
+                                                  fri_params.omega),
+                                 colinear_checks_instance(witnesses, constants, public_inputs, fri_params.r),
+                                 final_polynomial_instance(witnesses, constants, public_inputs,
+                                                           std::pow(
+                                                               2, std::log2(fri_params.max_degree + 1) - fri_params.r +
+                                                                  1) - 3, fri_params.lambda),
+                                 negate_instance(witnesses, constants, public_inputs, fri_params.lambda),
+                                 batches_sizes(_batches_sizes),
+                                 evaluation_points_amount(_evaluation_points_amount),
+                                 eval_map(_eval_map),
+                                 ordered_eval_map(order_eval_map(_eval_map, _batches_sizes)),
+                                 dfri_linear_check_instance(witnesses, constants, public_inputs,
+                                                            ordered_eval_map.size(), ordered_eval_map) {
+                    rows_amount = get_rows_amount(witnesses.size(), fri_params, batches_sizes, evaluation_points_amount,
+                                                  eval_map);
                 }
 
                 std::vector<std::uint32_t> all_witnesses() const {
@@ -406,7 +419,7 @@ namespace nil {
                 }
                 if (instance_input.commitments_vector.size() % 2) {
                     poseidon_input.input_state[1] =
-                        instance_input.commitments_vector[instance_input.commitments_vector.size() - 1];
+                            instance_input.commitments_vector[instance_input.commitments_vector.size() - 1];
                     poseidon_input.input_state[2] = zero_var;
                     poseidon_output = generate_assignments(poseidon_instance, assignment, poseidon_input, row);
                     poseidon_input.input_state[0] = poseidon_output.output_state[2];
@@ -438,14 +451,14 @@ namespace nil {
                 for (std::size_t i = 0; i < fri_params.lambda; i++) {
                     typename constant_pow_component_type::input_type constant_pow_input = {c.fri_xs[i]};
                     typename constant_pow_component_type::result_type constant_pow_output =
-                        generate_assignments(constant_pow_instance, assignment, constant_pow_input, row);
+                            generate_assignments(constant_pow_instance, assignment, constant_pow_input, row);
                     xs.push_back(constant_pow_output.y);
                     row += constant_pow_instance.rows_amount;
                     constant_pow_rows += constant_pow_instance.rows_amount;
 
                     constant_pow_input = {xs[i]};
                     constant_pow_output =
-                        generate_assignments(constant_pow2_instance, assignment, constant_pow_input, row);
+                            generate_assignments(constant_pow2_instance, assignment, constant_pow_input, row);
                     xf.push_back(constant_pow_output.y);
                     row += constant_pow2_instance.rows_amount;
                     constant_pow_rows += constant_pow2_instance.rows_amount;
@@ -460,13 +473,14 @@ namespace nil {
                         x_index_input.b.push_back(instance_input.merkle_tree_positions[i][j]);
                     }
                     typename x_index_component_type::result_type x_index_output =
-                        generate_assignments(x_index_instance, assignment, x_index_input, row);
+                            generate_assignments(x_index_instance, assignment, x_index_input, row);
                     row += x_index_instance.rows_amount;
                     x_indices.push_back(x_index_output.b0);
                 }
 
                 typename negate_component_type::input_type negate_input = {xs};
-                typename negate_component_type::result_type negate_output = generate_assignments(negate_instance, assignment, negate_input, row);
+                typename negate_component_type::result_type negate_output = generate_assignments(
+                    negate_instance, assignment, negate_input, row);
                 row += negate_instance.rows_amount;
                 BOOST_ASSERT(negate_output.output.size() == fri_params.lambda);
 
@@ -483,26 +497,26 @@ namespace nil {
                     linear_check_input.x = swap_result.output[1];
                     linear_check_input.y = {};
                     std::size_t cur = 0;
-                    for (const auto &[k, v] : component.batches_sizes) {
+                    for (const auto &[k, v]: component.batches_sizes) {
                         for (std::size_t j = 0; j < v; j++, cur += 2) {
                             linear_check_input.y.push_back(instance_input.initial_proof_values[i][cur]);
                         }
                     }
                     typename dfri_linear_check_component_type::result_type linear_check_result =
-                        generate_assignments(dfri_linear_check_instance, assignment, linear_check_input, row);
+                            generate_assignments(dfri_linear_check_instance, assignment, linear_check_input, row);
                     row += dfri_linear_check_instance.rows_amount;
                     linearity_check_outputs.push_back(linear_check_result.output);
 
                     linear_check_input.x = swap_result.output[0];
                     linear_check_input.y = {};
                     cur = 1;
-                    for (const auto &[k, v] : component.batches_sizes) {
+                    for (const auto &[k, v]: component.batches_sizes) {
                         for (std::size_t j = 0; j < v; j++, cur += 2) {
                             linear_check_input.y.push_back(instance_input.initial_proof_values[i][cur]);
                         }
                     }
                     linear_check_result =
-                        generate_assignments(dfri_linear_check_instance, assignment, linear_check_input, row);
+                            generate_assignments(dfri_linear_check_instance, assignment, linear_check_input, row);
                     row += dfri_linear_check_instance.rows_amount;
                     linearity_check_outputs.push_back(linear_check_result.output);
                 }
@@ -521,10 +535,10 @@ namespace nil {
                         colinear_checks_input.alphas.push_back(c.fri_alphas[j]);
                         colinear_checks_input.bs.push_back(
                             instance_input
-                                .merkle_tree_positions[i][instance_input.merkle_tree_positions[i].size() - j - 1]);
+                            .merkle_tree_positions[i][instance_input.merkle_tree_positions[i].size() - j - 1]);
                     }
                     typename colinear_checks_component_type::result_type colinear_checks_output =
-                        generate_assignments(colinear_checks_instance, assignment, colinear_checks_input, row);
+                            generate_assignments(colinear_checks_instance, assignment, colinear_checks_input, row);
                     row += colinear_checks_instance.rows_amount;
                     colinear_checks_rows += colinear_checks_instance.rows_amount;
                 }
@@ -537,7 +551,7 @@ namespace nil {
                 for (std::size_t i = 0; i < fri_params.lambda; i++) {
                     std::size_t cur = 0;
                     std::size_t cur_hash = 0;
-                    for (const auto &[batch_id, batch_size] : batches_sizes) {
+                    for (const auto &[batch_id, batch_size]: batches_sizes) {
                         poseidon_input.input_state[0] = zero_var;
                         for (std::size_t k = 0; k < batch_size; k++, cur += 2) {
                             poseidon_input.input_state[1] = instance_input.initial_proof_values[i][cur];
@@ -560,10 +574,12 @@ namespace nil {
                         //                        instance_input.initial_proof_hashes[i][cur_hash]) << std::endl;
                         for (std::size_t k = 0; k < log2(fri_params.domain_size) - 1; k++) {
                             swap_input_type swap_input;
-                            swap_input.inp = {instance_input.merkle_tree_positions[i][k],
-                                              instance_input.initial_proof_hashes[i][cur_hash], hash_var};
+                            swap_input.inp = {
+                                instance_input.merkle_tree_positions[i][k],
+                                instance_input.initial_proof_hashes[i][cur_hash], hash_var
+                            };
                             auto swap_result =
-                                assignment.template add_input_to_batch<swap_component_type>(swap_input, 0);
+                                    assignment.template add_input_to_batch<swap_component_type>(swap_input, 0);
                             poseidon_input = {zero_var, swap_result.output[0], swap_result.output[1]};
                             poseidon_output = generate_assignments(poseidon_instance, assignment, poseidon_input, row);
                             //                            std::cout << "\t("
@@ -596,10 +612,12 @@ namespace nil {
                         merkle_proof_rows += poseidon_instance.rows_amount;
                         for (std::size_t k = 0; k < log2(fri_params.domain_size) - 1 - j; k++) {
                             swap_input_type swap_input;
-                            swap_input.inp = {instance_input.merkle_tree_positions[i][k],
-                                              instance_input.round_proof_hashes[i][cur_hash], hash_var};
+                            swap_input.inp = {
+                                instance_input.merkle_tree_positions[i][k],
+                                instance_input.round_proof_hashes[i][cur_hash], hash_var
+                            };
                             auto swap_result =
-                                assignment.template add_input_to_batch<swap_component_type>(swap_input, 0);
+                                    assignment.template add_input_to_batch<swap_component_type>(swap_input, 0);
                             poseidon_input = {zero_var, swap_result.output[0], swap_result.output[1]};
                             poseidon_output = generate_assignments(poseidon_instance, assignment, poseidon_input, row);
                             row += poseidon_instance.rows_amount;
@@ -616,14 +634,16 @@ namespace nil {
                     swap_input_type swap_input;
                     swap_input.inp = {
                         instance_input.merkle_tree_positions[i][log2(fri_params.domain_size) - 1 - fri_params.r], y0,
-                        y1};
+                        y1
+                    };
                     auto swap_result = assignment.template add_input_to_batch<swap_component_type>(swap_input, 0);
                     final_polynomial_evals.push_back(swap_result.output[0]);
                     final_polynomial_evals.push_back(swap_result.output[1]);
                 }
 
                 typename final_polynomial_component_type::input_type final_polynomial_input = {
-                    instance_input.final_polynomial, xf, final_polynomial_evals};
+                    instance_input.final_polynomial, xf, final_polynomial_evals
+                };
                 generate_assignments(final_polynomial_instance, assignment, final_polynomial_input, row);
                 row += final_polynomial_instance.rows_amount;
 
@@ -652,7 +672,7 @@ namespace nil {
                 using negate_component_type = typename component_type::negate_component_type;
                 using var = typename component_type::var;
 
-                assignment.constant(0, start_row_index) = 0;    // Zero constant
+                assignment.constant(0, start_row_index) = 0; // Zero constant
                 var zero_var = var(component.C(0), start_row_index, false, var::column_type::constant);
                 std::size_t row = start_row_index;
 
@@ -685,7 +705,7 @@ namespace nil {
                 }
                 if (instance_input.commitments_vector.size() % 2) {
                     poseidon_input.input_state[1] =
-                        instance_input.commitments_vector[instance_input.commitments_vector.size() - 1];
+                            instance_input.commitments_vector[instance_input.commitments_vector.size() - 1];
                     poseidon_input.input_state[2] = zero_var;
                     poseidon_output = generate_circuit(poseidon_instance, bp, assignment, poseidon_input, row);
                     poseidon_input.input_state[0] = poseidon_output.output_state[2];
@@ -714,13 +734,13 @@ namespace nil {
                 for (std::size_t i = 0; i < fri_params.lambda; i++) {
                     typename constant_pow_component_type::input_type constant_pow_input = {c.fri_xs[i]};
                     typename constant_pow_component_type::result_type constant_pow_output =
-                        generate_circuit(constant_pow_instance, bp, assignment, constant_pow_input, row);
+                            generate_circuit(constant_pow_instance, bp, assignment, constant_pow_input, row);
                     xs.push_back(constant_pow_output.y);
                     row += constant_pow_instance.rows_amount;
 
                     constant_pow_input = {xs[i]};
                     constant_pow_output =
-                        generate_circuit(constant_pow2_instance, bp, assignment, constant_pow_input, row);
+                            generate_circuit(constant_pow2_instance, bp, assignment, constant_pow_input, row);
                     xf.push_back(constant_pow_output.y);
                     row += constant_pow2_instance.rows_amount;
                 }
@@ -733,13 +753,14 @@ namespace nil {
                         x_index_input.b.push_back(instance_input.merkle_tree_positions[i][j]);
                     }
                     typename x_index_component_type::result_type x_index_output =
-                        generate_circuit(x_index_instance, bp, assignment, x_index_input, row);
+                            generate_circuit(x_index_instance, bp, assignment, x_index_input, row);
                     row += x_index_instance.rows_amount;
                     x_indices.push_back(x_index_output.b0);
                 }
 
                 typename negate_component_type::input_type negate_input = {xs};
-                typename negate_component_type::result_type negate_output = generate_circuit(negate_instance, bp, assignment, negate_input, row);
+                typename negate_component_type::result_type negate_output = generate_circuit(
+                    negate_instance, bp, assignment, negate_input, row);
                 row += negate_instance.rows_amount;
                 BOOST_ASSERT(negate_output.output.size() == fri_params.lambda);
 
@@ -756,26 +777,26 @@ namespace nil {
                     auto swap_result = assignment.template add_input_to_batch<swap_component_type>(swap_input, 1);
                     linear_check_input.x = swap_result.output[1];
                     linear_check_input.y = {};
-                    for (const auto &[k, v] : component.batches_sizes) {
+                    for (const auto &[k, v]: component.batches_sizes) {
                         for (std::size_t j = 0; j < v; j++, cur += 2) {
                             linear_check_input.y.push_back(instance_input.initial_proof_values[i][cur]);
                         }
                     }
                     typename dfri_linear_check_component_type::result_type linear_check_result =
-                        generate_circuit(dfri_linear_check_instance, bp, assignment, linear_check_input, row);
+                            generate_circuit(dfri_linear_check_instance, bp, assignment, linear_check_input, row);
                     row += dfri_linear_check_instance.rows_amount;
                     linearity_check_outputs.push_back(linear_check_result.output);
 
                     linear_check_input.x = swap_result.output[0];
                     linear_check_input.y = {};
                     cur = 1;
-                    for (const auto &[k, v] : component.batches_sizes) {
+                    for (const auto &[k, v]: component.batches_sizes) {
                         for (std::size_t j = 0; j < v; j++, cur += 2) {
                             linear_check_input.y.push_back(instance_input.initial_proof_values[i][cur]);
                         }
                     }
                     linear_check_result =
-                        generate_circuit(dfri_linear_check_instance, bp, assignment, linear_check_input, row);
+                            generate_circuit(dfri_linear_check_instance, bp, assignment, linear_check_input, row);
                     row += dfri_linear_check_instance.rows_amount;
                     linearity_check_outputs.push_back(linear_check_result.output);
                 }
@@ -793,10 +814,10 @@ namespace nil {
                         colinear_checks_input.alphas.push_back(c.fri_alphas[j]);
                         colinear_checks_input.bs.push_back(
                             instance_input
-                                .merkle_tree_positions[i][instance_input.merkle_tree_positions[i].size() - j - 1]);
+                            .merkle_tree_positions[i][instance_input.merkle_tree_positions[i].size() - j - 1]);
                     }
                     typename colinear_checks_component_type::result_type colinear_checks_output =
-                        generate_circuit(colinear_checks_instance, bp, assignment, colinear_checks_input, row);
+                            generate_circuit(colinear_checks_instance, bp, assignment, colinear_checks_input, row);
                     row += colinear_checks_instance.rows_amount;
                 }
 
@@ -806,7 +827,7 @@ namespace nil {
                 for (std::size_t i = 0; i < fri_params.lambda; i++) {
                     std::size_t cur = 0;
                     std::size_t cur_hash = 0;
-                    for (const auto &[batch_id, batch_size] : batches_sizes) {
+                    for (const auto &[batch_id, batch_size]: batches_sizes) {
                         poseidon_input.input_state[0] = zero_var;
                         for (std::size_t k = 0; k < batch_size; k++, cur += 2) {
                             poseidon_input.input_state[1] = instance_input.initial_proof_values[i][cur];
@@ -818,10 +839,12 @@ namespace nil {
                         var hash_var = poseidon_output.output_state[2];
                         for (std::size_t k = 0; k < log2(fri_params.domain_size) - 1; k++) {
                             swap_input_type swap_input;
-                            swap_input.inp = {instance_input.merkle_tree_positions[i][k],
-                                              instance_input.initial_proof_hashes[i][cur_hash], hash_var};
+                            swap_input.inp = {
+                                instance_input.merkle_tree_positions[i][k],
+                                instance_input.initial_proof_hashes[i][cur_hash], hash_var
+                            };
                             auto swap_result =
-                                assignment.template add_input_to_batch<swap_component_type>(swap_input, 1);
+                                    assignment.template add_input_to_batch<swap_component_type>(swap_input, 1);
                             poseidon_input = {zero_var, swap_result.output[0], swap_result.output[1]};
                             poseidon_output = generate_circuit(poseidon_instance, bp, assignment, poseidon_input, row);
                             hash_var = poseidon_output.output_state[2];
@@ -847,10 +870,12 @@ namespace nil {
                         row += poseidon_instance.rows_amount;
                         for (std::size_t k = 0; k < log2(fri_params.domain_size) - 1 - j; k++) {
                             swap_input_type swap_input;
-                            swap_input.inp = {instance_input.merkle_tree_positions[i][k],
-                                              instance_input.round_proof_hashes[i][cur_hash], hash_var};
+                            swap_input.inp = {
+                                instance_input.merkle_tree_positions[i][k],
+                                instance_input.round_proof_hashes[i][cur_hash], hash_var
+                            };
                             auto swap_result =
-                                assignment.template add_input_to_batch<swap_component_type>(swap_input, 1);
+                                    assignment.template add_input_to_batch<swap_component_type>(swap_input, 1);
                             poseidon_input = {zero_var, swap_result.output[0], swap_result.output[1]};
                             poseidon_output = generate_circuit(poseidon_instance, bp, assignment, poseidon_input, row);
                             row += poseidon_instance.rows_amount;
@@ -866,22 +891,24 @@ namespace nil {
                     swap_input_type swap_input;
                     swap_input.inp = {
                         instance_input.merkle_tree_positions[i][log2(fri_params.domain_size) - 1 - fri_params.r], y0,
-                        y1};
+                        y1
+                    };
                     auto swap_result = assignment.template add_input_to_batch<swap_component_type>(swap_input, 1);
                     final_polynomial_evals.push_back(swap_result.output[0]);
                     final_polynomial_evals.push_back(swap_result.output[1]);
                 }
 
                 typename final_polynomial_component_type::input_type final_polynomial_input = {
-                    instance_input.final_polynomial, xf, final_polynomial_evals};
+                    instance_input.final_polynomial, xf, final_polynomial_evals
+                };
                 generate_circuit(final_polynomial_instance, bp, assignment, final_polynomial_input, row);
                 row += final_polynomial_instance.rows_amount;
 
                 const typename component_type::result_type result;
                 return result;
             }
-        }    // namespace components
-    }    // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
 #endif

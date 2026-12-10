@@ -50,9 +50,8 @@ namespace nil {
 
                 template<typename BlueprintFieldType, std::uint32_t ArgNum>
                 class boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                                           ArgNum>
-                                : public plonk_component<BlueprintFieldType> {
-
+                            ArgNum>
+                        : public plonk_component<BlueprintFieldType> {
                     using value_type = typename BlueprintFieldType::value_type;
 
                 public:
@@ -79,7 +78,7 @@ namespace nil {
                     constexpr static const std::size_t gates_amount = 1;
 
                     virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, ArgNum + 1> &witnesses) const = 0;
+                    op_constraint(const std::array<var, ArgNum + 1> &witnesses) const = 0;
 
                     virtual value_type result_assignment(const std::array<value_type, ArgNum> &input_values) const = 0;
 
@@ -87,7 +86,9 @@ namespace nil {
                         std::array<var, ArgNum> input;
 
                         input_type() = default;
-                        input_type(std::initializer_list<var> input) : input(input) {};
+
+                        input_type(std::initializer_list<var> input) : input(input) {
+                        };
 
                         std::vector<std::reference_wrapper<var>> all_vars() {
                             std::vector<std::reference_wrapper<var>> result;
@@ -100,8 +101,8 @@ namespace nil {
                         var output;
 
                         result_type(const boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>,
-                                                               ArgNum> &component,
+                                            BlueprintFieldType>,
+                                        ArgNum> &component,
                                     const std::uint32_t start_row_index) {
                             output = var(component.W(ArgNum), start_row_index, false);
                         }
@@ -112,55 +113,60 @@ namespace nil {
                     };
 
                     template<typename ContainerType>
-                    explicit boolean_op_component(ContainerType witness, manifest_type manifest) :
-                        component_type(witness, std::array<std::uint32_t, 0>(), std::array<std::uint32_t, 0>(),
-                                       manifest) {};
+                    explicit boolean_op_component(ContainerType witness, manifest_type manifest) : component_type(
+                        witness, std::array<std::uint32_t, 0>(), std::array<std::uint32_t, 0>(),
+                        manifest) {
+                    };
 
                     template<typename WitnessContainerType, typename ConstantContainerType,
-                            typename PublicInputContainerType>
+                             typename PublicInputContainerType>
                     boolean_op_component(WitnessContainerType witness, ConstantContainerType constant,
-                                PublicInputContainerType public_input, manifest_type manifest) :
-                        component_type(witness, constant, public_input, manifest) {};
+                                         PublicInputContainerType public_input,
+                                         manifest_type manifest) : component_type(
+                        witness, constant, public_input, manifest) {
+                    };
 
                     boolean_op_component(std::initializer_list<typename
-                                                                    component_type::witness_container_type::value_type>
-                                witnesses,
-                            std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
-                            std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs,
-                            manifest_type manifest) :
-                        component_type(witnesses, constants, public_inputs, manifest) {};
+                                             component_type::witness_container_type::value_type>
+                                         witnesses,
+                                         std::initializer_list<typename
+                                             component_type::constant_container_type::value_type>
+                                         constants,
+                                         std::initializer_list<typename
+                                             component_type::public_input_container_type::value_type>
+                                         public_inputs,
+                                         manifest_type manifest) : component_type(
+                        witnesses, constants, public_inputs, manifest) {
+                    };
                 };
-            }   // namespace detail
+            } // namespace detail
 
             using detail::boolean_op_component;
 
             template<typename BlueprintFieldType, std::uint32_t ArgNum>
             using plonk_boolean_op_component =
-                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, ArgNum>;
+            boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, ArgNum>;
 
             template<typename BlueprintFieldType, std::uint32_t ArgNum>
             typename plonk_boolean_op_component<BlueprintFieldType, ArgNum>::result_type
-                generate_assignments(
-                    const plonk_boolean_op_component<BlueprintFieldType, ArgNum>
-                        &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_boolean_op_component<BlueprintFieldType,
-                                                              ArgNum>::input_type
-                        instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_assignments(
+                const plonk_boolean_op_component<BlueprintFieldType, ArgNum>
+                &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_boolean_op_component<BlueprintFieldType,
+                    ArgNum>::input_type
+                instance_input,
+                const std::uint32_t start_row_index) {
                 using component_type = plonk_boolean_op_component<BlueprintFieldType,
-                                                                  ArgNum>;
+                    ArgNum>;
                 using value_type = typename BlueprintFieldType::value_type;
 
                 std::uint32_t col_idx = 0;
                 std::array<value_type, ArgNum> input_vals;
                 for (; col_idx < ArgNum; col_idx++) {
                     assignment.witness(component.W(col_idx), start_row_index) =
-                        input_vals[col_idx] = var_value(assignment, instance_input.input[col_idx]);
+                            input_vals[col_idx] = var_value(assignment, instance_input.input[col_idx]);
                 }
                 assignment.witness(component.W(col_idx), start_row_index) = component.result_assignment(input_vals);
 
@@ -170,17 +176,16 @@ namespace nil {
             template<typename BlueprintFieldType, std::uint32_t ArgNum>
             std::size_t generate_gates(
                 const plonk_boolean_op_component<BlueprintFieldType, ArgNum>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_boolean_op_component<BlueprintFieldType,
-                                                          ArgNum>::input_type
-                    &instance_input) {
-
+                    ArgNum>::input_type
+                &instance_input) {
                 using var = typename plonk_boolean_op_component<BlueprintFieldType,
-                                                                ArgNum>::var;
+                    ArgNum>::var;
 
                 std::array<var, ArgNum + 1> witnesses;
                 for (std::size_t col_idx = 0; col_idx < witnesses.size(); col_idx++) {
@@ -193,43 +198,43 @@ namespace nil {
             template<typename BlueprintFieldType, std::uint32_t ArgNum>
             void generate_copy_constraints(
                 const plonk_boolean_op_component<BlueprintFieldType, ArgNum>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_boolean_op_component<BlueprintFieldType,
-                                                          ArgNum>::input_type
-                    &instance_input,
+                    ArgNum>::input_type
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using var =
-                    typename plonk_boolean_op_component<BlueprintFieldType, ArgNum>::var;
+                        typename plonk_boolean_op_component<BlueprintFieldType, ArgNum>::var;
 
                 std::size_t row = start_row_index;
 
                 for (std::size_t col_idx = 0; col_idx < ArgNum; col_idx++) {
-                    bp.add_copy_constraint({instance_input.input[col_idx],
-                                            var(component.W(col_idx), (std::int32_t)(row), false)});
+                    bp.add_copy_constraint({
+                        instance_input.input[col_idx],
+                        var(component.W(col_idx), (std::int32_t) (row), false)
+                    });
                 }
             }
 
             template<typename BlueprintFieldType, std::uint32_t ArgNum>
             typename plonk_boolean_op_component<BlueprintFieldType, ArgNum>::result_type
-                generate_circuit(
-                    const plonk_boolean_op_component<BlueprintFieldType,ArgNum>
-                        &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_boolean_op_component<BlueprintFieldType,
-                                                              ArgNum>::input_type
-                        &instance_input,
-                    const std::size_t start_row_index) {
-
+            generate_circuit(
+                const plonk_boolean_op_component<BlueprintFieldType, ArgNum>
+                &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_boolean_op_component<BlueprintFieldType,
+                    ArgNum>::input_type
+                &instance_input,
+                const std::size_t start_row_index) {
                 using component_type = plonk_boolean_op_component<BlueprintFieldType,
-                                                                  ArgNum>;
+                    ArgNum>;
 
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
 
@@ -239,8 +244,8 @@ namespace nil {
 
                 return typename component_type::result_type(component, start_row_index);
             }
-        }   // namespace components
-    }       // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_BOOLEAN_OP_COMPONENT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_BOOLEAN_OP_COMPONENT_HPP

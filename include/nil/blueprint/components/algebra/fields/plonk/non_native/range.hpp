@@ -43,7 +43,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             // Input:
             // Output:
             /* a0 a1 a2 a3 a'0 a'1 a'2 a'3 xi
@@ -56,8 +55,7 @@ namespace nil {
             class range<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
                         typename crypto3::algebra::fields::curve25519_base_field,
                         basic_non_native_policy<BlueprintFieldType>>
-                : public plonk_component<BlueprintFieldType> {
-
+                    : public plonk_component<BlueprintFieldType> {
                 using operating_field_type = crypto3::algebra::fields::curve25519_base_field;
                 using non_native_policy_type = basic_non_native_policy<BlueprintFieldType>;
 
@@ -74,7 +72,7 @@ namespace nil {
                     }
                 };
 
-                static gate_manifest& get_gate_manifest(std::size_t witness_amount) {
+                static gate_manifest &get_gate_manifest(std::size_t witness_amount) {
                     static gate_manifest manifest = gate_manifest(gate_manifest_type());
                     return manifest;
                 }
@@ -90,12 +88,13 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return 2;
                 }
+
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
                 constexpr static const std::size_t gates_amount = 1;
 
                 struct input_type {
                     typename non_native_policy_type::template field<operating_field_type>::non_native_var_type
-                        input;    // 66,66,66,57 bits
+                    input; // 66,66,66,57 bits
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {input[0], input[1], input[2], input[3]};
@@ -103,7 +102,8 @@ namespace nil {
                 };
 
                 struct result_type {
-                    result_type(const range &component, std::uint32_t start_row_index) {}
+                    result_type(const range &component, std::uint32_t start_row_index) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {};
@@ -111,49 +111,52 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit range(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {};
+                explicit range(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 range(WitnessContainerType witness, ConstantContainerType constant,
-                      PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                      PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 range(std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
                       std::initializer_list<typename component_type::constant_container_type::value_type>
-                          constants,
+                      constants,
                       std::initializer_list<typename component_type::public_input_container_type::value_type>
-                          public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                      public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename BlueprintFieldType>
             using plonk_ed25519_range =
-                range<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                      typename crypto3::algebra::fields::curve25519_base_field,
-                      basic_non_native_policy<BlueprintFieldType>>;
+            range<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                typename crypto3::algebra::fields::curve25519_base_field,
+                basic_non_native_policy<BlueprintFieldType>>;
 
             template<typename BlueprintFieldType>
             typename plonk_ed25519_range<BlueprintFieldType>::result_type
-                generate_assignments(
-                    const plonk_ed25519_range<BlueprintFieldType> &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_ed25519_range<BlueprintFieldType>::input_type
-                        instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_assignments(
+                const plonk_ed25519_range<BlueprintFieldType> &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_ed25519_range<BlueprintFieldType>::input_type
+                instance_input,
+                const std::uint32_t start_row_index) {
                 std::size_t row = start_row_index;
                 typename BlueprintFieldType::integral_type base = 1;
                 std::array<typename BlueprintFieldType::integral_type, 4> ed25519_value =
-                    {typename BlueprintFieldType::integral_type(
-                         var_value(assignment, instance_input.input[0]).to_integral()),
-                     typename BlueprintFieldType::integral_type(
-                         var_value(assignment, instance_input.input[1]).to_integral()),
-                     typename BlueprintFieldType::integral_type(
-                         var_value(assignment, instance_input.input[2]).to_integral()),
-                     typename BlueprintFieldType::integral_type(
-                         var_value(assignment, instance_input.input[3]).to_integral())};
+                {
+                    typename BlueprintFieldType::integral_type(
+                        var_value(assignment, instance_input.input[0]).to_integral()),
+                    typename BlueprintFieldType::integral_type(
+                        var_value(assignment, instance_input.input[1]).to_integral()),
+                    typename BlueprintFieldType::integral_type(
+                        var_value(assignment, instance_input.input[2]).to_integral()),
+                    typename BlueprintFieldType::integral_type(
+                        var_value(assignment, instance_input.input[3]).to_integral())
+                };
                 assignment.witness(component.W(0), row) = ed25519_value[0];
                 assignment.witness(component.W(1), row) = ed25519_value[1];
                 assignment.witness(component.W(2), row) = ed25519_value[2];
@@ -215,34 +218,34 @@ namespace nil {
                 const plonk_ed25519_range<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_ed25519_range<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using var = typename plonk_ed25519_range<BlueprintFieldType>::var;
 
                 typename BlueprintFieldType::integral_type base = 1;
                 auto constraint_1 =
-                    var(component.W(0), 0) - (var(component.W(4), 0) + var(component.W(5), 0) * (base << 22) +
-                                              var(component.W(6), 0) * (base << 44));
+                        var(component.W(0), 0) - (var(component.W(4), 0) + var(component.W(5), 0) * (base << 22) +
+                                                  var(component.W(6), 0) * (base << 44));
                 auto constraint_2 =
-                    var(component.W(1), 0) - (var(component.W(7), 0) + var(component.W(0), +1) * (base << 22) +
-                                              var(component.W(1), +1) * (base << 44));
+                        var(component.W(1), 0) - (var(component.W(7), 0) + var(component.W(0), +1) * (base << 22) +
+                                                  var(component.W(1), +1) * (base << 44));
                 auto constraint_3 =
-                    var(component.W(2), 0) - (var(component.W(2), +1) + var(component.W(3), +1) * (base << 22) +
-                                              var(component.W(4), +1) * (base << 44));
+                        var(component.W(2), 0) - (var(component.W(2), +1) + var(component.W(3), +1) * (base << 22) +
+                                                  var(component.W(4), +1) * (base << 44));
                 auto constraint_4 =
-                    var(component.W(3), 0) - (var(component.W(5), +1) + var(component.W(6), +1) * (base << 21) +
-                                              var(component.W(7), +1) * (base << 42));
+                        var(component.W(3), 0) - (var(component.W(5), +1) + var(component.W(6), +1) * (base << 21) +
+                                                  var(component.W(7), +1) * (base << 42));
 
                 crypto3::zk::snark::plonk_constraint<BlueprintFieldType> sum =
-                    var(component.W(5), 0) + var(component.W(6), 0) + var(component.W(7), 0) + var(component.W(0), +1) +
-                    var(component.W(1), +1) + var(component.W(2), +1) + var(component.W(3), +1) +
-                    var(component.W(4), +1) + var(component.W(5), +1) + var(component.W(6), +1) +
-                    var(component.W(7), +1) - 2 * (base << 21) - 8 * (base << 22) - (base << 15) + 11;
+                        var(component.W(5), 0) + var(component.W(6), 0) + var(component.W(7), 0) + var(
+                            component.W(0), +1) +
+                        var(component.W(1), +1) + var(component.W(2), +1) + var(component.W(3), +1) +
+                        var(component.W(4), +1) + var(component.W(5), +1) + var(component.W(6), +1) +
+                        var(component.W(7), +1) - 2 * (base << 21) - 8 * (base << 22) - (base << 15) + 11;
                 auto constraint_5 = sum * (var(component.W(8), 0) * sum - 1);
                 auto constraint_6 =
-                    var(component.W(8), 0) * sum + (1 - var(component.W(8), 0) * sum) * var(component.W(8), +1) - 1;
+                        var(component.W(8), 0) * sum + (1 - var(component.W(8), 0) * sum) * var(component.W(8), +1) - 1;
 
                 return bp.add_gate({
                     constraint_1,
@@ -259,22 +262,29 @@ namespace nil {
                 const plonk_ed25519_range<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_ed25519_range<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using var = typename plonk_ed25519_range<BlueprintFieldType>::var;
 
                 std::size_t row = start_row_index;
-                if(var(component.W(0), static_cast<int>(row), false) != instance_input.input[0])
-                    bp.add_copy_constraint({var(component.W(0), static_cast<int>(row), false), instance_input.input[0]});
-                if(var(component.W(1), static_cast<int>(row), false) != instance_input.input[1])
-                    bp.add_copy_constraint({var(component.W(1), static_cast<int>(row), false), instance_input.input[1]});
-                if(var(component.W(2), static_cast<int>(row), false) != instance_input.input[2])
-                    bp.add_copy_constraint({var(component.W(2), static_cast<int>(row), false), instance_input.input[2]});
-                if(var(component.W(3), static_cast<int>(row), false) != instance_input.input[3])
-                    bp.add_copy_constraint({var(component.W(3), static_cast<int>(row), false), instance_input.input[3]});
+                if (var(component.W(0), static_cast<int>(row), false) != instance_input.input[0])
+                    bp.add_copy_constraint({
+                        var(component.W(0), static_cast<int>(row), false), instance_input.input[0]
+                    });
+                if (var(component.W(1), static_cast<int>(row), false) != instance_input.input[1])
+                    bp.add_copy_constraint({
+                        var(component.W(1), static_cast<int>(row), false), instance_input.input[1]
+                    });
+                if (var(component.W(2), static_cast<int>(row), false) != instance_input.input[2])
+                    bp.add_copy_constraint({
+                        var(component.W(2), static_cast<int>(row), false), instance_input.input[2]
+                    });
+                if (var(component.W(3), static_cast<int>(row), false) != instance_input.input[3])
+                    bp.add_copy_constraint({
+                        var(component.W(3), static_cast<int>(row), false), instance_input.input[3]
+                    });
             }
 
             template<typename BlueprintFieldType>
@@ -282,11 +292,10 @@ namespace nil {
                 const plonk_ed25519_range<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_ed25519_range<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
                 std::size_t j = start_row_index;
                 assignment.enable_selector(selector_index, j);
@@ -294,8 +303,8 @@ namespace nil {
                 return typename plonk_ed25519_range<BlueprintFieldType>::result_type(
                     component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_REDUCTION_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_REDUCTION_HPP

@@ -278,8 +278,10 @@ public:
             zkevm_assignment_input.rw_operations = circuit_inputs.short_rw_operations();
             zkevm_assignment_input.copy_events = circuit_inputs.copy_events();
             zkevm_assignment_input.zkevm_states = circuit_inputs.zkevm_states();
-            // zkevm_assignment_input.exponentiations = circuit_inputs.exponentiations();
-            // zkevm_assignment_input.state_operations = circuit_inputs.state_operations();
+            if (max_sizes.max_small_field_read_write_rows != 0) {
+                zkevm_assignment_input.state_operations = circuit_inputs.state_operations();
+                zkevm_assignment_input.timeline = circuit_inputs.timeline();
+            }
 
             result = test_bbf_component<SmallFieldType, nil::blueprint::bbf::zkevm_small_field::zkevm>(
                 "zkevm-s", {},
@@ -290,7 +292,9 @@ public:
                 instances_rw_256,
                 max_exponentiations,
                 max_bytecode,
-                max_state
+                max_state,
+                max_sizes.max_small_field_exponentiation_steps,
+                max_sizes.max_small_field_read_write_rows
             );
             BOOST_CHECK(result);
         }

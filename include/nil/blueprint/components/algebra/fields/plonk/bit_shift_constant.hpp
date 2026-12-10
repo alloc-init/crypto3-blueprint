@@ -42,7 +42,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             enum bit_shift_mode {
                 LEFT,
                 RIGHT,
@@ -60,25 +59,28 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class bit_shift_constant<
-                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                                 : public plonk_component<BlueprintFieldType> {
-
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                    : public plonk_component<BlueprintFieldType> {
                 static std::size_t rows_amount_internal(std::size_t witness_amount, std::size_t bits_amount,
-                                                 std::size_t shift, bit_shift_mode mode) {
-                    return decomposition_component_type::get_rows_amount(witness_amount, bits_amount, bit_composition_mode::LSB) +
+                                                        std::size_t shift, bit_shift_mode mode) {
+                    return decomposition_component_type::get_rows_amount(
+                               witness_amount, bits_amount, bit_composition_mode::LSB) +
                            composition_component_type::get_rows_amount(witness_amount,
-                                calculate_composition_bits_amount(bits_amount, shift, mode), false, bit_composition_mode::LSB);
+                                                                       calculate_composition_bits_amount(
+                                                                           bits_amount, shift, mode), false,
+                                                                       bit_composition_mode::LSB);
                 }
+
             public:
                 using component_type =
-                    plonk_component<BlueprintFieldType>;
+                plonk_component<BlueprintFieldType>;
 
                 using var = typename component_type::var;
                 using decomposition_component_type =
-                    bit_decomposition<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+                bit_decomposition<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
                 using composition_component_type =
-                    bit_composition<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+                bit_composition<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
 
                 class gate_manifest_type : public component_gate_manifest {
@@ -93,24 +95,24 @@ namespace nil {
                                                        std::size_t shift,
                                                        bit_shift_mode mode) {
                     gate_manifest manifest =
-                        gate_manifest(gate_manifest_type())
-                        .merge_with(decomposition_component_type::get_gate_manifest(
-                                            witness_amount, bits_amount, bit_composition_mode::LSB))
-                        .merge_with(composition_component_type::get_gate_manifest(
-                                            witness_amount,
-                                            calculate_composition_bits_amount(bits_amount, shift, mode),
-                                            false, bit_composition_mode::LSB));
+                            gate_manifest(gate_manifest_type())
+                            .merge_with(decomposition_component_type::get_gate_manifest(
+                                witness_amount, bits_amount, bit_composition_mode::LSB))
+                            .merge_with(composition_component_type::get_gate_manifest(
+                                witness_amount,
+                                calculate_composition_bits_amount(bits_amount, shift, mode),
+                                false, bit_composition_mode::LSB));
                     return manifest;
                 }
 
                 static manifest_type get_manifest(std::size_t bits_amount, std::size_t shift, bit_shift_mode mode) {
                     manifest_type manifest =
-                        decomposition_component_type::get_manifest(
-                            bits_amount, bit_composition_mode::LSB
-                        ).merge_with(
-                            composition_component_type::get_manifest(
-                                calculate_composition_bits_amount(bits_amount, shift, mode),
-                                false, bit_composition_mode::LSB));
+                            decomposition_component_type::get_manifest(
+                                bits_amount, bit_composition_mode::LSB
+                            ).merge_with(
+                                composition_component_type::get_manifest(
+                                    calculate_composition_bits_amount(bits_amount, shift, mode),
+                                    false, bit_composition_mode::LSB));
                     return manifest;
                 }
 
@@ -120,16 +122,15 @@ namespace nil {
                     return rows_amount_internal(witness_amount, bits_amount, shift, mode);
                 }
 
-                constexpr static const std::size_t rows(const decomposition_component_type& decomposition_subcomponent,
-                                                        const composition_component_type& composition_subcomponent) {
+                constexpr static const std::size_t rows(const decomposition_component_type &decomposition_subcomponent,
+                                                        const composition_component_type &composition_subcomponent) {
                     return decomposition_subcomponent.rows_amount + composition_subcomponent.rows_amount;
                 }
 
                 constexpr static const std::uint32_t calculate_composition_bits_amount(std::uint32_t bits_amount,
-                                                                                       std::uint32_t shift,
-                                                                                       bit_shift_mode mode) {
-                    return mode == bit_shift_mode::RIGHT ? bits_amount - shift
-                                                         : bits_amount;
+                    std::uint32_t shift,
+                    bit_shift_mode mode) {
+                    return mode == bit_shift_mode::RIGHT ? bits_amount - shift : bits_amount;
                 }
 
 
@@ -161,7 +162,7 @@ namespace nil {
                         std::uint32_t row = start_row_index;
                         row += component.decomposition_subcomponent.rows_amount;
                         output = typename composition_component_type::result_type(
-                                    component.composition_subcomponent, row).output;
+                            component.composition_subcomponent, row).output;
                     }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
@@ -171,22 +172,26 @@ namespace nil {
 
                 template<typename ContainerType>
                 explicit bit_shift_constant(ContainerType witness, std::uint32_t bits_amount_, std::uint32_t shift_,
-                                            bit_shift_mode mode_) :
-                    component_type(witness, {}, {}, get_manifest(bits_amount_, shift_, mode_)),
-                    decomposition_subcomponent(witness, bits_amount_, bit_composition_mode::MSB),
-                    composition_subcomponent(witness,
-                                             calculate_composition_bits_amount(bits_amount_, shift_, mode_),
-                                             false, bit_composition_mode::MSB),
-                    bits_amount(bits_amount_),
-                    shift(shift_),
-                    mode(mode_) {};
+                                            bit_shift_mode mode_) : component_type(witness, {}, {},
+                                                                        get_manifest(bits_amount_, shift_, mode_)),
+                                                                    decomposition_subcomponent(
+                                                                        witness, bits_amount_,
+                                                                        bit_composition_mode::MSB),
+                                                                    composition_subcomponent(witness,
+                                                                        calculate_composition_bits_amount(
+                                                                            bits_amount_, shift_, mode_),
+                                                                        false, bit_composition_mode::MSB),
+                                                                    bits_amount(bits_amount_),
+                                                                    shift(shift_),
+                                                                    mode(mode_) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 bit_shift_constant(WitnessContainerType witness, ConstantContainerType constant,
                                    PublicInputContainerType public_input, std::uint32_t bits_amount_,
-                                   std::uint32_t shift_, bit_shift_mode mode_) :
-                    component_type(witness, constant, public_input, get_manifest(bits_amount_, shift_, mode_)),
+                                   std::uint32_t shift_, bit_shift_mode mode_) : component_type(witness, constant,
+                        public_input, get_manifest(bits_amount_, shift_, mode_)),
                     decomposition_subcomponent(witness, constant, public_input,
                                                bits_amount_, bit_composition_mode::MSB),
                     composition_subcomponent(witness, constant, public_input,
@@ -194,25 +199,27 @@ namespace nil {
                                              false, bit_composition_mode::MSB),
                     bits_amount(bits_amount_),
                     shift(shift_),
-                    mode(mode_) {};
+                    mode(mode_) {
+                };
 
                 bit_shift_constant(
                     std::initializer_list<typename component_type::witness_container_type::value_type>
-                        witnesses,
+                    witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs,
-                    std::uint32_t bits_amount_, std::uint32_t shift_, bit_shift_mode mode_) :
-                        component_type(witnesses, constants, public_inputs, get_manifest(bits_amount_, shift_, mode_)),
-                        decomposition_subcomponent(witnesses, constants, public_inputs,
-                                                   bits_amount_, bit_composition_mode::MSB),
-                        composition_subcomponent(witnesses, constants, public_inputs,
-                                                 calculate_composition_bits_amount(bits_amount_, shift_, mode_),
-                                                 false, bit_composition_mode::MSB),
-                        bits_amount(bits_amount_),
-                        shift(shift_),
-                        mode(mode_) {};
+                    public_inputs,
+                    std::uint32_t bits_amount_, std::uint32_t shift_, bit_shift_mode mode_) : component_type(
+                        witnesses, constants, public_inputs, get_manifest(bits_amount_, shift_, mode_)),
+                    decomposition_subcomponent(witnesses, constants, public_inputs,
+                                               bits_amount_, bit_composition_mode::MSB),
+                    composition_subcomponent(witnesses, constants, public_inputs,
+                                             calculate_composition_bits_amount(bits_amount_, shift_, mode_),
+                                             false, bit_composition_mode::MSB),
+                    bits_amount(bits_amount_),
+                    shift(shift_),
+                    mode(mode_) {
+                };
             };
 
             template<typename BlueprintFieldType>
@@ -221,25 +228,25 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_bit_shift_constant<BlueprintFieldType>::result_type
-                generate_assignments(
-                    const plonk_bit_shift_constant<BlueprintFieldType>
-                        &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_bit_shift_constant<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
+            generate_assignments(
+                const plonk_bit_shift_constant<BlueprintFieldType>
+                &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_bit_shift_constant<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
                 std::uint32_t row = start_row_index;
 
                 using var = typename plonk_bit_shift_constant<BlueprintFieldType>::var;
                 using decomposition_component_type =
-                    typename plonk_bit_shift_constant<BlueprintFieldType>::decomposition_component_type;
+                        typename plonk_bit_shift_constant<BlueprintFieldType>::decomposition_component_type;
                 using composition_component_type =
-                    typename plonk_bit_shift_constant<BlueprintFieldType>::composition_component_type;
+                        typename plonk_bit_shift_constant<BlueprintFieldType>::composition_component_type;
 
                 typename decomposition_component_type::result_type decomposition =
-                    generate_assignments(component.decomposition_subcomponent, assignment,
-                                         {instance_input.input}, row);
+                        generate_assignments(component.decomposition_subcomponent, assignment,
+                                             {instance_input.input}, row);
                 row += component.decomposition_subcomponent.rows_amount;
 
                 typename composition_component_type::input_type composition_input;
@@ -259,32 +266,32 @@ namespace nil {
 
                 assert(row == start_row_index + component.rows_amount);
                 return typename plonk_bit_shift_constant<BlueprintFieldType>::result_type(
-                                    component, start_row_index);
+                    component, start_row_index);
             }
 
             template<typename BlueprintFieldType>
             typename plonk_bit_shift_constant<BlueprintFieldType>::result_type
-                generate_circuit(
-                    const plonk_bit_shift_constant<BlueprintFieldType>
-                        &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_bit_shift_constant<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::size_t start_row_index) {
+            generate_circuit(
+                const plonk_bit_shift_constant<BlueprintFieldType>
+                &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_bit_shift_constant<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::size_t start_row_index) {
                 std::uint32_t row = start_row_index;
 
                 using var = typename plonk_bit_shift_constant<BlueprintFieldType>::var;
                 using decomposition_component_type =
-                    typename plonk_bit_shift_constant<BlueprintFieldType>::decomposition_component_type;
+                        typename plonk_bit_shift_constant<BlueprintFieldType>::decomposition_component_type;
                 using composition_component_type =
-                    typename plonk_bit_shift_constant<BlueprintFieldType>::composition_component_type;
+                        typename plonk_bit_shift_constant<BlueprintFieldType>::composition_component_type;
 
                 typename decomposition_component_type::result_type decomposition =
-                    generate_circuit(component.decomposition_subcomponent, bp, assignment, {instance_input.input},
-                                     row);
+                        generate_circuit(component.decomposition_subcomponent, bp, assignment, {instance_input.input},
+                                         row);
                 row += component.decomposition_subcomponent.rows_amount;
 
                 typename composition_component_type::input_type composition_input;
@@ -305,10 +312,10 @@ namespace nil {
 
                 assert(row == start_row_index + component.rows_amount);
                 return typename plonk_bit_shift_constant<BlueprintFieldType>::result_type(
-                                    component, start_row_index);
+                    component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif   // CRYPTO3_BLUEPRINT_COMPONENTS_BIT_SHIFT_CONSTANT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_BIT_SHIFT_CONSTANT_HPP

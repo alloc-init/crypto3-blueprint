@@ -50,9 +50,8 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class fri_array_swap<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                           BlueprintFieldType>
-                : public plonk_component<BlueprintFieldType> {
-
+                        BlueprintFieldType>
+                    : public plonk_component<BlueprintFieldType> {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -67,10 +66,11 @@ namespace nil {
                     std::size_t half_array_size;
 
                 public:
-                    gate_manifest_type(std::size_t witness_amount_, std::size_t half_array_size_) :
-                        witness_amount((witness_amount_ - 1) / 4), half_array_size(half_array_size_) {};
+                    gate_manifest_type(std::size_t witness_amount_, std::size_t half_array_size_) : witness_amount(
+                        (witness_amount_ - 1) / 4), half_array_size(half_array_size_) {
+                    };
 
-                    bool operator<(gate_manifest_type const& other) const {
+                    bool operator<(gate_manifest_type const &other) const {
                         return witness_amount < other.witness_amount ||
                                (witness_amount == other.witness_amount && half_array_size < other.half_array_size);
                     }
@@ -90,7 +90,8 @@ namespace nil {
                     static manifest_type manifest = manifest_type(
                         // TODO: make the manifest depend on half_array_size
                         // this requires the manifest rework
-                        std::shared_ptr<manifest_param>(new manifest_range_param(5, 5 + 4 * (half_array_size - 1) + 1, 4)),
+                        std::shared_ptr<manifest_param>(
+                            new manifest_range_param(5, 5 + 4 * (half_array_size - 1) + 1, 4)),
                         false
                     );
                     return manifest;
@@ -107,7 +108,7 @@ namespace nil {
 
                 struct input_type {
                     var t; // swap control bit
-	                std::vector<var> arr; // the array with elements to swap
+                    std::vector<var> arr; // the array with elements to swap
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         std::vector<std::reference_wrapper<var>> result;
@@ -119,7 +120,7 @@ namespace nil {
                 };
 
                 struct result_type {
-		            std::vector<var> output; // the array with possibly swapped elements
+                    std::vector<var> output; // the array with possibly swapped elements
 
                     result_type(const fri_array_swap &component, std::size_t start_row_index) {
                         const std::size_t array_size = 2 * component.half_array_size;
@@ -147,42 +148,44 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit fri_array_swap(ContainerType witness, std::size_t half_array_size_) :
-                    component_type(witness, {}, {}, get_manifest(half_array_size_)),
-                    half_array_size(half_array_size_) {};
+                explicit fri_array_swap(ContainerType witness, std::size_t half_array_size_) : component_type(
+                        witness, {}, {}, get_manifest(half_array_size_)),
+                    half_array_size(half_array_size_) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 fri_array_swap(WitnessContainerType witness, ConstantContainerType constant,
-                         PublicInputContainerType public_input, std::size_t half_array_size_) :
-                    component_type(witness, constant, public_input, get_manifest(half_array_size_)),
-                    half_array_size(half_array_size_) {};
+                               PublicInputContainerType public_input, std::size_t half_array_size_) : component_type(
+                        witness, constant, public_input, get_manifest(half_array_size_)),
+                    half_array_size(half_array_size_) {
+                };
 
                 fri_array_swap(
                     std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs,
-                    std::size_t half_array_size_) :
-                    component_type(witnesses, constants, public_inputs, get_manifest(half_array_size_)),
-                    half_array_size(half_array_size_) {};
+                    public_inputs,
+                    std::size_t half_array_size_) : component_type(witnesses, constants, public_inputs,
+                                                                   get_manifest(half_array_size_)),
+                                                    half_array_size(half_array_size_) {
+                };
             };
 
             template<typename BlueprintFieldType>
             using plonk_fri_array_swap =
-                fri_array_swap<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                               BlueprintFieldType>;
+            fri_array_swap<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                BlueprintFieldType>;
 
             template<typename BlueprintFieldType>
             typename plonk_fri_array_swap<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_fri_array_swap<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_array_swap<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = plonk_fri_array_swap<BlueprintFieldType>;
                 using value_type = typename BlueprintFieldType::value_type;
 
@@ -194,7 +197,7 @@ namespace nil {
 
                 for (std::size_t row = 0, pair_index = 0; row < rows_amount; row++) {
                     assignment.witness(component.W(0), start_row_index + row) =
-                        var_value(assignment, instance_input.t);
+                            var_value(assignment, instance_input.t);
                     for (std::size_t offset = 1; offset < witness_amount - 1; offset += 4, pair_index += 2) {
                         if (pair_index < array_size) {
                             value_type a_val = var_value(assignment, instance_input.arr[pair_index]);
@@ -218,17 +221,16 @@ namespace nil {
                 }
 
                 return typename component_type::result_type(component, start_row_index);
-	        }
+            }
 
             template<typename BlueprintFieldType>
             std::size_t generate_gates(
                 const plonk_fri_array_swap<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_array_swap<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using component_type = plonk_fri_array_swap<BlueprintFieldType>;
                 using var = typename component_type::var;
                 using constraint_type = crypto3::zk::snark::plonk_constraint<BlueprintFieldType>;
@@ -241,9 +243,9 @@ namespace nil {
                 const std::size_t witness_amount = component.witness_amount();
                 for (std::size_t offset = 1; offset < witness_amount - 1; offset += 4) {
                     var input_a_var = var(component.W(offset), 0, true),
-                        output_a_var = var(component.W(offset + 2), 0, true),
-                        input_b_var = var(component.W(offset + 1), 0, true),
-                        output_b_var = var(component.W(offset + 3), 0, true);
+                            output_a_var = var(component.W(offset + 2), 0, true),
+                            input_b_var = var(component.W(offset + 1), 0, true),
+                            output_b_var = var(component.W(offset + 3), 0, true);
 
                     constraints.emplace_back(output_a_var - input_a_var * (1 - t) - input_b_var * t);
                     constraints.emplace_back(output_b_var - input_b_var * (1 - t) - input_a_var * t);
@@ -257,11 +259,10 @@ namespace nil {
                 const plonk_fri_array_swap<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_array_swap<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using component_type = plonk_fri_array_swap<BlueprintFieldType>;
                 using var = typename component_type::var;
 
@@ -276,11 +277,15 @@ namespace nil {
                     for (std::size_t offset = 1; offset < witness_amount - 1 && pair_index < array_size;
                          offset += 4, pair_index += 2) {
                         bp.add_copy_constraint(
-                            {instance_input.arr[pair_index],
-                                var(component.W(offset), start_row_index + row, false)});
+                            {
+                                instance_input.arr[pair_index],
+                                var(component.W(offset), start_row_index + row, false)
+                            });
                         bp.add_copy_constraint(
-                            {instance_input.arr[pair_index + 1],
-                                var(component.W(offset + 1), start_row_index + row, false)});
+                            {
+                                instance_input.arr[pair_index + 1],
+                                var(component.W(offset + 1), start_row_index + row, false)
+                            });
                     }
                 }
             }
@@ -290,11 +295,10 @@ namespace nil {
                 const plonk_fri_array_swap<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_array_swap<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using component_type = plonk_fri_array_swap<BlueprintFieldType>;
 
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
@@ -304,8 +308,8 @@ namespace nil {
 
                 return typename component_type::result_type(component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FRI_ARRAY_SWAP_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FRI_ARRAY_SWAP_HPP

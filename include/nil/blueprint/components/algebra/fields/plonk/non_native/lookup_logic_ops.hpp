@@ -39,7 +39,6 @@ using nil::blueprint::components::detail::boolean_lookup_op_component;
 namespace nil {
     namespace blueprint {
         namespace components {
-
             /*
                 The following logical operations perform checks on that input values are boolean.
             */
@@ -50,12 +49,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class lookup_logic_and<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                : public boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system< BlueprintFieldType>> {
-
+                    : public boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system<
+                        BlueprintFieldType>> {
                 using value_type = typename BlueprintFieldType::value_type;
+
             public:
                 using component_type =
-                    boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+                boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -83,7 +83,7 @@ namespace nil {
                 virtual crypto3::zk::snark::plonk_lookup_constraint<BlueprintFieldType> op_lookup_constraint(
                     const std::array<var, 2 + 1> &witnesses,
                     circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &bp
+                    &bp
                 ) const {
                     crypto3::zk::snark::plonk_lookup_constraint<BlueprintFieldType> result;
                     bp.reserve_table("binary_and_table/full");
@@ -96,28 +96,30 @@ namespace nil {
                     return input_values[0] * input_values[1];
                 }
 
-                std::map<std::string, std::size_t> component_lookup_tables(){
+                std::map<std::string, std::size_t> component_lookup_tables() {
                     std::map<std::string, std::size_t> lookup_tables;
                     lookup_tables["binary_and_table/full"] = 0; // REQUIRED_TABLE
                     return lookup_tables;
                 }
 
                 template<typename ContainerType>
-                explicit lookup_logic_and(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit lookup_logic_and(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 lookup_logic_and(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                                 PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 lookup_logic_and(std::initializer_list<typename component_type::witness_container_type::value_type>
-                               witnesses,
-                           std::initializer_list<typename component_type::constant_container_type::value_type>
-                               constants,
-                           std::initializer_list<typename component_type::public_input_container_type::value_type>
-                               public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                                 witnesses,
+                                 std::initializer_list<typename component_type::constant_container_type::value_type>
+                                 constants,
+                                 std::initializer_list<typename component_type::public_input_container_type::value_type>
+                                 public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename ArithmetizationType>
@@ -125,14 +127,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class lookup_logic_xor<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                             : public boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>> {
-
+                    : public boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system<
+                        BlueprintFieldType>> {
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+                boolean_lookup_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -160,7 +161,7 @@ namespace nil {
                 virtual crypto3::zk::snark::plonk_lookup_constraint<BlueprintFieldType> op_lookup_constraint(
                     const std::array<var, 2 + 1> &witnesses,
                     circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &bp
+                    &bp
                 ) const {
                     crypto3::zk::snark::plonk_lookup_constraint<BlueprintFieldType> result;
                     bp.reserve_table("binary_xor_table/full");
@@ -174,30 +175,32 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit lookup_logic_xor(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit lookup_logic_xor(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 lookup_logic_xor(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                                 PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 lookup_logic_xor(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                witnesses,
-                            std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
-                            std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                                 witnesses,
+                                 std::initializer_list<typename component_type::constant_container_type::value_type>
+                                 constants,
+                                 std::initializer_list<typename component_type::public_input_container_type::value_type>
+                                 public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
 
-                std::map<std::string, std::size_t> component_lookup_tables(){
+                std::map<std::string, std::size_t> component_lookup_tables() {
                     std::map<std::string, std::size_t> lookup_tables;
                     lookup_tables["binary_xor_table/full"] = 0; // REQUIRED_TABLE
                     return lookup_tables;
                 }
             };
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_logic_OPS_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_logic_OPS_HPP

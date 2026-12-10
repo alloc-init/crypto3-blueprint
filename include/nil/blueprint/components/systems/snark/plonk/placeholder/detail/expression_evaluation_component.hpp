@@ -42,37 +42,36 @@ namespace nil {
     namespace blueprint {
         namespace components {
             namespace detail {
-
                 template<typename BlueprintFieldType, typename ArithmetizationType>
                 class expression_to_execution_simple :
-                    public boost::static_visitor<nil::crypto3::zk::snark::plonk_variable<
-                        typename BlueprintFieldType::value_type>> {
+                        public boost::static_visitor<nil::crypto3::zk::snark::plonk_variable<
+                            typename BlueprintFieldType::value_type>> {
                 public:
                     using value_type = typename BlueprintFieldType::value_type;
                     using var = nil::crypto3::zk::snark::plonk_variable<value_type>;
                     using assignment_type = assignment<ArithmetizationType>;
                     using multiplication_component_type = nil::blueprint::components::multiplication<
-                            ArithmetizationType, BlueprintFieldType,
-                            nil::blueprint::basic_non_native_policy<BlueprintFieldType>>;
+                        ArithmetizationType, BlueprintFieldType,
+                        nil::blueprint::basic_non_native_policy<BlueprintFieldType>>;
                     using addition_component_type = nil::blueprint::components::addition<
-                            ArithmetizationType, BlueprintFieldType,
-                            nil::blueprint::basic_non_native_policy<BlueprintFieldType>>;
+                        ArithmetizationType, BlueprintFieldType,
+                        nil::blueprint::basic_non_native_policy<BlueprintFieldType>>;
                     using subtraction_component_type = nil::blueprint::components::subtraction<
-                            ArithmetizationType, BlueprintFieldType,
-                            nil::blueprint::basic_non_native_policy<BlueprintFieldType>>;
+                        ArithmetizationType, BlueprintFieldType,
+                        nil::blueprint::basic_non_native_policy<BlueprintFieldType>>;
 
                     expression_to_execution_simple(assignment_type &_assignment,
                                                    const std::unordered_map<var, var> &_variable_map,
                                                    bool _generate_assignment_call)
                         : assignment_table(_assignment), variable_map(_variable_map),
-                          generate_assignment_call(_generate_assignment_call)
-                    {}
+                          generate_assignment_call(_generate_assignment_call) {
+                    }
 
                     var visit(const nil::crypto3::zk::snark::expression<var> &expr) {
                         return boost::apply_visitor(*this, expr.get_expr());
                     }
 
-                    var operator()(const nil::crypto3::zk::snark::term<var>& term) {
+                    var operator()(const nil::crypto3::zk::snark::term<var> &term) {
                         var result;
                         const std::size_t term_size = term.get_vars().size();
                         if (term_size == 0) {
@@ -96,7 +95,7 @@ namespace nil {
                         return result;
                     }
 
-                    var operator()(const nil::crypto3::zk::snark::pow_operation<var>& pow) {
+                    var operator()(const nil::crypto3::zk::snark::pow_operation<var> &pow) {
                         int power = pow.get_power();
                         BOOST_ASSERT(power > 0);
                         var expr_res = boost::apply_visitor(*this, pow.get_expr().get_expr());
@@ -118,30 +117,31 @@ namespace nil {
                             }
                         }
                         return assignment_table.template add_input_to_batch<multiplication_component_type>(
-                                {result, expr_res},
-                                generate_assignment_call).output;
+                            {result, expr_res},
+                            generate_assignment_call).output;
                     }
 
-                    var operator()(const nil::crypto3::zk::snark::binary_arithmetic_operation<var>& op) {
+                    var operator()(const nil::crypto3::zk::snark::binary_arithmetic_operation<var> &op) {
                         auto res1 = boost::apply_visitor(*this, op.get_expr_left().get_expr());
                         auto res2 = boost::apply_visitor(*this, op.get_expr_right().get_expr());
                         switch (op.get_op()) {
                             case nil::crypto3::zk::snark::ArithmeticOperator::ADD:
                                 return assignment_table.template add_input_to_batch<addition_component_type>(
-                                            {res1, res2},
-                                            generate_assignment_call).output;
+                                    {res1, res2},
+                                    generate_assignment_call).output;
                             case nil::crypto3::zk::snark::ArithmeticOperator::SUB:
                                 return assignment_table.template add_input_to_batch<subtraction_component_type>(
-                                            {res1, res2},
-                                            generate_assignment_call).output;
+                                    {res1, res2},
+                                    generate_assignment_call).output;
                             case nil::crypto3::zk::snark::ArithmeticOperator::MULT:
                                 return assignment_table.template add_input_to_batch<multiplication_component_type>(
-                                            {res1, res2},
-                                            generate_assignment_call).output;
+                                    {res1, res2},
+                                    generate_assignment_call).output;
                             default:
                                 throw std::runtime_error("Unsupported operation");
                         }
                     }
+
                 private:
                     assignment_type &assignment_table;
                     const std::unordered_map<var, var> &variable_map;
@@ -155,8 +155,8 @@ namespace nil {
                 // Should be relatively easy to repurpose for more opitmised versions
                 template<typename BlueprintFieldType>
                 class expression_evaluation_component<
-                    crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    : public plonk_component<BlueprintFieldType> {
+                            crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                        : public plonk_component<BlueprintFieldType> {
                 public:
                     using component_type = plonk_component<BlueprintFieldType>;
 
@@ -174,7 +174,8 @@ namespace nil {
 
                     class gate_manifest_type : public component_gate_manifest {
                     public:
-                        gate_manifest_type() {}
+                        gate_manifest_type() {
+                        }
 
                         std::uint32_t gates_amount() const override {
                             return expression_evaluation_component::gates_amount;
@@ -182,8 +183,8 @@ namespace nil {
                     };
 
                     static gate_manifest get_gate_manifest(
-                            std::size_t witness_amount,
-                            constraint_type &constraint) {
+                        std::size_t witness_amount,
+                        constraint_type &constraint) {
                         static gate_manifest manifest = gate_manifest_type();
                         // TODO: should we intersect with batched gates?
                         return manifest;
@@ -191,7 +192,8 @@ namespace nil {
 
                     static manifest_type get_manifest(constraint_type &constraint) {
                         static manifest_type manifest =
-                            manifest_type(std::shared_ptr<manifest_param>(new manifest_single_value_param(3)), true);
+                                manifest_type(std::shared_ptr<manifest_param>(new manifest_single_value_param(3)),
+                                              true);
                         return manifest;
                     }
 
@@ -205,7 +207,7 @@ namespace nil {
 
                         std::vector<std::reference_wrapper<var>> all_vars() {
                             std::vector<std::reference_wrapper<var>> result;
-                            for (auto &pair : variable_mapping) {
+                            for (auto &pair: variable_mapping) {
                                 result.push_back(pair.second);
                             }
                             return result;
@@ -215,8 +217,11 @@ namespace nil {
                     struct result_type {
                         var output;
 
-                        result_type(var output_, std::size_t start_row_index) : output(output_) {}
-                        result_type(var output_) : output(output_) {}
+                        result_type(var output_, std::size_t start_row_index) : output(output_) {
+                        }
+
+                        result_type(var output_) : output(output_) {
+                        }
 
                         std::vector<std::reference_wrapper<var>> all_vars() {
                             return {output};
@@ -224,29 +229,32 @@ namespace nil {
                     };
 
                     template<typename ContainerType>
-                    expression_evaluation_component(ContainerType witness, constraint_type constraint_) :
-                        component_type(witness, {}, {}, get_manifest(constraint_)), constraint(constraint_)
-                    {};
+                    expression_evaluation_component(ContainerType witness,
+                                                    constraint_type constraint_) : component_type(witness, {}, {},
+                        get_manifest(constraint_)), constraint(constraint_) {
+                    };
 
                     template<typename WitnessContainerType, typename ConstantContainerType,
                              typename PublicInputContainerType>
                     expression_evaluation_component(WitnessContainerType witness, ConstantContainerType constant,
-                                            PublicInputContainerType public_input, constraint_type constraint_) :
-                        component_type(witness, constant, public_input, get_manifest(constraint_)), constraint(constraint_)
-                    {};
+                                                    PublicInputContainerType public_input,
+                                                    constraint_type constraint_) : component_type(witness, constant,
+                        public_input, get_manifest(constraint_)), constraint(constraint_) {
+                    };
 
                     expression_evaluation_component(
                         std::initializer_list<typename component_type::witness_container_type::value_type>
-                            witnesses,
+                        witnesses,
                         std::initializer_list<typename component_type::constant_container_type::value_type>
-                            constants,
+                        constants,
                         std::initializer_list<typename component_type::public_input_container_type::value_type>
-                            public_inputs,
-                        constraint_type constraint_) :
-                        component_type(witnesses, constants, public_inputs, get_manifest(constraint_)), constraint(constraint_)
-                    {};
+                        public_inputs,
+                        constraint_type constraint_) : component_type(witnesses, constants, public_inputs,
+                                                                      get_manifest(constraint_)),
+                                                       constraint(constraint_) {
+                    };
                 };
-            }    // namespace detail
+            } // namespace detail
 
             template<typename BlueprintFieldType>
             using plonk_expression_evaluation_component = detail::expression_evaluation_component<
@@ -255,13 +263,12 @@ namespace nil {
             template<typename BlueprintFieldType>
             typename plonk_expression_evaluation_component<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_expression_evaluation_component<BlueprintFieldType>
-                    &component,
+                &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment_table,
+                &assignment_table,
                 const typename plonk_expression_evaluation_component<BlueprintFieldType>::input_type
-                    instance_input,
+                instance_input,
                 const std::size_t start_row_index) {
-
                 using component_type = plonk_expression_evaluation_component<BlueprintFieldType>;
                 using expression_evaluator_type = typename component_type::expression_evaluator_type;
 
@@ -272,21 +279,20 @@ namespace nil {
             template<typename BlueprintFieldType>
             typename plonk_expression_evaluation_component<BlueprintFieldType>::result_type generate_circuit(
                 const plonk_expression_evaluation_component<BlueprintFieldType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment_table,
+                &assignment_table,
                 const typename plonk_expression_evaluation_component<BlueprintFieldType>::input_type
-                    instance_input,
+                instance_input,
                 const std::size_t start_row_index) {
-
                 using component_type = plonk_expression_evaluation_component<BlueprintFieldType>;
                 using expression_evaluator_type = typename component_type::expression_evaluator_type;
 
                 expression_evaluator_type evaluator(assignment_table, instance_input.variable_mapping, false);
                 return typename component_type::result_type(evaluator.visit(component.constraint), start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil

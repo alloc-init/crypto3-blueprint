@@ -48,7 +48,6 @@
 #include "nil/crypto3/zk/commitments/polynomial/kzg.hpp"
 
 namespace nil::blueprint::bbf {
-
 #define ZKEVM_PRECOMPILE_LIST(X) \
     X(kEcRecover, 0x01)          \
     X(kSha2, 0x02)               \
@@ -83,7 +82,6 @@ namespace nil::blueprint::bbf {
     }
 
     namespace detail {
-
         template<size_t Bits>
         using big_uint = boost::multiprecision::number<boost::multiprecision::cpp_int_modular_backend<Bits>>;
 
@@ -141,7 +139,7 @@ namespace nil::blueprint::bbf {
             using Point = Curve::g1_type<>::value_type;
 
             std::array<Field::value_type, 2> coordinates;
-            for (auto &c : coordinates) {
+            for (auto &c: coordinates) {
                 auto value = read_zkevm_word(input);
                 if (value >= Curve::base_field_type::modulus) return std::nullopt;
                 c = Field::value_type(value);
@@ -165,7 +163,7 @@ namespace nil::blueprint::bbf {
             using crypto3::algebra::curves::detail::subgroup_check;
 
             std::array<Field::value_type, 2> coordinates;
-            for (auto &c : coordinates) {
+            for (auto &c: coordinates) {
                 auto a = read_zkevm_word(input);
                 auto b = read_zkevm_word(input);
 
@@ -216,7 +214,7 @@ namespace nil::blueprint::bbf {
             if (raw_x >= BaseField::modulus) return std::nullopt;
             BaseField::value_type x = raw_x;
 
-            auto y_square = x * x * x + Params::b;  // a = 0
+            auto y_square = x * x * x + Params::b; // a = 0
             if (!y_square.is_square()) return std::nullopt;
 
             auto y1 = y_square.sqrt();
@@ -228,8 +226,7 @@ namespace nil::blueprint::bbf {
             if (!subgroup_check(p)) return std::nullopt;
             return p;
         }
-
-    }  // namespace detail
+    } // namespace detail
 
     template<>
     PrecompileResult evaluate_precompile<Precompile::kEcRecover>(
@@ -259,7 +256,7 @@ namespace nil::blueprint::bbf {
         // (provided x is not too large for the field of the curve)
         // NOTE: py-evm and evmnone check only x = r.
         Field x = r;
-        auto y_square = x * x * x + Params::b;  // a = 0
+        auto y_square = x * x * x + Params::b; // a = 0
         if (!y_square.is_square()) return {0, gas_fee, {}};
         auto y = y_square.sqrt();
         auto y_parity = y.to_integral() & 1;
@@ -311,9 +308,9 @@ namespace nil::blueprint::bbf {
     template<>
     PrecompileResult evaluate_precompile<Precompile::kIdentity>(
         size_t gas, std::span<const uint8_t> input) {
-        size_t data_word_size = (input.size() + 31) / 32;
+        size_t data_word_size = input.size() / 32 + (input.size() % 32 != 0);
         size_t gas_fee = 15 + 3 * data_word_size;
-        if (gas < gas_fee) return {0, 0, {}};
+        if (gas < gas_fee) return {0, gas, {}};
 
         return {1, gas_fee, {input.begin(), input.end()}};
     }
@@ -342,7 +339,7 @@ namespace nil::blueprint::bbf {
         }
 
         size_t dynamic_gas =
-            gas_f(std::max(b_size, m_size)) * std::max(e_bits, size_t{1}) / 3;
+                gas_f(std::max(b_size, m_size)) * std::max(e_bits, size_t{1}) / 3;
         size_t gas_fee = std::max(dynamic_gas, size_t{200});
         if (gas < gas_fee) return {0, 0, {}};
 
@@ -471,7 +468,7 @@ namespace nil::blueprint::bbf {
         size_t gas_fee = 50000;
         if (gas < gas_fee) return {0, 0, {}};
 
-        if (input.size() != 192)  // Explicitly checked in EIP
+        if (input.size() != 192) // Explicitly checked in EIP
             return {0, gas_fee, {}};
 
         auto versioned_hash = read_bytes<32>(input);
@@ -481,7 +478,7 @@ namespace nil::blueprint::bbf {
         if (z >= Field::modulus || y >= Field::modulus) return {0, gas_fee, {}};
 
         std::array<uint8_t, 32> commitment_hash =
-            hash<hashes::sha2<256>>(input.data(), input.data() + 48);
+                hash<hashes::sha2<256>>(input.data(), input.data() + 48);
         commitment_hash[0] = kHashVersion;
         if (versioned_hash != commitment_hash) return {0, gas_fee, {}};
 
@@ -491,10 +488,17 @@ namespace nil::blueprint::bbf {
 
         static const Kzg::params_type params{
             {},
-            {{0x185cbfee53492714734429b7b38608e23926c911cceceac9a36851477ba4c60b087041de621000edc98edada20c1def2_cppui_modular381,
-              0x15bfd7dd8cdeb128843bc287230af38926187075cbfbefa81009a2ce615ac53d2914e5870cb452d2afaaab24f3499f72_cppui_modular381},
-             {0x014353bdb96b626dd7d5ee8599d1fca2131569490e28de18e82451a496a9c9794ce26d105941f383ee689bfbbb832a99_cppui_modular381,
-              0x1666c54b0a32529503432fcae0181b4bef79de09fc63671fda5ed1ba9bfa07899495346f3d7ac9cd23048ef30d0a154f_cppui_modular381}}};
+            {
+                {
+                    0x185cbfee53492714734429b7b38608e23926c911cceceac9a36851477ba4c60b087041de621000edc98edada20c1def2_cppui_modular381,
+                    0x15bfd7dd8cdeb128843bc287230af38926187075cbfbefa81009a2ce615ac53d2914e5870cb452d2afaaab24f3499f72_cppui_modular381
+                },
+                {
+                    0x014353bdb96b626dd7d5ee8599d1fca2131569490e28de18e82451a496a9c9794ce26d105941f383ee689bfbbb832a99_cppui_modular381,
+                    0x1666c54b0a32529503432fcae0181b4bef79de09fc63671fda5ed1ba9bfa07899495346f3d7ac9cd23048ef30d0a154f_cppui_modular381
+                }
+            }
+        };
 
         if (!verify_eval<Kzg>(params, *proof, {*commitment, z, y}))
             return {0, gas_fee, {}};
@@ -527,7 +531,6 @@ namespace nil::blueprint::bbf {
     }
 
 #undef ZKEVM_PRECOMPILE_LIST
+} // namespace nil::blueprint::bbf
 
-}  // namespace nil::blueprint::bbf
-
-#endif  // NIL_BLUEPRINT_ZKEVM_INPUT_GENERATORS_PRECOMPILES_
+#endif // NIL_BLUEPRINT_ZKEVM_INPUT_GENERATORS_PRECOMPILES_

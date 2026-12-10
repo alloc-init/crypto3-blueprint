@@ -36,7 +36,6 @@ namespace nil {
         namespace blueprint {
             namespace snark {
                 namespace components {
-
                     template<typename FieldType, typename Hash>
                     using set_commitment_variable = digest_variable<FieldType>;
 
@@ -60,11 +59,13 @@ namespace nil {
                                                  const blueprint_variable_vector<FieldType> &element_bits,
                                                  const set_commitment_variable<FieldType, Hash> &root_digest,
                                                  const set_membership_proof_variable<FieldType, Hash> &proof,
-                                                 const blueprint_linear_combination<FieldType> &check_successful) :
-                            component<FieldType>(bp),
-                            tree_depth(static_cast<std::size_t>(std::ceil(std::log2(max_entries)))),
-                            element_bits(element_bits), root_digest(root_digest), proof(proof),
-                            check_successful(check_successful) {
+                                                 const blueprint_linear_combination<FieldType> &
+                                                 check_successful) : component<FieldType>(bp),
+                                                                     tree_depth(static_cast<std::size_t>(std::ceil(
+                                                                         std::log2(max_entries)))),
+                                                                     element_bits(element_bits),
+                                                                     root_digest(root_digest), proof(proof),
+                                                                     check_successful(check_successful) {
                             element_block.reset(new block_variable<FieldType>(bp, {element_bits}));
 
                             if (tree_depth == 0) {
@@ -74,12 +75,12 @@ namespace nil {
                                 hash_element.reset(new Hash(bp, element_bits.size(), *element_block, *element_digest));
                                 check_membership.reset(
                                     new merkle_tree_check_read_component<FieldType, Hash>(bp,
-                                                                                          tree_depth,
-                                                                                          proof.address_bits,
-                                                                                          *element_digest,
-                                                                                          root_digest,
-                                                                                          *proof.merkle_path,
-                                                                                          check_successful));
+                                        tree_depth,
+                                        proof.address_bits,
+                                        *element_digest,
+                                        root_digest,
+                                        *proof.merkle_path,
+                                        check_successful));
                             }
                         }
 
@@ -103,10 +104,10 @@ namespace nil {
                             return merkle_tree_check_read_component<FieldType, Hash>::root_size_in_bits();
                         }
                     };
-                }    // namespace components
-            }        // namespace snark
-        }            // namespace blueprint
-    }                // namespace crypto3
-}    // namespace nil
+                } // namespace components
+            } // namespace snark
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_SET_COMMITMENT_COMPONENT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_SET_COMMITMENT_COMPONENT_HPP

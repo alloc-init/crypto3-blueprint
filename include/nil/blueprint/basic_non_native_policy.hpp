@@ -45,12 +45,13 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::curves::pallas::base_field_type,
-                                                      typename crypto3::algebra::curves::ed25519::base_field_type> {
-
-                constexpr static const std::uint32_t ratio = 4;    // 66,66,66,66 bits
+                        typename crypto3::algebra::curves::ed25519::base_field_type> {
+                constexpr static const std::uint32_t ratio = 4; // 66,66,66,66 bits
                 using non_native_field_type = typename crypto3::algebra::curves::ed25519::base_field_type;
                 using native_field_type = typename crypto3::algebra::curves::pallas::base_field_type;
-                using extended_integral_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<2 * native_field_type::policy_type::modulus_bits>>;
+                using extended_integral_type = boost::multiprecision::number<
+                    boost::multiprecision::backends::cpp_int_modular_backend<
+                        2 * native_field_type::policy_type::modulus_bits>>;
 
                 using var = crypto3::zk::snark::plonk_variable<typename native_field_type::value_type>;
 
@@ -61,7 +62,7 @@ namespace nil {
 
 
                 static native_field_type::value_type get_i_th_chunk(non_native_field_type::value_type input,
-                                        std::size_t i_th) {
+                                                                    std::size_t i_th) {
                     assert(i_th < ratio && "non-native type does not have that much chunks!");
                     extended_integral_type result = extended_integral_type(
                         non_native_field_type::integral_type(input.to_integral()));
@@ -99,7 +100,6 @@ namespace nil {
                     }
                     return result;
                 }
-
             };
 
             /*
@@ -107,11 +107,11 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::curves::pallas::base_field_type,
-                                                      typename crypto3::algebra::curves::ed25519::scalar_field_type> {
-
+                        typename crypto3::algebra::curves::ed25519::scalar_field_type> {
                 constexpr static const std::uint32_t ratio = 1;
 
-                typedef crypto3::zk::snark::plonk_variable<typename crypto3::algebra::curves::pallas::base_field_type::value_type>
+                typedef crypto3::zk::snark::plonk_variable<typename
+                    crypto3::algebra::curves::pallas::base_field_type::value_type>
                 non_native_var_type;
             };
 
@@ -120,12 +120,13 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::curves::pallas::base_field_type,
-                                                      typename crypto3::algebra::curves::pallas::scalar_field_type> {
-
-                constexpr static const std::uint32_t ratio = 2;    // 254, 1 bits
+                        typename crypto3::algebra::curves::pallas::scalar_field_type> {
+                constexpr static const std::uint32_t ratio = 2; // 254, 1 bits
                 using non_native_field_type = typename crypto3::algebra::curves::pallas::scalar_field_type;
                 using native_field_type = typename crypto3::algebra::curves::pallas::base_field_type;
-                using extended_integral_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<2 * native_field_type::policy_type::modulus_bits>>;
+                using extended_integral_type = boost::multiprecision::number<
+                    boost::multiprecision::backends::cpp_int_modular_backend<
+                        2 * native_field_type::policy_type::modulus_bits>>;
                 using var = crypto3::zk::snark::plonk_variable<native_field_type>;
 
                 typedef std::array<var, ratio> non_native_var_type;
@@ -135,7 +136,7 @@ namespace nil {
 
 
                 static native_field_type::value_type get_i_th_chunk(non_native_field_type::value_type input,
-                                        std::size_t i_th) {
+                                                                    std::size_t i_th) {
                     assert(i_th < ratio && "non-native type does not have that much chunks!");
                     extended_integral_type result = input.to_integral();
                     native_field_type::integral_type base = 1;
@@ -172,7 +173,6 @@ namespace nil {
                     }
                     return result;
                 }
-
             };
 
             /*
@@ -180,11 +180,11 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::curves::pallas::base_field_type,
-                                                      typename crypto3::algebra::fields::bls12_scalar_field<381>> {
-
+                        typename crypto3::algebra::fields::bls12_scalar_field<381>> {
                 constexpr static const std::uint32_t ratio = 1;
 
-                typedef crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>::value_type>
+                typedef crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<
+                    381>::value_type>
                 non_native_var_type;
             };
 
@@ -194,11 +194,11 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::fields::bls12_base_field<381>,
-                                                      typename crypto3::algebra::fields::bls12_scalar_field<381>> {
-
+                        typename crypto3::algebra::fields::bls12_scalar_field<381>> {
                 constexpr static const std::uint32_t ratio = 1;
 
-                typedef crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>::value_type>
+                typedef crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<
+                    381>::value_type>
                 non_native_var_type;
             };
 
@@ -208,9 +208,10 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::curves::pallas::base_field_type,
-                                                      typename crypto3::algebra::fields::bls12_base_field<381>> {
+                        typename crypto3::algebra::fields::bls12_base_field<381>> {
                 constexpr static const std::uint32_t ratio = 0; // not implemented yet
-                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::curves::pallas::base_field_type>;
+                using var = crypto3::zk::snark::plonk_variable<typename
+                    crypto3::algebra::curves::pallas::base_field_type>;
                 typedef std::array<var, ratio> non_native_var_type;
             };
 
@@ -219,10 +220,10 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::fields::bls12_base_field<381>,
-                                                      typename crypto3::algebra::curves::pallas::base_field_type> {
-
+                        typename crypto3::algebra::curves::pallas::base_field_type> {
                 constexpr static const std::uint32_t ratio = 0; // not implemented yet
-                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>;
+                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>
+                ;
                 typedef std::array<var, ratio> non_native_var_type;
             };
 
@@ -231,10 +232,10 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::fields::bls12_base_field<381>,
-                                                      typename crypto3::algebra::curves::pallas::scalar_field_type> {
-
+                        typename crypto3::algebra::curves::pallas::scalar_field_type> {
                 constexpr static const std::uint32_t ratio = 0; // not implemented yet
-                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>;
+                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>
+                ;
                 typedef std::array<var, ratio> non_native_var_type;
             };
 
@@ -243,9 +244,10 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::fields::bls12_base_field<381>,
-                                                      typename crypto3::algebra::curves::ed25519::base_field_type> {
+                        typename crypto3::algebra::curves::ed25519::base_field_type> {
                 constexpr static const std::uint32_t ratio = 0; // not implemented yet
-                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>;
+                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>
+                ;
                 typedef std::array<var, ratio> non_native_var_type;
             };
 
@@ -254,9 +256,10 @@ namespace nil {
              */
             template<>
             struct basic_non_native_policy_field_type<typename crypto3::algebra::fields::bls12_base_field<381>,
-                                                      typename crypto3::algebra::curves::ed25519::scalar_field_type> {
+                        typename crypto3::algebra::curves::ed25519::scalar_field_type> {
                 constexpr static const std::uint32_t ratio = 0; // not implemented yet
-                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>;
+                using var = crypto3::zk::snark::plonk_variable<typename crypto3::algebra::fields::bls12_base_field<381>>
+                ;
                 typedef std::array<var, ratio> non_native_var_type;
             };
 
@@ -265,7 +268,6 @@ namespace nil {
              */
             template<typename BlueprintFieldType>
             struct basic_non_native_policy_field_type<BlueprintFieldType, BlueprintFieldType> {
-
                 constexpr static const std::uint32_t ratio = 1;
 
                 typedef crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type> value_type;
@@ -276,13 +278,15 @@ namespace nil {
             */
             template<typename BlueprintFieldType>
             struct basic_non_native_policy_field_type<BlueprintFieldType,
-                    boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>> {
-
+                        boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>> {
                 constexpr static const std::uint32_t ratio = 2; // 128, 128 bits
                 // not actually a field, but we preserve the interface
-                using non_native_field_type = typename boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>;
+                using non_native_field_type = typename boost::multiprecision::number<
+                    boost::multiprecision::backends::cpp_int_modular_backend<256>>;
                 using native_field_type = typename crypto3::algebra::curves::pallas::base_field_type;
-                using extended_integral_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<2 * native_field_type::policy_type::modulus_bits>>;
+                using extended_integral_type = boost::multiprecision::number<
+                    boost::multiprecision::backends::cpp_int_modular_backend<
+                        2 * native_field_type::policy_type::modulus_bits>>;
                 using var = crypto3::zk::snark::plonk_variable<typename native_field_type::value_type>;
 
                 typedef std::array<var, ratio> non_native_var_type;
@@ -292,7 +296,7 @@ namespace nil {
 
 
                 static native_field_type::value_type get_i_th_chunk(non_native_field_type input,
-                                        std::size_t i_th) {
+                                                                    std::size_t i_th) {
                     assert(i_th < ratio && "non-native type does not have that much chunks!");
                     extended_integral_type result = extended_integral_type(
                         input);
@@ -332,14 +336,13 @@ namespace nil {
                     return result;
                 }
             };
-        }    // namespace detail
+        } // namespace detail
 
         template<typename BlueprintFieldType>
         class basic_non_native_policy;
 
         template<>
         class basic_non_native_policy<typename crypto3::algebra::curves::pallas::base_field_type> {
-
             using BlueprintFieldType = typename crypto3::algebra::curves::pallas::base_field_type;
 
         public:
@@ -349,18 +352,13 @@ namespace nil {
 
         template<>
         class basic_non_native_policy<typename crypto3::algebra::fields::bls12_base_field<381>> {
-
             using BlueprintFieldType = typename crypto3::algebra::fields::bls12_base_field<381>;
 
         public:
             template<typename OperatingFieldType>
             using field = typename detail::basic_non_native_policy_field_type<BlueprintFieldType, OperatingFieldType>;
         };
+    } // namespace blueprint
+} // namespace nil
 
-
-
-
-    }    // namespace blueprint
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_BASIC_NON_NATIVE_POLICY_HPP
+#endif // CRYPTO3_BLUEPRINT_BASIC_NON_NATIVE_POLICY_HPP

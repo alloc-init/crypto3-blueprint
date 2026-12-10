@@ -38,48 +38,49 @@ namespace nil {
             enum class rw_operation_type: std::uint8_t {
                 // Grouped by call, no revertions
                 start = 0,
-                call_context = 1,       // rw_256
+                call_context = 1, // rw_256
                 stack = 2,
                 memory = 3,
-                calldata = 4,           // rw_8
+                calldata = 4, // rw_8
                 returndata = 5,
                 blobhash = 6,
                 state_call_context = 7,
                 access_list = 8,
-                state = 9,               // Grouped by block, includes STORAGE and ACCOUNT operations
-                transient_storage = 10,  // Grouped by transaction
+                state = 9, // Grouped by block, includes STORAGE and ACCOUNT operations
+                transient_storage = 10, // Grouped by transaction
                 padding = 11
             };
+
             static constexpr std::size_t short_rw_operation_types_amount = 8;
             static constexpr std::size_t state_operation_types_amount = 6;
 
-            std::string rw_operation_type_to_string(rw_operation_type op){
+            std::string rw_operation_type_to_string(rw_operation_type op) {
                 switch (op) {
-                case rw_operation_type::start:
-                    return "START";
-                case rw_operation_type::call_context:
-                    return "CALL_CONTEXT";
-                case rw_operation_type::stack:
-                    return "STACK";
-                case rw_operation_type::memory:
-                    return "MEMORY";
-                case rw_operation_type::calldata:
-                    return "CALLDATA";
-                case rw_operation_type::returndata:
-                    return "RETURNDATA";
-                case rw_operation_type::blobhash:
-                    return "BLOBHASH";
-                case rw_operation_type::state_call_context:
-                    return "STATE_CALL_CONTEXT";
-                case rw_operation_type::access_list:
-                    return "ACCESS_LIST";
-                case rw_operation_type::state:
-                    return "STATE";
-                case rw_operation_type::transient_storage:
-                    return "TRANSIENT_STORAGE";
-                default:
-                    BOOST_ASSERT(false);
-                return "UNKNOWN";
+                    case rw_operation_type::start:
+                        return "START";
+                    case rw_operation_type::call_context:
+                        return "CALL_CONTEXT";
+                    case rw_operation_type::stack:
+                        return "STACK";
+                    case rw_operation_type::memory:
+                        return "MEMORY";
+                    case rw_operation_type::calldata:
+                        return "CALLDATA";
+                    case rw_operation_type::returndata:
+                        return "RETURNDATA";
+                    case rw_operation_type::blobhash:
+                        return "BLOBHASH";
+                    case rw_operation_type::state_call_context:
+                        return "STATE_CALL_CONTEXT";
+                    case rw_operation_type::access_list:
+                        return "ACCESS_LIST";
+                    case rw_operation_type::state:
+                        return "STATE";
+                    case rw_operation_type::transient_storage:
+                        return "TRANSIENT_STORAGE";
+                    default:
+                        BOOST_ASSERT(false);
+                        return "UNKNOWN";
                 }
             }
 
@@ -89,6 +90,7 @@ namespace nil {
                 modified_items = 2,
                 end_call_rw_id = 3
             };
+
             static constexpr std::size_t state_call_context_fields_amount = 4;
 
             enum class call_context_field: std::uint8_t {
@@ -107,9 +109,9 @@ namespace nil {
                 lastcall_returndata_offset = 14,
                 lastcall_returndata_length = 15
             };
+
             static constexpr std::size_t call_context_readonly_field_amount = 13;
             static constexpr std::size_t call_context_fields_amount = 12;
-
         } // namespace bbf
     } // namespace blueprint
 } // namespace nil

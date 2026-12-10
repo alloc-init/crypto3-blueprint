@@ -40,9 +40,9 @@ namespace nil {
             namespace detail {
                 // compute the determinant of a 3x3 matrix
                 template<typename T>
-                T det3(std::array<T,9> a) {
-                    return a[0]*a[4]*a[8] + a[2]*a[3]*a[7] + a[1]*a[5]*a[6]
-                          -a[2]*a[4]*a[6] - a[0]*a[5]*a[7] - a[1]*a[3]*a[8];
+                T det3(std::array<T, 9> a) {
+                    return a[0] * a[4] * a[8] + a[2] * a[3] * a[7] + a[1] * a[5] * a[6]
+                           - a[2] * a[4] * a[6] - a[0] * a[5] * a[7] - a[1] * a[3] * a[8];
                 }
             } // namespace detail
 
@@ -58,9 +58,8 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class quadratic_inter_coefs<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                           BlueprintFieldType>
-                : public plonk_component<BlueprintFieldType> {
-
+                        BlueprintFieldType>
+                    : public plonk_component<BlueprintFieldType> {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -103,12 +102,14 @@ namespace nil {
                 };
 
                 struct result_type {
-                    std::array<var,3> output;
+                    std::array<var, 3> output;
 
                     result_type(const quadratic_inter_coefs &component, std::uint32_t start_row_index) {
-                        output = { var(component.W(6), start_row_index, false, var::column_type::witness),
-                                   var(component.W(7), start_row_index, false, var::column_type::witness),
-                                   var(component.W(8), start_row_index, false, var::column_type::witness) };
+                        output = {
+                            var(component.W(6), start_row_index, false, var::column_type::witness),
+                            var(component.W(7), start_row_index, false, var::column_type::witness),
+                            var(component.W(8), start_row_index, false, var::column_type::witness)
+                        };
                     }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
@@ -117,46 +118,48 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit quadratic_inter_coefs(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {};
+                explicit quadratic_inter_coefs(ContainerType witness) : component_type(
+                    witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 quadratic_inter_coefs(WitnessContainerType witness, ConstantContainerType constant,
-                         PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                                      PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 quadratic_inter_coefs(
                     std::initializer_list<typename component_type::witness_container_type::value_type>
-                        witnesses,
+                    witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                    public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename BlueprintFieldType>
             using plonk_quadratic_inter_coefs =
-                quadratic_inter_coefs<
-                    crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                    BlueprintFieldType>;
+            quadratic_inter_coefs<
+                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                BlueprintFieldType>;
 
             template<typename BlueprintFieldType>
             typename plonk_quadratic_inter_coefs<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_quadratic_inter_coefs<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_quadratic_inter_coefs<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using value_type = typename BlueprintFieldType::value_type;
                 value_type x0 = var_value(assignment, instance_input.x0),
-                           z0 = var_value(assignment, instance_input.z0),
-                           x1 = var_value(assignment, instance_input.x1),
-                           z1 = var_value(assignment, instance_input.z1),
-                           x2 = var_value(assignment, instance_input.x2),
-                           z2 = var_value(assignment, instance_input.z2);
+                        z0 = var_value(assignment, instance_input.z0),
+                        x1 = var_value(assignment, instance_input.x1),
+                        z1 = var_value(assignment, instance_input.z1),
+                        x2 = var_value(assignment, instance_input.x2),
+                        z2 = var_value(assignment, instance_input.z2);
                 value_type d = (x1 - x0) * (x2 - x0) * (x2 - x1);
                 const value_type one = 1;
 
@@ -166,19 +169,27 @@ namespace nil {
                 assignment.witness(component.W(3), start_row_index) = z1;
                 assignment.witness(component.W(4), start_row_index) = x2;
                 assignment.witness(component.W(5), start_row_index) = z2;
-                if (d != 0) { // normal case
+                if (d != 0) {
+                    // normal case
                     auto d_inversed = d.inversed();
-                    assignment.witness(component.W(6), start_row_index) = det3(std::array<value_type,9>{ z0, x0, x0*x0,
-                                                                                 z1, x1, x1*x1,
-                                                                                 z2, x2, x2*x2 }) * d_inversed;
-                    assignment.witness(component.W(7), start_row_index) = det3(std::array<value_type,9>{ one, z0, x0*x0,
-                                                                                 one, z1, x1*x1,
-                                                                                 one, z2, x2*x2 }) * d_inversed;
-                    assignment.witness(component.W(8), start_row_index) = det3(std::array<value_type,9>{ one, x0, z0,
-                                                                                 one, x1, z1,
-                                                                                 one, x2, z2 }) * d_inversed;
+                    assignment.witness(component.W(6), start_row_index) = det3(std::array<value_type, 9>{
+                                                                              z0, x0, x0 * x0,
+                                                                              z1, x1, x1 * x1,
+                                                                              z2, x2, x2 * x2
+                                                                          }) * d_inversed;
+                    assignment.witness(component.W(7), start_row_index) = det3(std::array<value_type, 9>{
+                                                                              one, z0, x0 * x0,
+                                                                              one, z1, x1 * x1,
+                                                                              one, z2, x2 * x2
+                                                                          }) * d_inversed;
+                    assignment.witness(component.W(8), start_row_index) = det3(std::array<value_type, 9>{
+                                                                              one, x0, z0,
+                                                                              one, x1, z1,
+                                                                              one, x2, z2
+                                                                          }) * d_inversed;
                     assignment.witness(component.W(9), start_row_index) = d_inversed;
-                } else { // just make some assignments that will fail
+                } else {
+                    // just make some assignments that will fail
                     assignment.witness(component.W(6), start_row_index) = 0;
                     assignment.witness(component.W(7), start_row_index) = 0;
                     assignment.witness(component.W(8), start_row_index) = 0;
@@ -186,33 +197,34 @@ namespace nil {
                 }
                 return typename plonk_quadratic_inter_coefs<BlueprintFieldType>::result_type(
                     component, start_row_index);
-	    }
+            }
 
             template<typename BlueprintFieldType>
             std::size_t generate_gates(
                 const plonk_quadratic_inter_coefs<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_quadratic_inter_coefs<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using var = typename plonk_quadratic_inter_coefs<BlueprintFieldType>::var;
                 var X0 = var(component.W(0), 0, true),
-                    Z0 = var(component.W(1), 0, true),
-                    X1 = var(component.W(2), 0, true),
-                    Z1 = var(component.W(3), 0, true),
-                    X2 = var(component.W(4), 0, true),
-                    Z2 = var(component.W(5), 0, true),
-                    A0 = var(component.W(6), 0, true),
-                    A1 = var(component.W(7), 0, true),
-                    A2 = var(component.W(8), 0, true),
-                    I  = var(component.W(9), 0, true);
+                        Z0 = var(component.W(1), 0, true),
+                        X1 = var(component.W(2), 0, true),
+                        Z1 = var(component.W(3), 0, true),
+                        X2 = var(component.W(4), 0, true),
+                        Z2 = var(component.W(5), 0, true),
+                        A0 = var(component.W(6), 0, true),
+                        A1 = var(component.W(7), 0, true),
+                        A2 = var(component.W(8), 0, true),
+                        I = var(component.W(9), 0, true);
 
-                return bp.add_gate({A2*X0*X0 + A1*X0 + A0 - Z0,
-                                    A2*X1*X1 + A1*X1 + A0 - Z1,
-                                    A2*X2*X2 + A1*X2 + A0 - Z2,
-                                   (X1 - X0)*(X2 - X0)*(X2 - X1)*I - 1});
+                return bp.add_gate({
+                    A2 * X0 * X0 + A1 * X0 + A0 - Z0,
+                    A2 * X1 * X1 + A1 * X1 + A0 - Z1,
+                    A2 * X2 * X2 + A1 * X2 + A0 - Z2,
+                    (X1 - X0) * (X2 - X0) * (X2 - X1) * I - 1
+                });
             }
 
             template<typename BlueprintFieldType>
@@ -220,10 +232,9 @@ namespace nil {
                 const plonk_quadratic_inter_coefs<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_quadratic_inter_coefs<BlueprintFieldType>::input_type &instance_input,
                 const std::size_t start_row_index) {
-
                 using var = typename plonk_quadratic_inter_coefs<BlueprintFieldType>::var;
 
                 bp.add_copy_constraint({var(component.W(0), start_row_index, false), instance_input.x0});
@@ -239,10 +250,9 @@ namespace nil {
                 const plonk_quadratic_inter_coefs<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_quadratic_inter_coefs<BlueprintFieldType>::input_type &instance_input,
                 const std::size_t start_row_index) {
-
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
                 assignment.enable_selector(selector_index, start_row_index);
                 generate_copy_constraints(component, bp, assignment, instance_input, start_row_index);
@@ -250,9 +260,8 @@ namespace nil {
                 return typename plonk_quadratic_inter_coefs<BlueprintFieldType>::result_type(
                     component, start_row_index);
             }
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_QUADRATIC_INTER_COEFS_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_QUADRATIC_INTER_COEFS_HPP

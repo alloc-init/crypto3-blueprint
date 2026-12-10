@@ -44,7 +44,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             // Input: x, y \in F_p
             // Output: z = x - y, z \in F_p
             template<typename ArithmetizationType, typename FieldType, typename NonNativePolicyType>
@@ -52,9 +51,8 @@ namespace nil {
 
             template<typename BlueprintFieldType, typename NonNativePolicyType>
             class subtraction<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                              BlueprintFieldType, NonNativePolicyType>
-                : public plonk_component<BlueprintFieldType> {
-
+                        BlueprintFieldType, NonNativePolicyType>
+                    : public plonk_component<BlueprintFieldType> {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -73,6 +71,7 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return 1;
                 }
+
                 constexpr static std::size_t get_empty_rows_amount() {
                     return 1;
                 }
@@ -104,6 +103,7 @@ namespace nil {
 
                 struct result_type {
                     var output = var(0, 0, false);
+
                     result_type(const subtraction &component, std::uint32_t start_row_index) {
                         output = var(component.W(2), start_row_index, false, var::column_type::witness);
                     }
@@ -114,21 +114,23 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit subtraction(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {};
+                explicit subtraction(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 subtraction(WitnessContainerType witness, ConstantContainerType constant,
-                            PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                            PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 subtraction(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                witnesses,
+                            witnesses,
                             std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
+                            constants,
                             std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                            public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
 
                 static typename BlueprintFieldType::value_type calculate(typename BlueprintFieldType::value_type x,
                                                                          typename BlueprintFieldType::value_type y) {
@@ -138,38 +140,36 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             using plonk_subtraction =
-                subtraction<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                            BlueprintFieldType, basic_non_native_policy<BlueprintFieldType>>;
+            subtraction<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                BlueprintFieldType, basic_non_native_policy<BlueprintFieldType>>;
 
             template<typename BlueprintFieldType>
             typename plonk_subtraction<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_subtraction<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_subtraction<BlueprintFieldType>::input_type
-                    instance_input,
+                instance_input,
                 const std::uint32_t start_row_index) {
-
                 const std::size_t j = start_row_index;
 
                 assignment.witness(component.W(0), j) = var_value(assignment, instance_input.x);
                 assignment.witness(component.W(1), j) = var_value(assignment, instance_input.y);
                 assignment.witness(component.W(2), j) =
-                    var_value(assignment, instance_input.x) - var_value(assignment, instance_input.y);
+                        var_value(assignment, instance_input.x) - var_value(assignment, instance_input.y);
                 return typename plonk_subtraction<BlueprintFieldType>::result_type(
                     component, start_row_index);
             }
 
             template<typename BlueprintFieldType>
             typename plonk_subtraction<BlueprintFieldType>::result_type
-                    generate_empty_assignments(
+            generate_empty_assignments(
                 const plonk_subtraction<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_subtraction<BlueprintFieldType>::input_type
-                    instance_input,
+                instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = plonk_subtraction<BlueprintFieldType>;
                 assignment.witness(component.W(2), start_row_index) = component_type::calculate(
                     var_value(assignment, instance_input.x), var_value(assignment, instance_input.y));
@@ -182,10 +182,9 @@ namespace nil {
                 const plonk_subtraction<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_subtraction<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using var = typename plonk_subtraction<BlueprintFieldType>::var;
 
                 auto constraint_1 = var(component.W(0), 0) - var(component.W(1), 0) - var(component.W(2), 0);
@@ -198,11 +197,10 @@ namespace nil {
                 const plonk_subtraction<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_subtraction<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using var = typename plonk_subtraction<BlueprintFieldType>::var;
 
                 const std::size_t j = start_row_index;
@@ -217,11 +215,10 @@ namespace nil {
                 const plonk_subtraction<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_subtraction<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
 
                 assignment.enable_selector(selector_index, start_row_index);
@@ -231,8 +228,8 @@ namespace nil {
                 return typename plonk_subtraction<BlueprintFieldType>::result_type(
                     component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FIELD_SUBTRACTION_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FIELD_SUBTRACTION_HPP

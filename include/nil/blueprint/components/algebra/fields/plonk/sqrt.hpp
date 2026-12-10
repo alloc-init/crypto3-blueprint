@@ -41,7 +41,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             // square root
             // Input: y
             // Output: x such that x * x = y
@@ -50,10 +49,9 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class sqrt<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                       BlueprintFieldType> : public plonk_component<BlueprintFieldType> {
-
+                        BlueprintFieldType> : public plonk_component<BlueprintFieldType> {
                 typedef crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>
-                    ArithmetizationType;
+                ArithmetizationType;
 
 
                 constexpr static std::size_t rows() {
@@ -94,11 +92,11 @@ namespace nil {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
                 using mul_component = multiplication<ArithmetizationType, BlueprintFieldType,
-                                                     basic_non_native_policy<BlueprintFieldType>>;
+                    basic_non_native_policy<BlueprintFieldType>>;
                 using add_component = addition<ArithmetizationType, BlueprintFieldType,
-                                                     basic_non_native_policy<BlueprintFieldType>>;
+                    basic_non_native_policy<BlueprintFieldType>>;
                 using sub_component = subtraction<ArithmetizationType, BlueprintFieldType,
-                                                     basic_non_native_policy<BlueprintFieldType>>;
+                    basic_non_native_policy<BlueprintFieldType>>;
                 using exp_component = exponentiation<ArithmetizationType, BlueprintFieldType, 256>;
 
                 using manifest_type = plonk_component_manifest;
@@ -112,12 +110,12 @@ namespace nil {
                 };
 
                 static gate_manifest get_gate_manifest(std::size_t witness_amount) {
-                    static gate_manifest manifest = \
-                        gate_manifest(gate_manifest_type())
-                        .merge_with(mul_component::get_gate_manifest(witness_amount))
-                        .merge_with(add_component::get_gate_manifest(witness_amount))
-                        .merge_with(sub_component::get_gate_manifest(witness_amount))
-                        .merge_with(exp_component::get_gate_manifest(witness_amount));
+                    static gate_manifest manifest =
+                            gate_manifest(gate_manifest_type())
+                            .merge_with(mul_component::get_gate_manifest(witness_amount))
+                            .merge_with(add_component::get_gate_manifest(witness_amount))
+                            .merge_with(sub_component::get_gate_manifest(witness_amount))
+                            .merge_with(exp_component::get_gate_manifest(witness_amount));
                     return manifest;
                 }
 
@@ -161,36 +159,37 @@ namespace nil {
                     }
                 };
 
-                template <typename WitnessContainerType, typename ConstantContainerType,
-                          typename PublicInputContainerType>
-                    sqrt(WitnessContainerType witness, ConstantContainerType constant,
-                         PublicInputContainerType public_input):
-                            component_type(witness, constant, public_input, get_manifest()){};
+                template<typename WitnessContainerType, typename ConstantContainerType,
+                         typename PublicInputContainerType>
+                sqrt(WitnessContainerType witness, ConstantContainerType constant,
+                     PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
-                    sqrt(
-                        std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
-                        std::initializer_list<typename component_type::constant_container_type::value_type> constants,
-                        std::initializer_list<typename component_type::public_input_container_type::value_type> public_inputs):
-                            component_type(witnesses, constants, public_inputs, get_manifest()){};
+                sqrt(
+                    std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
+                    std::initializer_list<typename component_type::constant_container_type::value_type> constants,
+                    std::initializer_list<typename component_type::public_input_container_type::value_type>
+                    public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename BlueprintFieldType>
-                using plonk_sqrt =
-                    sqrt<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                         BlueprintFieldType>;
+            using plonk_sqrt =
+            sqrt<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                BlueprintFieldType>;
 
             template<typename BlueprintFieldType>
             typename plonk_sqrt<BlueprintFieldType>::result_type
-                generate_circuit(
-                    const plonk_sqrt<BlueprintFieldType> &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_sqrt<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_circuit(
+                const plonk_sqrt<BlueprintFieldType> &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_sqrt<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
                 using component_type = plonk_sqrt<BlueprintFieldType>;
                 using var = typename component_type::var;
                 using exp_component = typename component_type::exp_component;
@@ -207,14 +206,15 @@ namespace nil {
 
                 // check if y \in QR(q)
                 auto exp_instance =
-                // qr_check = 1 if y \in QR(q), -1 if y \in QNR(q), 0 if y = 0
-                exp_component({
-                    component.W(0), component.W(1), component.W(2), component.W(3),
-                    component.W(4), component.W(5), component.W(6), component.W(7),
-                    component.W(8), component.W(9), component.W(10), component.W(11),
-                    component.W(12), component.W(13), component.W(14)}, {component.C(0)},
-                    {}
-                );
+                        // qr_check = 1 if y \in QR(q), -1 if y \in QNR(q), 0 if y = 0
+                        exp_component({
+                                          component.W(0), component.W(1), component.W(2), component.W(3),
+                                          component.W(4), component.W(5), component.W(6), component.W(7),
+                                          component.W(8), component.W(9), component.W(10), component.W(11),
+                                          component.W(12), component.W(13), component.W(14)
+                                      }, {component.C(0)},
+                                      {}
+                        );
                 var qr_check = generate_circuit(exp_instance, bp, assignment, {instance_input.y, exp}, row).output;
                 row += exp_instance.rows_amount;
                 // x = sqrt(y) if y \in QR(q) or y = 0, -1 otherwise
@@ -273,14 +273,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_sqrt<BlueprintFieldType>::result_type
-                generate_assignments(
-                    const plonk_sqrt<BlueprintFieldType> &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_sqrt<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_assignments(
+                const plonk_sqrt<BlueprintFieldType> &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_sqrt<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
                 using component_type = plonk_sqrt<BlueprintFieldType>;
                 using var = typename component_type::var;
                 using exp_component = typename component_type::exp_component;
@@ -298,20 +297,22 @@ namespace nil {
                 // check if y \in QR(q)
                 // qr_check = 1 if y \in QR(q), -1 if y \in QNR(q), 0 if y = 0
                 auto exp_instance =
-                    exp_component({component.W(0), component.W(1), component.W(2), component.W(3),
-                                   component.W(4), component.W(5), component.W(6), component.W(7),
-                                   component.W(8), component.W(9), component.W(10), component.W(11),
-                                   component.W(12), component.W(13), component.W(14)}, {component.C(0)},
-                                  {});
+                        exp_component({
+                                          component.W(0), component.W(1), component.W(2), component.W(3),
+                                          component.W(4), component.W(5), component.W(6), component.W(7),
+                                          component.W(8), component.W(9), component.W(10), component.W(11),
+                                          component.W(12), component.W(13), component.W(14)
+                                      }, {component.C(0)},
+                                      {});
                 var qr_check = generate_assignments(exp_instance, assignment, {instance_input.y, exp}, row).output;
                 row += exp_instance.rows_amount;
                 // x = sqrt(y) if y \in QR(q) or y = 0, -1 otherwise
                 typename BlueprintFieldType::value_type qr_check_value =
-                    var_value(assignment, qr_check);
+                        var_value(assignment, qr_check);
                 if (qr_check_value == BlueprintFieldType::value_type::zero() ||
-                    qr_check_value == BlueprintFieldType::value_type::one()){
-                        typename BlueprintFieldType::value_type x_val = var_value(assignment, instance_input.y).sqrt();
-                        assignment.witness(component.W(0), row) = x_val;
+                    qr_check_value == BlueprintFieldType::value_type::one()) {
+                    typename BlueprintFieldType::value_type x_val = var_value(assignment, instance_input.y).sqrt();
+                    assignment.witness(component.W(0), row) = x_val;
                 } else if (qr_check_value == -BlueprintFieldType::value_type::one()) {
                     assignment.witness(component.W(0), row) = -1;
                 } else {
@@ -335,7 +336,7 @@ namespace nil {
 
                 var in_qr = generate_assignments(mul_instance, assignment, {qr_check, one_plus_qr_check}, row).output;
                 row += mul_instance.rows_amount;
-                in_qr = generate_assignments(mul_instance, assignment,{in_qr, y_minus_x_squared}, row).output;
+                in_qr = generate_assignments(mul_instance, assignment, {in_qr, y_minus_x_squared}, row).output;
                 row += mul_instance.rows_amount;
 
                 // qr_check * (1 - qr_check) * (1 + x) = 0 for y \in QNR(q)
@@ -350,7 +351,8 @@ namespace nil {
                 row += mul_instance.rows_amount;
 
                 // (1 - qr_check) * (1 + qr_check) * x_squared = 0 for y = 0
-                var y_eq_zero = generate_assignments(mul_instance, assignment, {one_minus_qr_check, one_plus_qr_check}, row).output;
+                var y_eq_zero = generate_assignments(mul_instance, assignment, {one_minus_qr_check, one_plus_qr_check},
+                                                     row).output;
                 row += mul_instance.rows_amount;
                 y_eq_zero = generate_assignments(mul_instance, assignment, {y_eq_zero, x_squared}, row).output;
                 row += mul_instance.rows_amount;
@@ -369,13 +371,12 @@ namespace nil {
             void generate_copy_constraints(
                 const plonk_sqrt<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_sqrt<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using var = typename plonk_sqrt<BlueprintFieldType>::var;
 
                 var zero(0, start_row_index + 1, false, var::column_type::constant);
@@ -388,11 +389,10 @@ namespace nil {
             void generate_assignments_constants(
                 const plonk_sqrt<BlueprintFieldType> &component,\
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_sqrt<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index;
                 assignment.constant(component.C(0), row) = (BlueprintFieldType::value_type::modulus - 1) / 2;
                 row++;
@@ -401,8 +401,8 @@ namespace nil {
                 assignment.constant(component.C(0), row) = 1;
                 row++;
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_ALGEBRA_FIELDS_SQRT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_ALGEBRA_FIELDS_SQRT_HPP

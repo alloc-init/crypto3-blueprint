@@ -42,7 +42,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             // Input:
             // Output:
             /*
@@ -60,24 +59,24 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class multiplication<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                                 typename crypto3::algebra::fields::curve25519_base_field,
-                                 basic_non_native_policy<BlueprintFieldType>>
-                : public plonk_component<BlueprintFieldType> {
-
+                        typename crypto3::algebra::fields::curve25519_base_field,
+                        basic_non_native_policy<BlueprintFieldType>>
+                    : public plonk_component<BlueprintFieldType> {
                 using operating_field_type = crypto3::algebra::fields::curve25519_base_field;
                 using non_native_policy_type = basic_non_native_policy<BlueprintFieldType>;
 
                 constexpr static std::size_t rows_amount_internal(std::size_t witness_amount) {
                     return 3 + 2 * range_type::get_rows_amount(witness_amount);
                 }
+
             public:
                 using component_type =
-                    plonk_component<BlueprintFieldType>;
+                plonk_component<BlueprintFieldType>;
 
                 using var = typename component_type::var;
                 using range_type = range<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                                         typename crypto3::algebra::fields::curve25519_base_field,
-                                         non_native_policy_type>;
+                    typename crypto3::algebra::fields::curve25519_base_field,
+                    non_native_policy_type>;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
 
                 class gate_manifest_type : public component_gate_manifest {
@@ -89,8 +88,8 @@ namespace nil {
 
                 static gate_manifest get_gate_manifest(std::size_t witness_amount) {
                     static gate_manifest manifest =
-                        gate_manifest(gate_manifest_type()).merge_with(
-                            range_type::get_gate_manifest(witness_amount));
+                            gate_manifest(gate_manifest_type()).merge_with(
+                                range_type::get_gate_manifest(witness_amount));
                     return manifest;
                 }
 
@@ -105,6 +104,7 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return rows_amount_internal(witness_amount);
                 }
+
                 constexpr static std::size_t get_empty_rows_amount() {
                     return 1;
                 }
@@ -129,16 +129,21 @@ namespace nil {
                     typename non_native_policy_type::template field<operating_field_type>::non_native_var_type output;
 
                     result_type(const multiplication &component, std::uint32_t start_row_index) {
-                        output = {var(component.W(3), start_row_index + component.rows_amount - 2, false),
-                                  var(component.W(4), start_row_index + component.rows_amount - 2, false),
-                                  var(component.W(5), start_row_index + component.rows_amount - 2, false),
-                                  var(component.W(6), start_row_index + component.rows_amount - 2, false)};
+                        output = {
+                            var(component.W(3), start_row_index + component.rows_amount - 2, false),
+                            var(component.W(4), start_row_index + component.rows_amount - 2, false),
+                            var(component.W(5), start_row_index + component.rows_amount - 2, false),
+                            var(component.W(6), start_row_index + component.rows_amount - 2, false)
+                        };
                     }
+
                     result_type(const multiplication &component, std::uint32_t start_row_index, bool skip) {
-                        output = {var(component.W(0), start_row_index, false),
-                                  var(component.W(1), start_row_index, false),
-                                  var(component.W(2), start_row_index, false),
-                                  var(component.W(3), start_row_index, false)};
+                        output = {
+                            var(component.W(0), start_row_index, false),
+                            var(component.W(1), start_row_index, false),
+                            var(component.W(2), start_row_index, false),
+                            var(component.W(3), start_row_index, false)
+                        };
                     }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
@@ -147,25 +152,27 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit multiplication(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {};
+                explicit multiplication(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 multiplication(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                               PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 multiplication(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                   witnesses,
+                               witnesses,
                                std::initializer_list<typename component_type::constant_container_type::value_type>
-                                   constants,
+                               constants,
                                std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                   public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                               public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
 
                 static std::array<typename BlueprintFieldType::value_type, 4>
-                        calculate(std::array<typename BlueprintFieldType::value_type, 4> a,
-                                 std::array<typename BlueprintFieldType::value_type, 4> b) {
+                calculate(std::array<typename BlueprintFieldType::value_type, 4> a,
+                          std::array<typename BlueprintFieldType::value_type, 4> b) {
                     using ed25519_field_type = crypto3::algebra::fields::curve25519_base_field;
 
                     using native_value_type = typename BlueprintFieldType::value_type;
@@ -178,27 +185,27 @@ namespace nil {
                     native_integral_type pasta_base = 1;
                     foreign_extended_integral_type extended_base = 1;
                     foreign_value_type eddsa_a =
-                        foreign_integral_type(a[0].to_integral()) +
-                        foreign_integral_type(a[1].to_integral()) * (base << 66) +
-                        foreign_integral_type(a[2].to_integral()) * (base << 132) +
-                        foreign_integral_type(a[3].to_integral()) * (base << 198);
+                            foreign_integral_type(a[0].to_integral()) +
+                            foreign_integral_type(a[1].to_integral()) * (base << 66) +
+                            foreign_integral_type(a[2].to_integral()) * (base << 132) +
+                            foreign_integral_type(a[3].to_integral()) * (base << 198);
                     foreign_value_type eddsa_b =
-                        foreign_integral_type(b[0].to_integral()) +
-                        foreign_integral_type(b[1].to_integral()) * (base << 66) +
-                        foreign_integral_type(b[2].to_integral()) * (base << 132) +
-                        foreign_integral_type(b[3].to_integral()) * (base << 198);
+                            foreign_integral_type(b[0].to_integral()) +
+                            foreign_integral_type(b[1].to_integral()) * (base << 66) +
+                            foreign_integral_type(b[2].to_integral()) * (base << 132) +
+                            foreign_integral_type(b[3].to_integral()) * (base << 198);
                     foreign_value_type eddsa_r = eddsa_a * eddsa_b;
                     foreign_integral_type integral_eddsa_r =
-                        foreign_integral_type(eddsa_r.to_integral());
+                            foreign_integral_type(eddsa_r.to_integral());
                     foreign_extended_integral_type eddsa_p = ed25519_field_type::modulus;
                     foreign_extended_integral_type integral_eddsa_q =
-                        (foreign_extended_integral_type(
-                             foreign_integral_type(eddsa_a.to_integral())) *
+                            (foreign_extended_integral_type(
+                                 foreign_integral_type(eddsa_a.to_integral())) *
                              foreign_extended_integral_type(
                                  foreign_integral_type(eddsa_b.to_integral())) -
-                         foreign_extended_integral_type(
-                             foreign_integral_type(eddsa_r.to_integral()))) /
-                        eddsa_p;
+                             foreign_extended_integral_type(
+                                 foreign_integral_type(eddsa_r.to_integral()))) /
+                            eddsa_p;
                     foreign_extended_integral_type pow = extended_base << 257;
                     foreign_extended_integral_type minus_eddsa_p = pow - eddsa_p;
 
@@ -221,14 +228,15 @@ namespace nil {
                     t[0] = a[0] * b[0] + p[0] * q[0];
                     t[1] = a[1] * b[0] + a[0] * b[1] + p[0] * q[1] + p[1] * q[0];
                     t[2] = a[2] * b[0] + a[0] * b[2] + a[1] * b[1] + p[2] * q[0] + q[2] * p[0] + p[1] * q[1];
-                    t[3] = a[3] * b[0] + b[3] * a[0] + a[1] * b[2] + b[1] * a[2] + p[3] * q[0] + q[3] * p[0] + p[1] * q[2] +
-                        q[1] * p[2];
+                    t[3] = a[3] * b[0] + b[3] * a[0] + a[1] * b[2] + b[1] * a[2] + p[3] * q[0] + q[3] * p[0] + p[1] * q[
+                               2] +
+                           q[1] * p[2];
 
                     native_value_type u0 =
-                        t[0] - r[0] + t[1] * (pasta_base << 66) - r[1] * (pasta_base << 66);
+                            t[0] - r[0] + t[1] * (pasta_base << 66) - r[1] * (pasta_base << 66);
 
                     native_integral_type u0_integral =
-                        native_integral_type(u0.to_integral()) >> 132;
+                            native_integral_type(u0.to_integral()) >> 132;
                     std::array<native_value_type, 4> u0_chunks;
 
                     u0_chunks[0] = u0_integral & ((1 << 22) - 1);
@@ -237,11 +245,11 @@ namespace nil {
                     u0_chunks[3] = (u0_integral >> 66) & ((1 << 4) - 1);
 
                     native_value_type u1 = t[2] - r[2] + t[3] * (pasta_base << 66) -
-                                                                r[3] * (pasta_base << 66) +
-                                                                native_value_type(u0_integral);
+                                           r[3] * (pasta_base << 66) +
+                                           native_value_type(u0_integral);
 
                     native_integral_type u1_integral =
-                        native_integral_type(u1.to_integral()) >> 125;
+                            native_integral_type(u1.to_integral()) >> 125;
                     std::array<native_value_type, 4> u1_chunks;
                     u1_chunks[0] = u1_integral & ((1 << 22) - 1);
                     u1_chunks[1] = (u1_integral >> 22) & ((1 << 22) - 1);
@@ -254,20 +262,19 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             using plonk_ed25519_multiplication =
-                multiplication<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                               typename crypto3::algebra::fields::curve25519_base_field,
-                               basic_non_native_policy<BlueprintFieldType>>;
+            multiplication<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                typename crypto3::algebra::fields::curve25519_base_field,
+                basic_non_native_policy<BlueprintFieldType>>;
 
             template<typename BlueprintFieldType>
             typename plonk_ed25519_multiplication<BlueprintFieldType>::result_type
-                generate_assignments(
-                    const plonk_ed25519_multiplication<BlueprintFieldType> &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_assignments(
+                const plonk_ed25519_multiplication<BlueprintFieldType> &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
                 using ed25519_field_type = crypto3::algebra::fields::curve25519_base_field;
 
                 using var = typename plonk_ed25519_multiplication<BlueprintFieldType>::var;
@@ -293,12 +300,13 @@ namespace nil {
                     native_integral_type(
                         var_value(assignment, instance_input.A[2]).to_integral()),
                     native_integral_type(
-                        var_value(assignment, instance_input.A[3]).to_integral())};
+                        var_value(assignment, instance_input.A[3]).to_integral())
+                };
                 foreign_value_type eddsa_a =
-                    foreign_integral_type(a[0].to_integral()) +
-                    foreign_integral_type(a[1].to_integral()) * (base << 66) +
-                    foreign_integral_type(a[2].to_integral()) * (base << 132) +
-                    foreign_integral_type(a[3].to_integral()) * (base << 198);
+                        foreign_integral_type(a[0].to_integral()) +
+                        foreign_integral_type(a[1].to_integral()) * (base << 66) +
+                        foreign_integral_type(a[2].to_integral()) * (base << 132) +
+                        foreign_integral_type(a[3].to_integral()) * (base << 198);
                 std::array<native_value_type, 4> b = {
                     native_integral_type(
                         var_value(assignment, instance_input.B[0]).to_integral()),
@@ -307,24 +315,25 @@ namespace nil {
                     native_integral_type(
                         var_value(assignment, instance_input.B[2]).to_integral()),
                     native_integral_type(
-                        var_value(assignment, instance_input.B[3]).to_integral())};
+                        var_value(assignment, instance_input.B[3]).to_integral())
+                };
                 foreign_value_type eddsa_b =
-                    foreign_integral_type(b[0].to_integral()) +
-                    foreign_integral_type(b[1].to_integral()) * (base << 66) +
-                    foreign_integral_type(b[2].to_integral()) * (base << 132) +
-                    foreign_integral_type(b[3].to_integral()) * (base << 198);
+                        foreign_integral_type(b[0].to_integral()) +
+                        foreign_integral_type(b[1].to_integral()) * (base << 66) +
+                        foreign_integral_type(b[2].to_integral()) * (base << 132) +
+                        foreign_integral_type(b[3].to_integral()) * (base << 198);
                 foreign_value_type eddsa_r = eddsa_a * eddsa_b;
                 foreign_integral_type integral_eddsa_r =
-                    foreign_integral_type(eddsa_r.to_integral());
+                        foreign_integral_type(eddsa_r.to_integral());
                 foreign_extended_integral_type eddsa_p = ed25519_field_type::modulus;
                 foreign_extended_integral_type integral_eddsa_q =
-                    (foreign_extended_integral_type(
-                         foreign_integral_type(eddsa_a.to_integral())) *
+                        (foreign_extended_integral_type(
+                             foreign_integral_type(eddsa_a.to_integral())) *
                          foreign_extended_integral_type(
                              foreign_integral_type(eddsa_b.to_integral())) -
-                     foreign_extended_integral_type(
-                         foreign_integral_type(eddsa_r.to_integral()))) /
-                    eddsa_p;
+                         foreign_extended_integral_type(
+                             foreign_integral_type(eddsa_r.to_integral()))) /
+                        eddsa_p;
                 foreign_extended_integral_type pow = extended_base << 257;
                 foreign_extended_integral_type minus_eddsa_p = pow - eddsa_p;
 
@@ -351,10 +360,10 @@ namespace nil {
                        q[1] * p[2];
 
                 native_value_type u0 =
-                    t[0] - r[0] + t[1] * (pasta_base << 66) - r[1] * (pasta_base << 66);
+                        t[0] - r[0] + t[1] * (pasta_base << 66) - r[1] * (pasta_base << 66);
 
                 native_integral_type u0_integral =
-                    native_integral_type(u0.to_integral()) >> 132;
+                        native_integral_type(u0.to_integral()) >> 132;
                 std::array<native_value_type, 4> u0_chunks;
 
                 u0_chunks[0] = u0_integral & ((1 << 22) - 1);
@@ -363,11 +372,11 @@ namespace nil {
                 u0_chunks[3] = (u0_integral >> 66) & ((1 << 4) - 1);
 
                 native_value_type u1 = t[2] - r[2] + t[3] * (pasta_base << 66) -
-                                                             r[3] * (pasta_base << 66) +
-                                                             native_value_type(u0_integral);
+                                       r[3] * (pasta_base << 66) +
+                                       native_value_type(u0_integral);
 
                 native_integral_type u1_integral =
-                    native_integral_type(u1.to_integral()) >> 125;
+                        native_integral_type(u1.to_integral()) >> 125;
                 std::array<native_value_type, 4> u1_chunks;
                 u1_chunks[0] = u1_integral & ((1 << 22) - 1);
                 u1_chunks[1] = (u1_integral >> 22) & ((1 << 22) - 1);
@@ -401,20 +410,24 @@ namespace nil {
                 assignment.witness(component.W(6), row + 6) = u1_chunks[2];
                 assignment.witness(component.W(7), row + 6) = u1_chunks[3];
 
-                range_type range_component_instance({component.W(0), component.W(1), component.W(2), component.W(3),
-                                                     component.W(4), component.W(5), component.W(6), component.W(7),
-                                                     component.W(8)},
+                range_type range_component_instance({
+                                                        component.W(0), component.W(1), component.W(2), component.W(3),
+                                                        component.W(4), component.W(5), component.W(6), component.W(7),
+                                                        component.W(8)
+                                                    },
                                                     {}, {});
 
                 typename range_type::input_type non_range_input_q = {
                     var(component.W(8), row + 4, false), var(component.W(0), row + 5, false),
-                    var(component.W(1), row + 5, false), var(component.W(2), row + 5, false)};
+                    var(component.W(1), row + 5, false), var(component.W(2), row + 5, false)
+                };
 
                 generate_assignments(range_component_instance, assignment, non_range_input_q, row);
 
                 typename range_type::input_type non_range_input_r = {
                     var(component.W(3), row + 5, false), var(component.W(4), row + 5, false),
-                    var(component.W(5), row + 5, false), var(component.W(6), row + 5, false)};
+                    var(component.W(5), row + 5, false), var(component.W(6), row + 5, false)
+                };
 
                 generate_assignments(range_component_instance, assignment, non_range_input_r, row + 2);
 
@@ -423,14 +436,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_ed25519_multiplication<BlueprintFieldType>::result_type
-                generate_empty_assignments(
-                    const plonk_ed25519_multiplication<BlueprintFieldType> &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_empty_assignments(
+                const plonk_ed25519_multiplication<BlueprintFieldType> &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
                 using component_type = plonk_ed25519_multiplication<BlueprintFieldType>;
 
                 using native_value_type = typename BlueprintFieldType::value_type;
@@ -444,7 +456,8 @@ namespace nil {
                     native_integral_type(
                         var_value(assignment, instance_input.A[2]).to_integral()),
                     native_integral_type(
-                        var_value(assignment, instance_input.A[3]).to_integral())};
+                        var_value(assignment, instance_input.A[3]).to_integral())
+                };
                 std::array<native_value_type, 4> b = {
                     native_integral_type(
                         var_value(assignment, instance_input.B[0]).to_integral()),
@@ -453,7 +466,8 @@ namespace nil {
                     native_integral_type(
                         var_value(assignment, instance_input.B[2]).to_integral()),
                     native_integral_type(
-                        var_value(assignment, instance_input.B[3]).to_integral())};
+                        var_value(assignment, instance_input.B[3]).to_integral())
+                };
 
                 auto r = component_type::calculate(a, b);
                 assignment.witness(component.W(0), start_row_index) = r[0];
@@ -469,10 +483,9 @@ namespace nil {
                 const plonk_ed25519_multiplication<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using ed25519_field_type = crypto3::algebra::fields::curve25519_base_field;
                 using var = typename plonk_ed25519_multiplication<BlueprintFieldType>::var;
 
@@ -510,29 +523,29 @@ namespace nil {
                        var(component.W(5), -1) * var(component.W(2), -1) + p[3] * var(component.W(8), -1) +
                        var(component.W(2), 0) * p[0] + p[1] * var(component.W(1), 0) + var(component.W(0), 0) * p[2];
                 auto constraint_1 =
-                    var(component.W(7), 0) * (base << 132) -
-                    (t[0] - var(component.W(3), 0) + t[1] * (base << 66) - var(component.W(4), 0) * (base << 66));
+                        var(component.W(7), 0) * (base << 132) -
+                        (t[0] - var(component.W(3), 0) + t[1] * (base << 66) - var(component.W(4), 0) * (base << 66));
                 auto constraint_2 = var(component.W(8), 0) * (base << 125) -
-                                                      (t[2] - var(component.W(5), 0) + t[3] * (base << 66) -
-                                                       var(component.W(6), 0) * (base << 66) + var(component.W(7), 0));
+                                    (t[2] - var(component.W(5), 0) + t[3] * (base << 66) -
+                                     var(component.W(6), 0) * (base << 66) + var(component.W(7), 0));
                 auto constraint_3 = var(component.W(7), 0) -
-                                                      (var(component.W(0), +1) + var(component.W(1), +1) * (1 << 22) +
-                                                       var(component.W(2), +1) * (base << 44) +
-                                                       var(component.W(3), +1) * (base << 66));
+                                    (var(component.W(0), +1) + var(component.W(1), +1) * (1 << 22) +
+                                     var(component.W(2), +1) * (base << 44) +
+                                     var(component.W(3), +1) * (base << 66));
                 auto constraint_4 = var(component.W(8), 0) -
-                                                      (var(component.W(4), +1) + var(component.W(5), +1) * (1 << 22) +
-                                                       var(component.W(6), +1) * (base << 44) +
-                                                       var(component.W(7), +1) * (base << 66));
+                                    (var(component.W(4), +1) + var(component.W(5), +1) * (1 << 22) +
+                                     var(component.W(6), +1) * (base << 44) +
+                                     var(component.W(7), +1) * (base << 66));
                 auto constraint_5 =
-                    (var(component.W(0), -1) + var(component.W(1), -1) * (base << 66) +
-                     var(component.W(2), -1) * (base << 132) + var(component.W(3), -1) * (base << 198)) *
+                        (var(component.W(0), -1) + var(component.W(1), -1) * (base << 66) +
+                         var(component.W(2), -1) * (base << 132) + var(component.W(3), -1) * (base << 198)) *
                         (var(component.W(4), -1) + var(component.W(5), -1) * (base << 66) +
                          var(component.W(6), -1) * (base << 132) + var(component.W(7), -1) * (base << 198)) -
-                    ((var(component.W(8), -1) + var(component.W(0), 0) * (base << 66) +
-                      var(component.W(1), 0) * (base << 132) + var(component.W(2), 0) * (base << 198)) *
+                        ((var(component.W(8), -1) + var(component.W(0), 0) * (base << 66) +
+                          var(component.W(1), 0) * (base << 132) + var(component.W(2), 0) * (base << 198)) *
                          pasta_eddsa_p +
-                     (var(component.W(3), 0) + var(component.W(4), 0) * (base << 66) +
-                      var(component.W(5), 0) * (base << 132) + var(component.W(6), 0) * (base << 198)));
+                         (var(component.W(3), 0) + var(component.W(4), 0) * (base << 66) +
+                          var(component.W(5), 0) * (base << 132) + var(component.W(6), 0) * (base << 198)));
 
                 return bp.add_gate({constraint_1, constraint_2, constraint_3, constraint_4, constraint_5});
             }
@@ -542,11 +555,10 @@ namespace nil {
                 const plonk_ed25519_multiplication<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using var = typename plonk_ed25519_multiplication<BlueprintFieldType>::var;
 
                 std::size_t row = start_row_index;
@@ -563,15 +575,14 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_ed25519_multiplication<BlueprintFieldType>::result_type
-                generate_circuit(
-                    const plonk_ed25519_multiplication<BlueprintFieldType> &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
-                        &instance_input,
-                    const std::size_t start_row_index) {
-
+            generate_circuit(
+                const plonk_ed25519_multiplication<BlueprintFieldType> &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_ed25519_multiplication<BlueprintFieldType>::input_type
+                &instance_input,
+                const std::size_t start_row_index) {
                 using component_type = plonk_ed25519_multiplication<BlueprintFieldType>;
                 using range_type = typename component_type::range_type;
 
@@ -583,20 +594,24 @@ namespace nil {
 
                 using var = typename plonk_ed25519_multiplication<BlueprintFieldType>::var;
 
-                range_type range_component_instance({component.W(0), component.W(1), component.W(2), component.W(3),
-                                                     component.W(4), component.W(5), component.W(6), component.W(7),
-                                                     component.W(8)},
+                range_type range_component_instance({
+                                                        component.W(0), component.W(1), component.W(2), component.W(3),
+                                                        component.W(4), component.W(5), component.W(6), component.W(7),
+                                                        component.W(8)
+                                                    },
                                                     {}, {});
 
                 typename range_type::input_type non_range_input_q = {
                     var(component.W(8), j + 4, false), var(component.W(0), j + 5, false),
-                    var(component.W(1), j + 5, false), var(component.W(2), j + 5, false)};
+                    var(component.W(1), j + 5, false), var(component.W(2), j + 5, false)
+                };
 
                 generate_circuit(range_component_instance, bp, assignment, non_range_input_q, j);
 
                 typename range_type::input_type non_range_input_r = {
                     var(component.W(3), j + 5, false), var(component.W(4), j + 5, false),
-                    var(component.W(5), j + 5, false), var(component.W(6), j + 5, false)};
+                    var(component.W(5), j + 5, false), var(component.W(6), j + 5, false)
+                };
 
                 generate_circuit(range_component_instance, bp, assignment, non_range_input_r, j + 2);
 
@@ -611,18 +626,17 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class input_type_converter<plonk_ed25519_multiplication<BlueprintFieldType>> {
-
                 using component_type = plonk_ed25519_multiplication<BlueprintFieldType>;
                 using input_type = typename component_type::input_type;
                 using var = typename nil::crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
+
             public:
                 static input_type convert(
                     const input_type &input,
                     nil::blueprint::assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
+                    &assignment,
                     nil::blueprint::assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &tmp_assignment) {
-
+                    &tmp_assignment) {
                     input_type new_input;
                     for (std::size_t i = 0; i < input.A.size(); i++) {
                         tmp_assignment.public_input(0, i) = var_value(assignment, input.A[i]);
@@ -650,11 +664,11 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class result_type_converter<plonk_ed25519_multiplication<BlueprintFieldType>> {
-
                 using component_type = plonk_ed25519_multiplication<BlueprintFieldType>;
                 using input_type = typename component_type::input_type;
                 using result_type = typename component_type::result_type;
                 using stretcher_type = component_stretcher<BlueprintFieldType, component_type>;
+
             public:
                 static result_type convert(const stretcher_type &component, const result_type old_result,
                                            const input_type &instance_input, std::size_t start_row_index) {
@@ -670,8 +684,8 @@ namespace nil {
                     return new_result;
                 }
             };
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_EDDSA_MULTIPLICATION_COMPONENT_9_WIRES_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_EDDSA_MULTIPLICATION_COMPONENT_9_WIRES_HPP

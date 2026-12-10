@@ -51,25 +51,25 @@ namespace nil {
                 template<typename FieldType, GenerationStage stage,
                          typename NonNativeFieldType>
                 class flexible_multiplication
-                    : public generic_component<FieldType, stage> {
+                        : public generic_component<FieldType, stage> {
                     using generic_component<FieldType, stage>::allocate;
                     using generic_component<FieldType, stage>::copy_constrain;
                     using generic_component<FieldType, stage>::constrain;
 
-                  public:
+                public:
                     using typename generic_component<FieldType, stage>::TYPE;
                     using typename generic_component<FieldType, stage>::context_type;
                     using typename generic_component<FieldType, stage>::table_params;
 
                     struct input_type {
-                      std::vector<TYPE> x;
-                      std::vector<TYPE> y;
-                      std::vector<TYPE> p;
-                      std::vector<TYPE> pp;
-                      TYPE zero;
+                        std::vector<TYPE> x;
+                        std::vector<TYPE> y;
+                        std::vector<TYPE> p;
+                        std::vector<TYPE> pp;
+                        TYPE zero;
                     };
 
-                  public:
+                public:
                     std::vector<TYPE> r;
 
                     static table_params get_minimal_requirements(
@@ -86,8 +86,8 @@ namespace nil {
                     }
 
                     static void allocate_public_inputs(
-                            context_type &ctx, input_type &input,
-                            std::size_t num_chunks, std::size_t bit_size_chunk) {
+                        context_type &ctx, input_type &input,
+                        std::size_t num_chunks, std::size_t bit_size_chunk) {
                         AllocatePublicInputChunks allocate_chunks(ctx, num_chunks);
 
                         std::size_t row = 0;
@@ -104,16 +104,15 @@ namespace nil {
                                             std::size_t bit_size_chunk,
                                             bool make_links = true)
                         : generic_component<FieldType, stage>(context_object) {
-
                         using extended_integral_type = boost::multiprecision::number<
                             boost::multiprecision::cpp_int_modular_backend<2 * NonNativeFieldType::modulus_bits>>;
 
                         using integral_type = typename FieldType::integral_type;
 
                         using Check_Mod_P =
-                            typename bbf::components::check_mod_p<FieldType, stage>;
+                                typename bbf::components::check_mod_p<FieldType, stage>;
                         using Range_Check =
-                            typename bbf::components::range_check_multi<FieldType, stage>;
+                                typename bbf::components::range_check_multi<FieldType, stage>;
 
                         std::vector<TYPE> X(num_chunks);
                         std::vector<TYPE> Y(num_chunks);
@@ -141,27 +140,27 @@ namespace nil {
                                 PP[i] = input.pp[i];
                             }
                             extended_integral_type foreign_p = 0, foreign_x = 0,
-                                                   foreign_y = 0, pow = 1;
+                                    foreign_y = 0, pow = 1;
 
                             for (std::size_t i = 0; i < num_chunks; ++i) {
                                 foreign_x += extended_integral_type(
-                                                 integral_type(X[i].to_integral())) *
-                                             pow;
+                                            integral_type(X[i].to_integral())) *
+                                        pow;
                                 foreign_y += extended_integral_type(
-                                                 integral_type(Y[i].to_integral())) *
-                                             pow;
+                                            integral_type(Y[i].to_integral())) *
+                                        pow;
                                 foreign_p += extended_integral_type(
-                                                 integral_type(P[i].to_integral())) *
-                                             pow;
+                                            integral_type(P[i].to_integral())) *
+                                        pow;
                                 pow <<= bit_size_chunk;
                             }
 
                             extended_integral_type foreign_r = (foreign_x * foreign_y) %
-                                                               foreign_p,  // r = x*y % p
-                                foreign_q = (foreign_x * foreign_y - foreign_r) /
-                                            foreign_p;  // q = (x*y - r)/p
+                                                               foreign_p, // r = x*y % p
+                                    foreign_q = (foreign_x * foreign_y - foreign_r) /
+                                                foreign_p; // q = (x*y - r)/p
                             extended_integral_type mask =
-                                (extended_integral_type(1) << bit_size_chunk) - 1;
+                                    (extended_integral_type(1) << bit_size_chunk) - 1;
                             for (std::size_t j = 0; j < num_chunks; ++j) {
                                 Q[j] = TYPE(foreign_q & mask);
                                 R[j] = TYPE(foreign_r & mask);
@@ -221,18 +220,18 @@ namespace nil {
                         if constexpr (stage == GenerationStage::ASSIGNMENT) {
                             A[0] = Z[0] - R[0];
                             integral_type a_integral =
-                                integral_type(A[0].to_integral()) >> bit_size_chunk;
+                                    integral_type(A[0].to_integral()) >> bit_size_chunk;
                             A[0] = TYPE(a_integral);
                             for (std::size_t i = 1; i < num_chunks; ++i) {
                                 A[i] = (Z[i] + A[i - 1] - R[i]);
                                 a_integral =
-                                    integral_type(A[i].to_integral()) >> bit_size_chunk;
+                                        integral_type(A[i].to_integral()) >> bit_size_chunk;
                                 A[i] = TYPE(a_integral);
                             }
                             for (std::size_t i = 0; i < num_chunks - 2; ++i) {
                                 B[2 * i] =
-                                    TYPE(integral_type(A[i].to_integral()) &
-                                         ((integral_type(1) << bit_size_chunk) - 1));
+                                        TYPE(integral_type(A[i].to_integral()) &
+                                             ((integral_type(1) << bit_size_chunk) - 1));
                                 B[2 * i + 1] = TYPE(integral_type(A[i].to_integral()) >>
                                                     bit_size_chunk);
                             }
@@ -270,11 +269,11 @@ namespace nil {
                         }
 
                         Range_Check rc1 =
-                            Range_Check(context_object, R, num_chunks, bit_size_chunk);
+                                Range_Check(context_object, R, num_chunks, bit_size_chunk);
                         Range_Check rc2 =
-                            Range_Check(context_object, Q, num_chunks, bit_size_chunk);
+                                Range_Check(context_object, Q, num_chunks, bit_size_chunk);
                         Range_Check rc3 =
-                            Range_Check(context_object, B, 2 * (num_chunks - 2), bit_size_chunk);
+                                Range_Check(context_object, B, 2 * (num_chunks - 2), bit_size_chunk);
 
                         Check_Mod_P c1 = Check_Mod_P(context_object, {R, PP, input.zero},
                                                      num_chunks, bit_size_chunk, false);
@@ -318,33 +317,32 @@ namespace nil {
 
                 template<typename FieldType, GenerationStage stage>
                 class pallas_flexible_multiplication
-                    : public flexible_multiplication<
-                          FieldType, stage,
-                          crypto3::algebra::curves::pallas::base_field_type> {
+                        : public flexible_multiplication<
+                            FieldType, stage,
+                            crypto3::algebra::curves::pallas::base_field_type> {
                     using Base = flexible_multiplication<
                         FieldType, stage,
                         crypto3::algebra::curves::pallas::base_field_type>;
 
-                  public:
+                public:
                     using Base::Base;
                 };
 
                 template<typename FieldType, GenerationStage stage>
                 class vesta_flexible_multiplication
-                    : public flexible_multiplication<
-                          FieldType, stage,
-                          crypto3::algebra::curves::vesta::base_field_type> {
+                        : public flexible_multiplication<
+                            FieldType, stage,
+                            crypto3::algebra::curves::vesta::base_field_type> {
                     using Base = flexible_multiplication<
                         FieldType, stage,
                         crypto3::algebra::curves::vesta::base_field_type>;
 
-                  public:
+                public:
                     using Base::Base;
                 };
+            } // namespace components
+        } // namespace bbf
+    } // namespace blueprint
+} // namespace nil
 
-            }  // namespace components
-        }  // namespace bbf
-    }  // namespace blueprint
-}  // namespace nil
-
-#endif  // CRYPTO3_BBF_COMPONENTS_FLEXIBLE_MULTIPLICATION_HPP
+#endif // CRYPTO3_BBF_COMPONENTS_FLEXIBLE_MULTIPLICATION_HPP

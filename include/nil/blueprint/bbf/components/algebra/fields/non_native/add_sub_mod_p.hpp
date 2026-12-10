@@ -56,20 +56,20 @@ namespace nil {
                     using generic_component<FieldType, stage>::constrain;
                     using component_type = generic_component<FieldType, stage>;
 
-                  public:
+                public:
                     using typename generic_component<FieldType, stage>::TYPE;
                     using typename generic_component<FieldType, stage>::context_type;
                     using typename generic_component<FieldType, stage>::table_params;
 
                     struct input_type {
-                      std::vector<TYPE> x;
-                      std::vector<TYPE> y;
-                      std::vector<TYPE> p;
-                      std::vector<TYPE> pp;
-                      TYPE zero;
+                        std::vector<TYPE> x;
+                        std::vector<TYPE> y;
+                        std::vector<TYPE> p;
+                        std::vector<TYPE> pp;
+                        TYPE zero;
                     };
 
-                  public:
+                public:
                     std::vector<TYPE> r;
 
                     static table_params get_minimal_requirements(
@@ -84,8 +84,8 @@ namespace nil {
                     }
 
                     static void allocate_public_inputs(
-                            context_type& ctx, input_type& input,
-                            std::size_t num_chunks, std::size_t bit_size_chunk) {
+                        context_type &ctx, input_type &input,
+                        std::size_t num_chunks, std::size_t bit_size_chunk) {
                         AllocatePublicInputChunks allocate_chunks(ctx, num_chunks);
 
                         std::size_t row = 0;
@@ -106,13 +106,13 @@ namespace nil {
                             boost::multiprecision::cpp_int_modular_backend<2 * NonNativeFieldType::modulus_bits>>;
 
                         using Carry_On_Addition =
-                            typename bbf::components::carry_on_addition<FieldType, stage>;
+                                typename bbf::components::carry_on_addition<FieldType, stage>;
                         using Choice_Function =
-                            typename bbf::components::choice_function<FieldType, stage>;
+                                typename bbf::components::choice_function<FieldType, stage>;
                         using Check_Mod_P =
-                            typename bbf::components::check_mod_p<FieldType, stage>;
+                                typename bbf::components::check_mod_p<FieldType, stage>;
                         using Range_Check =
-                            typename bbf::components::range_check_multi<FieldType, stage>;
+                                typename bbf::components::range_check_multi<FieldType, stage>;
 
                         std::vector<TYPE> R(num_chunks);
                         std::vector<TYPE> ca_1_inp(num_chunks);
@@ -126,14 +126,14 @@ namespace nil {
                             // Populate x, y, p
                             for (std::size_t i = 0; i < num_chunks; ++i) {
                                 x += extended_integral_type(
-                                         integral_type(input.x[i].to_integral())) *
-                                     pow;
+                                            integral_type(input.x[i].to_integral())) *
+                                        pow;
                                 y += extended_integral_type(
-                                         integral_type(input.y[i].to_integral())) *
-                                     pow;
+                                            integral_type(input.y[i].to_integral())) *
+                                        pow;
                                 p += extended_integral_type(
-                                         integral_type(input.p[i].to_integral())) *
-                                     pow;
+                                            integral_type(input.p[i].to_integral())) *
+                                        pow;
                                 pow <<= bit_size_chunk;
                             }
                             if (is_add) {
@@ -151,7 +151,7 @@ namespace nil {
                             }
 
                             extended_integral_type mask =
-                                (extended_integral_type(1) << bit_size_chunk) - 1;
+                                    (extended_integral_type(1) << bit_size_chunk) - 1;
                             for (std::size_t i = 0; i < num_chunks; ++i) {
                                 R[i] = TYPE(r & mask);
                                 r >>= bit_size_chunk;
@@ -178,8 +178,8 @@ namespace nil {
                         }
 
                         Carry_On_Addition ca_1 =
-                            Carry_On_Addition(context_object, {ca_1_inp, input.y},
-                                              num_chunks, bit_size_chunk);
+                                Carry_On_Addition(context_object, {ca_1_inp, input.y},
+                                                  num_chunks, bit_size_chunk);
                         Range_Check rc_1 = Range_Check(context_object, ca_1.r, num_chunks,
                                                        bit_size_chunk);
                         //(qp = 0 or p)
@@ -188,8 +188,8 @@ namespace nil {
                             context_object, {Q, input_zero_vector, input.p}, num_chunks);
 
                         Carry_On_Addition ca_2 =
-                            Carry_On_Addition(context_object, {ca_2_inp, cf.r}, num_chunks,
-                                              bit_size_chunk);  // qp + r
+                                Carry_On_Addition(context_object, {ca_2_inp, cf.r}, num_chunks,
+                                                  bit_size_chunk); // qp + r
 
                         for (std::size_t i = 0; i < num_chunks; i++) {
                             copy_constrain(ca_1.r[i], ca_2.r[i]);
@@ -199,11 +199,11 @@ namespace nil {
                         Range_Check rc_2 = Range_Check(context_object, ca_2.r, num_chunks,
                                                        bit_size_chunk);
                         Range_Check rc_3 =
-                            Range_Check(context_object, R, num_chunks, bit_size_chunk);
+                                Range_Check(context_object, R, num_chunks, bit_size_chunk);
 
                         Check_Mod_P cm =
-                            Check_Mod_P(context_object, {R, input.pp, input.zero},
-                                        num_chunks, bit_size_chunk);
+                                Check_Mod_P(context_object, {R, input.pp, input.zero},
+                                            num_chunks, bit_size_chunk);
                         for (int i = 0; i < num_chunks; ++i) {
                             r.push_back(R[i]);
                         }
@@ -212,63 +212,62 @@ namespace nil {
 
                 template<typename FieldType, GenerationStage stage>
                 class pallas_addition_mod_p
-                    : public add_sub_mod_p<
-                          FieldType, stage,
-                          crypto3::algebra::curves::pallas::base_field_type, true> {
+                        : public add_sub_mod_p<
+                            FieldType, stage,
+                            crypto3::algebra::curves::pallas::base_field_type, true> {
                     using Base =
-                        add_sub_mod_p<FieldType, stage,
-                                      crypto3::algebra::curves::pallas::base_field_type,
-                                      true>;
+                    add_sub_mod_p<FieldType, stage,
+                        crypto3::algebra::curves::pallas::base_field_type,
+                        true>;
 
-                  public:
+                public:
                     using Base::Base;
                 };
 
                 template<typename FieldType, GenerationStage stage>
                 class vesta_addition_mod_p
-                    : public add_sub_mod_p<
-                          FieldType, stage,
-                          crypto3::algebra::curves::vesta::base_field_type, true> {
+                        : public add_sub_mod_p<
+                            FieldType, stage,
+                            crypto3::algebra::curves::vesta::base_field_type, true> {
                     using Base =
-                        add_sub_mod_p<FieldType, stage,
-                                      crypto3::algebra::curves::vesta::base_field_type,
-                                      true>;
+                    add_sub_mod_p<FieldType, stage,
+                        crypto3::algebra::curves::vesta::base_field_type,
+                        true>;
 
-                  public:
+                public:
                     using Base::Base;
                 };
 
                 template<typename FieldType, GenerationStage stage>
                 class pallas_substraction_mod_p
-                    : public add_sub_mod_p<
-                          FieldType, stage,
-                          crypto3::algebra::curves::pallas::base_field_type, false> {
+                        : public add_sub_mod_p<
+                            FieldType, stage,
+                            crypto3::algebra::curves::pallas::base_field_type, false> {
                     using Base =
-                        add_sub_mod_p<FieldType, stage,
-                                      crypto3::algebra::curves::pallas::base_field_type,
-                                      false>;
+                    add_sub_mod_p<FieldType, stage,
+                        crypto3::algebra::curves::pallas::base_field_type,
+                        false>;
 
-                  public:
+                public:
                     using Base::Base;
                 };
 
                 template<typename FieldType, GenerationStage stage>
                 class vesta_substraction_mod_p
-                    : public add_sub_mod_p<
-                          FieldType, stage,
-                          crypto3::algebra::curves::vesta::base_field_type, false> {
+                        : public add_sub_mod_p<
+                            FieldType, stage,
+                            crypto3::algebra::curves::vesta::base_field_type, false> {
                     using Base =
-                        add_sub_mod_p<FieldType, stage,
-                                      crypto3::algebra::curves::vesta::base_field_type,
-                                      false>;
+                    add_sub_mod_p<FieldType, stage,
+                        crypto3::algebra::curves::vesta::base_field_type,
+                        false>;
 
-                  public:
+                public:
                     using Base::Base;
                 };
+            } // namespace components
+        } // namespace bbf
+    } // namespace blueprint
+} // namespace nil
 
-            }  // namespace components
-        }  // namespace bbf
-    }  // namespace blueprint
-}  // namespace nil
-
-#endif  // CRYPTO3_BBF_COMPONENTS_ADD_SUB_MOD_P_HPP
+#endif // CRYPTO3_BBF_COMPONENTS_ADD_SUB_MOD_P_HPP

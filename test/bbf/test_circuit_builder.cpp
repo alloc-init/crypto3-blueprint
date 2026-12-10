@@ -122,7 +122,61 @@ void test_circuit_builder(typename Component<FieldType,bbf::GenerationStage::ASS
 
 static const std::size_t random_tests_amount = 5;
 
+namespace {
+    template<typename FieldType, bbf::GenerationStage stage>
+    class two_dynamic_tables : public bbf::generic_component<FieldType, stage> {
+        using base = bbf::generic_component<FieldType, stage>;
+        using typename base::context_type;
+
+    public:
+        using typename base::TYPE;
+        using typename base::table_params;
+        using input_type = std::size_t;
+        static constexpr std::size_t rows = 512;
+
+        static table_params get_minimal_requirements() { return {4, 0, 0, rows}; }
+        static void allocate_public_inputs(context_type &, input_type &) {}
+
+        two_dynamic_tables(context_type &context, const input_type &offset) : base(context, false) {
+            for (std::size_t row = 0; row < rows; ++row) {
+                TYPE a, b, query_a, query_b;
+                if constexpr (stage == bbf::GenerationStage::ASSIGNMENT) {
+                    a = row + offset;
+                    b = 2 * row + offset;
+                    query_a = a;
+                    query_b = b;
+                }
+                this->allocate(a, 0, row);
+                this->allocate(b, 1, row);
+                this->allocate(query_a, 2, row);
+                this->allocate(query_b, 3, row);
+                this->lookup(query_a, "first_dynamic");
+                this->lookup(query_b, "second_dynamic");
+            }
+            this->lookup_table("first_dynamic", {0}, 0, rows);
+            this->lookup_table("second_dynamic", {1}, 0, rows);
+        }
+    };
+}
+
 BOOST_AUTO_TEST_SUITE(blueprint_plonk_test_suite)
+
+BOOST_AUTO_TEST_CASE(parallel_lookup_checks_use_current_assignment_tables) {
+    using field = algebra::curves::pallas::base_field_type;
+    bbf::circuit_builder<field, two_dynamic_tables> builder;
+    for (std::size_t offset : {0u, 1024u}) {
+        auto [assignment, component, description] = builder.assign(offset);
+        BOOST_REQUIRE(builder.is_satisfied(assignment, {.thread_pool_size = 4}));
+        for (auto column : {2u, 3u}) {
+            auto invalid = assignment;
+            // Four worker batches contain a query missing from its respective table.
+            for (auto row : {1u, 101u, 201u, 301u}) {
+                invalid.witness(column, row) = 4096;
+            }
+            BOOST_CHECK(!builder.is_satisfied(invalid, {.thread_pool_size = 4}));
+        }
+    }
+}
 
 BOOST_AUTO_TEST_CASE(blueprint_plonk_cicruit_builder_test) {
     using field_type = typename algebra::curves::pallas::base_field_type;

@@ -35,7 +35,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             /** && component
              *  Input: x, y
              *  Output: f = 0 if xy=0, f=1 otherwise
@@ -53,16 +52,16 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class logic_and_flag<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                : public plonk_component<BlueprintFieldType> {
-
+                    : public plonk_component<BlueprintFieldType> {
                 using value_type = typename BlueprintFieldType::value_type;
 
                 constexpr static std::size_t rows_amount_internal(std::size_t witness_amount) {
                     return witness_amount == 2 ? 3 : (witness_amount < 5 ? 2 : 1);
                 }
+
             public:
                 using component_type =
-                    plonk_component<BlueprintFieldType>;
+                plonk_component<BlueprintFieldType>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -73,14 +72,15 @@ namespace nil {
                     std::size_t witness_amount;
 
                     gate_manifest_type(std::size_t witness_amount_)
-                        : witness_amount(std::min(witness_amount_, clamp_val)) {}
+                        : witness_amount(std::min(witness_amount_, clamp_val)) {
+                    }
 
                     std::uint32_t gates_amount() const override {
                         return logic_and_flag::gates_amount;
                     }
 
                     bool operator<(const component_gate_manifest *other) const override {
-                        return witness_amount < dynamic_cast<const gate_manifest_type*>(other)->witness_amount;
+                        return witness_amount < dynamic_cast<const gate_manifest_type *>(other)->witness_amount;
                     }
                 };
 
@@ -100,6 +100,7 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return rows_amount_internal(witness_amount);
                 }
+
                 constexpr static std::size_t get_empty_rows_amount() {
                     return 1;
                 }
@@ -121,14 +122,15 @@ namespace nil {
                     var output;
 
                     result_type(const logic_and_flag<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                                    &component,
+                                &component,
                                 std::uint32_t start_row_index) {
                         output =
-                            var(component.W(component.witness_amount() - 1),
-                                            start_row_index + component.rows_amount - 1, false);
+                                var(component.W(component.witness_amount() - 1),
+                                    start_row_index + component.rows_amount - 1, false);
                     }
+
                     result_type(const logic_and_flag<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                                    &component,
+                                &component,
                                 std::uint32_t start_row_index, bool skip) {
                         output = var(component.W(0), start_row_index, false);
                     }
@@ -139,31 +141,32 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit logic_and_flag(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {};
+                explicit logic_and_flag(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 logic_and_flag(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                               PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 logic_and_flag(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                   witnesses,
+                               witnesses,
                                std::initializer_list<typename component_type::constant_container_type::value_type>
-                                   constants,
+                               constants,
                                std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                   public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                               public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
 
                 static typename BlueprintFieldType::value_type calculate(typename BlueprintFieldType::value_type x,
                                                                          typename BlueprintFieldType::value_type y) {
-
                     std::array<typename BlueprintFieldType::value_type, 5> t;
                     t[0] = x;
                     t[1] = y;
-                    t[2] = t[0] * t[1];                                // p
-                    t[3] = t[2].is_zero() ? t[2] : t[2].inversed();    // v
-                    t[4] = t[3] * t[2];                                // f
+                    t[2] = t[0] * t[1]; // p
+                    t[3] = t[2].is_zero() ? t[2] : t[2].inversed(); // v
+                    t[4] = t[3] * t[2]; // f
 
                     return t[4];
                 }
@@ -171,27 +174,26 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             using plonk_logic_and_flag_component =
-                logic_and_flag<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+            logic_and_flag<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
             template<typename BlueprintFieldType>
             typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
-                generate_assignments(
-                    const plonk_logic_and_flag_component<BlueprintFieldType>
-                        &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type &instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_assignments(
+                const plonk_logic_and_flag_component<BlueprintFieldType>
+                &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type &instance_input,
+                const std::uint32_t start_row_index) {
                 std::size_t row = start_row_index;
                 std::size_t witness_amount = component.witness_amount();
 
                 std::array<typename BlueprintFieldType::value_type, 5> t;
                 t[0] = var_value(assignment, instance_input.x);
                 t[1] = var_value(assignment, instance_input.y);
-                t[2] = t[0] * t[1];                                // p
-                t[3] = t[2].is_zero() ? t[2] : t[2].inversed();    // v
-                t[4] = t[3] * t[2];                                // f
+                t[2] = t[0] * t[1]; // p
+                t[3] = t[2].is_zero() ? t[2] : t[2].inversed(); // v
+                t[4] = t[3] * t[2]; // f
 
                 std::size_t _idx;
                 for (std::size_t i = 0; i < component.rows_amount; i++) {
@@ -206,38 +208,38 @@ namespace nil {
                 assignment.witness(component.W(witness_amount - 1), row + component.rows_amount - 1) = t[4];
 
                 return
-                    typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
+                        typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
                         (component, start_row_index);
             }
 
             template<typename BlueprintFieldType>
             typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
-                generate_empty_assignments(
-                    const plonk_logic_and_flag_component<BlueprintFieldType>
-                        &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type &instance_input,
-                    const std::uint32_t start_row_index) {
+            generate_empty_assignments(
+                const plonk_logic_and_flag_component<BlueprintFieldType>
+                &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type &instance_input,
+                const std::uint32_t start_row_index) {
                 using component_type = plonk_logic_and_flag_component<BlueprintFieldType>;
 
-                assignment.witness(component.W(0), start_row_index) = component_type::calculate(var_value(assignment, instance_input.x),
-                                                                                                var_value(assignment, instance_input.y));
+                assignment.witness(component.W(0), start_row_index) = component_type::calculate(
+                    var_value(assignment, instance_input.x),
+                    var_value(assignment, instance_input.y));
 
                 return
-                    typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
+                        typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
                         (component, start_row_index, true);
             }
 
             template<typename BlueprintFieldType>
             std::size_t generate_gates(
                 const plonk_logic_and_flag_component<BlueprintFieldType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type &instance_input) {
-
                 using var = typename plonk_logic_and_flag_component<BlueprintFieldType>::var;
 
                 std::size_t offset = component.rows_amount == 3 ? -1 : 0;
@@ -261,10 +263,10 @@ namespace nil {
                 auto _v = var(component.W(wl[3].first), wl[3].second);
                 auto _f = var(component.W(witness_amount - 1), offset + component.rows_amount - 1);
 
-                auto constraint_1 = _p - _x * _y;            // p =x*y
-                auto constraint_2 = _f * (_f - 1);           // f(f-1)=0
-                auto constraint_3 = _f - _p * _v;            // f = pv
-                auto constraint_4 = (_v - _p) * (_f - 1);    // (v-p)(f-1)=0
+                auto constraint_1 = _p - _x * _y; // p =x*y
+                auto constraint_2 = _f * (_f - 1); // f(f-1)=0
+                auto constraint_3 = _f - _p * _v; // f = pv
+                auto constraint_4 = (_v - _p) * (_f - 1); // (v-p)(f-1)=0
 
                 return bp.add_gate({constraint_1, constraint_2, constraint_3, constraint_4});
             }
@@ -272,14 +274,13 @@ namespace nil {
             template<typename BlueprintFieldType>
             void generate_copy_constraints(
                 const plonk_logic_and_flag_component<BlueprintFieldType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index;
                 using var = typename plonk_logic_and_flag_component<BlueprintFieldType>::var;
 
@@ -289,15 +290,14 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
-                generate_circuit(
-                    const plonk_logic_and_flag_component<BlueprintFieldType>
-                        &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type &instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_circuit(
+                const plonk_logic_and_flag_component<BlueprintFieldType>
+                &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_logic_and_flag_component<BlueprintFieldType>::input_type &instance_input,
+                const std::uint32_t start_row_index) {
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
 
                 assignment.enable_selector(selector_index, start_row_index + (component.rows_amount == 3 ? 1 : 0));
@@ -305,11 +305,11 @@ namespace nil {
                 generate_copy_constraints(component, bp, assignment, instance_input, start_row_index);
 
                 return
-                    typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
+                        typename plonk_logic_and_flag_component<BlueprintFieldType>::result_type
                         (component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FIELDS_LOGIC_AND_FLAG_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FIELDS_LOGIC_AND_FLAG_HPP

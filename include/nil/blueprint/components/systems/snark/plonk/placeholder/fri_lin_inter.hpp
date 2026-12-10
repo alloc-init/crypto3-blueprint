@@ -47,9 +47,8 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class fri_lin_inter<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                           BlueprintFieldType>
-                : public plonk_component<BlueprintFieldType> {
-
+                        BlueprintFieldType>
+                    : public plonk_component<BlueprintFieldType> {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -93,7 +92,7 @@ namespace nil {
                 };
 
                 struct result_type {
-		            var output;
+                    var output;
 
                     result_type(const fri_lin_inter &component, std::uint32_t start_row_index) {
                         output = var(component.W(4), start_row_index, false, var::column_type::witness);
@@ -105,71 +104,72 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit fri_lin_inter(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {};
+                explicit fri_lin_inter(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 fri_lin_inter(WitnessContainerType witness, ConstantContainerType constant,
-                         PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                              PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 fri_lin_inter(
                     std::initializer_list<typename component_type::witness_container_type::value_type>
-                        witnesses,
+                    witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                    public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename BlueprintFieldType>
             using plonk_fri_lin_inter =
-                fri_lin_inter<
-                    crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                    BlueprintFieldType>;
+            fri_lin_inter<
+                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                BlueprintFieldType>;
 
             template<typename BlueprintFieldType>
             typename plonk_fri_lin_inter<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_fri_lin_inter<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_lin_inter<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using value_type = typename BlueprintFieldType::value_type;
                 value_type s = var_value(assignment, instance_input.s),
-                           y0 = var_value(assignment, instance_input.y0),
-                           y1 = var_value(assignment, instance_input.y1),
-                           alpha = var_value(assignment, instance_input.alpha);
+                        y0 = var_value(assignment, instance_input.y0),
+                        y1 = var_value(assignment, instance_input.y1),
+                        alpha = var_value(assignment, instance_input.alpha);
 
                 assignment.witness(component.W(0), start_row_index) = y0;
                 assignment.witness(component.W(1), start_row_index) = y1;
                 assignment.witness(component.W(2), start_row_index) = s;
                 assignment.witness(component.W(3), start_row_index) = alpha;
                 assignment.witness(component.W(4), start_row_index) =
-                    y0 + (y1 - y0) * (s - alpha) * (value_type(2) * s).inversed();
+                        y0 + (y1 - y0) * (s - alpha) * (value_type(2) * s).inversed();
 
                 return typename plonk_fri_lin_inter<BlueprintFieldType>::result_type(
                     component, start_row_index);
-	    }
+            }
 
             template<typename BlueprintFieldType>
             std::size_t generate_gates(
                 const plonk_fri_lin_inter<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_lin_inter<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using var = typename plonk_fri_lin_inter<BlueprintFieldType>::var;
 
                 auto interpolation_constraint =
-                    2 * var(component.W(2), 0, true) * (var(component.W(4), 0, true) - var(component.W(0), 0, true)) -
-                    (var(component.W(1), 0, true) - var(component.W(0), 0, true)) *
-                    (var(component.W(2), 0, true) - var(component.W(3), 0, true));
+                        2 * var(component.W(2), 0, true) * (var(component.W(4), 0, true) - var(component.W(0), 0, true))
+                        -
+                        (var(component.W(1), 0, true) - var(component.W(0), 0, true)) *
+                        (var(component.W(2), 0, true) - var(component.W(3), 0, true));
 
                 return bp.add_gate({interpolation_constraint});
             }
@@ -179,10 +179,9 @@ namespace nil {
                 const plonk_fri_lin_inter<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_lin_inter<BlueprintFieldType>::input_type &instance_input,
                 const std::size_t start_row_index) {
-
                 using var = typename plonk_fri_lin_inter<BlueprintFieldType>::var;
 
                 bp.add_copy_constraint({var(component.W(0), start_row_index, false), instance_input.y0});
@@ -196,10 +195,9 @@ namespace nil {
                 const plonk_fri_lin_inter<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_fri_lin_inter<BlueprintFieldType>::input_type &instance_input,
                 const std::size_t start_row_index) {
-
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
                 assignment.enable_selector(selector_index, start_row_index);
                 generate_copy_constraints(component, bp, assignment, instance_input, start_row_index);
@@ -207,9 +205,8 @@ namespace nil {
                 return typename plonk_fri_lin_inter<BlueprintFieldType>::result_type(
                     component, start_row_index);
             }
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FRI_LIN_INTER_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FRI_LIN_INTER_HPP

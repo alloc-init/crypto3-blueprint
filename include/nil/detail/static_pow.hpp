@@ -44,8 +44,8 @@ namespace nil {
                 }
                 return result;
             }
-        }    // namespace detail
-    }        // namespace crypto3
-}    // namespace nil
+        } // namespace detail
+    } // namespace crypto3
+} // namespace nil
 
-#endif    // #ifndef CRYPTO3_DETAIL_STATIC_POW_HPP
+#endif // #ifndef CRYPTO3_DETAIL_STATIC_POW_HPP

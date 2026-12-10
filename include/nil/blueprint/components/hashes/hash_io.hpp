@@ -37,26 +37,22 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace components {
-
                 template<typename FieldType>
                 class digest_variable : public component<FieldType> {
                 public:
                     std::size_t digest_size;
                     detail::blueprint_variable_vector<FieldType> bits;
 
-                    digest_variable(blueprint<FieldType> &bp, std::size_t digest_size) :
-                        component<FieldType>(bp), digest_size(digest_size) {
-
+                    digest_variable(blueprint<FieldType> &bp, std::size_t digest_size) : component<FieldType>(bp),
+                        digest_size(digest_size) {
                         bits.allocate(bp, digest_size);
                     }
 
                     digest_variable(blueprint<FieldType> &bp,
                                     std::size_t digest_size,
                                     const detail::blueprint_variable_vector<FieldType> &partial_bits,
-                                    const detail::blueprint_variable<FieldType> &padding) :
-                        component<FieldType>(bp),
+                                    const detail::blueprint_variable<FieldType> &padding) : component<FieldType>(bp),
                         digest_size(digest_size) {
-
                         assert(bits.size() <= digest_size);
                         bits = partial_bits;
                         while (bits.size() != digest_size) {
@@ -85,16 +81,15 @@ namespace nil {
                     std::size_t block_size;
                     detail::blueprint_variable_vector<FieldType> bits;
 
-                    block_variable(blueprint<FieldType> &bp, std::size_t block_size) :
-                        component<FieldType>(bp), block_size(block_size) {
+                    block_variable(blueprint<FieldType> &bp, std::size_t block_size) : component<FieldType>(bp),
+                        block_size(block_size) {
                         bits.allocate(bp, block_size);
                     }
 
                     block_variable(blueprint<FieldType> &bp,
-                                   const std::vector<detail::blueprint_variable_vector<FieldType>> &parts) :
-                        component<FieldType>(bp) {
-
-                        for (auto &part : parts) {
+                                   const std::vector<detail::blueprint_variable_vector<FieldType>> &parts) : component<
+                        FieldType>(bp) {
+                        for (auto &part: parts) {
                             bits.insert(bits.end(), part.begin(), part.end());
                         }
                         block_size = bits.size();
@@ -102,9 +97,7 @@ namespace nil {
 
                     block_variable(blueprint<FieldType> &bp,
                                    const digest_variable<FieldType> &left,
-                                   const digest_variable<FieldType> &right) :
-                        component<FieldType>(bp) {
-
+                                   const digest_variable<FieldType> &right) : component<FieldType>(bp) {
                         assert(left.bits.size() == right.bits.size());
                         block_size = 2 * left.bits.size();
                         bits.insert(bits.end(), left.bits.begin(), left.bits.end());
@@ -137,8 +130,7 @@ namespace nil {
                     merkle_damagard_padding(blueprint<FieldType> &bp,
                                             size_t message_length,
                                             size_t message_length_bits_size,
-                                            size_t block_bits) :
-                        component<FieldType>(bp) {
+                                            size_t block_bits) : component<FieldType>(bp) {
                         assert(message_length_bits_size <= block_bits);
                         one.allocate(bp);
                         zero.allocate(bp);
@@ -172,8 +164,8 @@ namespace nil {
                         this->bp.val(zero) = 0;
                     }
                 };
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_HASH_IO_HPP
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_HASH_IO_HPP

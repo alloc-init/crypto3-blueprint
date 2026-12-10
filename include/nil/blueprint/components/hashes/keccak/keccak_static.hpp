@@ -46,8 +46,7 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class keccak_static<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                : public plonk_component<BlueprintFieldType> {
-
+                    : public plonk_component<BlueprintFieldType> {
                 using component_type = plonk_component<BlueprintFieldType>;
                 using value_type = typename BlueprintFieldType::value_type;
                 using integral_type = typename BlueprintFieldType::integral_type;
@@ -56,12 +55,13 @@ namespace nil {
                 using var = typename component_type::var;
 
                 using round_component_type =
-                    keccak_round<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+                keccak_round<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
                 using padding_component_type =
-                    keccak_padding<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+                keccak_padding<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
                 using manifest_type = nil::blueprint::plonk_component_manifest;
+
                 class gate_manifest_type : public component_gate_manifest {
                 public:
                     static const constexpr std::size_t clamp = 15;
@@ -72,8 +72,9 @@ namespace nil {
                     std::size_t limit_permutation_column;
 
                     gate_manifest_type(std::size_t witness_amount_, std::size_t num_blocks_, std::size_t num_bits_,
-                                       bool range_check_input_, std::size_t limit_permutation_column_) :
-                        witness_amount(std::min(witness_amount_, clamp)),
+                                       bool range_check_input_,
+                                       std::size_t limit_permutation_column_) : witness_amount(
+                            std::min(witness_amount_, clamp)),
                         num_blocks(num_blocks_), num_bits(num_bits_), range_check_input(range_check_input_),
                         limit_permutation_column(limit_permutation_column_) {
                     }
@@ -93,7 +94,7 @@ namespace nil {
                         witness_amount, num_blocks, num_bits, range_check_input, limit_permutation_column));
 
                     manifest.merge_with(padding_component_type::get_gate_manifest(witness_amount, num_blocks, num_bits,
-                                                                                  range_check_input));
+                        range_check_input));
                     manifest.merge_with(
                         round_component_type::get_gate_manifest(witness_amount, true, true, limit_permutation_column));
                     // manifest.merge_with(round_component_type::get_gate_manifest(
@@ -107,7 +108,7 @@ namespace nil {
                 static manifest_type get_manifest(std::size_t num_blocks, std::size_t num_bits, bool range_check_input,
                                                   std::size_t lpc = 7) {
                     static manifest_type manifest =
-                        manifest_type(std::shared_ptr<manifest_param>(new manifest_range_param(9, 15)), false)
+                            manifest_type(std::shared_ptr<manifest_param>(new manifest_range_param(9, 15)), false)
                             .merge_with(
                                 padding_component_type::get_manifest(num_blocks, num_bits, range_check_input, lpc))
                             .merge_with(
@@ -139,7 +140,7 @@ namespace nil {
                 round_component_type round_ff;
 
                 std::vector<configuration> full_configuration =
-                    configure_all(this->witness_amount(), num_configs, num_round_calls, limit_permutation_column);
+                        configure_all(this->witness_amount(), num_configs, num_round_calls, limit_permutation_column);
                 const std::map<std::size_t, std::vector<std::size_t>> gates_configuration_map = configure_map(
                     this->witness_amount(), num_blocks, num_bits, range_check_input, limit_permutation_column);
                 const std::vector<std::vector<configuration>> gates_configuration = configure_gates(
@@ -150,30 +151,32 @@ namespace nil {
                 const std::size_t gates_amount = get_gates_amount(this->witness_amount(), num_blocks, num_bits,
                                                                   range_check_input, limit_permutation_column);
 
-                const std::size_t round_constant[24] = {1,
-                                                        0x8082,
-                                                        0x800000000000808a,
-                                                        0x8000000080008000,
-                                                        0x808b,
-                                                        0x80000001,
-                                                        0x8000000080008081,
-                                                        0x8000000000008009,
-                                                        0x8a,
-                                                        0x88,
-                                                        0x80008009,
-                                                        0x8000000a,
-                                                        0x8000808b,
-                                                        0x800000000000008b,
-                                                        0x8000000000008089,
-                                                        0x8000000000008003,
-                                                        0x8000000000008002,
-                                                        0x8000000000000080,
-                                                        0x800a,
-                                                        0x800000008000000a,
-                                                        0x8000000080008081,
-                                                        0x8000000000008080,
-                                                        0x80000001,
-                                                        0x8000000080008008};
+                const std::size_t round_constant[24] = {
+                    1,
+                    0x8082,
+                    0x800000000000808a,
+                    0x8000000080008000,
+                    0x808b,
+                    0x80000001,
+                    0x8000000080008081,
+                    0x8000000000008009,
+                    0x8a,
+                    0x88,
+                    0x80008009,
+                    0x8000000a,
+                    0x8000808b,
+                    0x800000000000008b,
+                    0x8000000000008089,
+                    0x8000000000008003,
+                    0x8000000000008002,
+                    0x8000000000000080,
+                    0x800a,
+                    0x800000008000000a,
+                    0x8000000080008081,
+                    0x8000000000008080,
+                    0x80000001,
+                    0x8000000080008008
+                };
 
                 struct input_type {
                     std::vector<var> message;
@@ -191,26 +194,28 @@ namespace nil {
 
                     result_type(const keccak_static &component, std::size_t start_row_index) {
                         auto offset =
-                            component.full_configuration[component.num_configs - 1].last_coordinate.row +
-                            (component.full_configuration[component.num_configs - 1].last_coordinate.column > 0);
+                                component.full_configuration[component.num_configs - 1].last_coordinate.row +
+                                (component.full_configuration[component.num_configs - 1].last_coordinate.column > 0);
                         std::cout << "Keccak component result :" << std::endl;
                         for (std::size_t i = 0; i < 4; ++i) {
                             final_inner_state[i] =
-                                var(component.W(
-                                        component.full_configuration[component.num_configs - 4 + i].copy_from.column),
-                                    start_row_index + component.rows_amount - offset +
+                                    var(component.W(
+                                            component.full_configuration[component.num_configs - 4 + i].copy_from.
+                                            column),
+                                        start_row_index + component.rows_amount - offset +
                                         component.full_configuration[component.num_configs - 4 + i].copy_from.row,
-                                    false);
+                                        false);
                             std::cout << final_inner_state[i] << " ";
                         }
                         std::cout << std::endl;
                     }
+
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {final_inner_state[0], final_inner_state[1], final_inner_state[2], final_inner_state[3]};
                     }
                 };
 
-                static std::size_t calculate_padded_length(std::size_t num_blocks, std::size_t num_bits){
+                static std::size_t calculate_padded_length(std::size_t num_blocks, std::size_t num_bits) {
                     std::size_t shift = padding_component_type::calculate_shift(num_blocks, num_bits);
                     return num_blocks + padding_component_type::calculate_num_padding_zeros(num_blocks, shift);
                 }
@@ -352,12 +357,11 @@ namespace nil {
                 }
 
                 static std::map<std::size_t, std::vector<std::size_t>>
-                    configure_map(std::size_t witness_amount,
-                                  std::size_t num_blocks,
-                                  std::size_t num_bits,
-                                  bool range_check_input,
-                                  std::size_t limit_permutation_column) {
-
+                configure_map(std::size_t witness_amount,
+                              std::size_t num_blocks,
+                              std::size_t num_bits,
+                              bool range_check_input,
+                              std::size_t limit_permutation_column) {
                     std::size_t num_configs = 4 + calculate_padded_length(num_blocks, num_bits);
                     std::size_t num_round_calls = calculate_num_round_calls(num_blocks, num_bits);
                     auto config = configure_all(witness_amount, num_configs, num_round_calls, limit_permutation_column);
@@ -408,14 +412,14 @@ namespace nil {
                     std::size_t num_cells = 2 * (pack_num_chunks + 1);
                     std::size_t buff = (witness_amount == 15) * 2;
 
-                    for (auto config : gates_configuration_map) {
+                    for (auto config: gates_configuration_map) {
                         if (config.first >= 10 * witness_amount)
                             continue;
                         configuration cur_config =
-                            configure_pack_unpack(witness_amount, 0, config.first, num_cells, pack_num_chunks, buff,
-                                                  limit_permutation_column);
+                                configure_pack_unpack(witness_amount, 0, config.first, num_cells, pack_num_chunks, buff,
+                                                      limit_permutation_column);
                         std::vector<std::pair<std::size_t, std::size_t>> pairs;
-                        for (auto constr : cur_config.constraints) {
+                        for (auto constr: cur_config.constraints) {
                             std::size_t min = constr[0].row;
                             std::size_t max = constr.back().row;
                             for (std::size_t j = 0; j < constr.size(); ++j) {
@@ -469,11 +473,13 @@ namespace nil {
                         witness_amount, num_blocks, num_bits, range_check_input, limit_permutation_column);
 
                     auto round_tt_rows =
-                        round_component_type::get_rows_amount(witness_amount, true, true, limit_permutation_column);
+                            round_component_type::get_rows_amount(witness_amount, true, true, limit_permutation_column);
                     auto round_tf_rows =
-                        round_component_type::get_rows_amount(witness_amount, true, false, limit_permutation_column);
+                            round_component_type::get_rows_amount(witness_amount, true, false,
+                                                                  limit_permutation_column);
                     auto round_ff_rows =
-                        round_component_type::get_rows_amount(witness_amount, false, false, limit_permutation_column);
+                            round_component_type::get_rows_amount(witness_amount, false, false,
+                                                                  limit_permutation_column);
 
                     for (std::size_t i = 0; i < num_round_calls; i++) {
                         if (i == num_round_calls - 1) {
@@ -492,13 +498,14 @@ namespace nil {
                     res += config[index - 4].last_coordinate.row + (config[index - 4].last_coordinate.column > 0);
                     return res;
                 }
+
                 static std::size_t get_gates_amount(std::size_t witness_amount, std::size_t num_blocks,
                                                     std::size_t num_bits, bool range_check_input,
                                                     std::size_t limit_permutation_column) {
                     std::size_t res = 0;
                     auto config = configure_map(witness_amount, num_blocks, num_bits, range_check_input,
                                                 limit_permutation_column);
-                    for (auto c : config) {
+                    for (auto c: config) {
                         res += 2;
                     }
                     return res;
@@ -506,48 +513,66 @@ namespace nil {
 
                 std::map<std::string, std::size_t> component_lookup_tables() {
                     std::map<std::string, std::size_t> lookup_tables;
-                    lookup_tables["keccak_pack_table/full"] = 0;                  // REQUIRED_TABLE
-                    lookup_tables["keccak_pack_table/range_check"] = 0;           // REQUIRED_TABLE
-                    lookup_tables["keccak_sign_bit_table/full"] = 0;              // REQUIRED_TABLE
-                    lookup_tables["keccak_normalize3_table/full"] = 0;            // REQUIRED_TABLE
-                    lookup_tables["keccak_normalize4_table/full"] = 0;            // REQUIRED_TABLE
-                    lookup_tables["keccak_normalize6_table/full"] = 0;            // REQUIRED_TABLE
-                    lookup_tables["keccak_chi_table/full"] = 0;                   // REQUIRED_TABLE
-                    lookup_tables["keccak_pack_table/range_check_sparse"] = 0;    // REQUIRED_TABLE
+                    lookup_tables["keccak_pack_table/full"] = 0; // REQUIRED_TABLE
+                    lookup_tables["keccak_pack_table/range_check"] = 0; // REQUIRED_TABLE
+                    lookup_tables["keccak_sign_bit_table/full"] = 0; // REQUIRED_TABLE
+                    lookup_tables["keccak_normalize3_table/full"] = 0; // REQUIRED_TABLE
+                    lookup_tables["keccak_normalize4_table/full"] = 0; // REQUIRED_TABLE
+                    lookup_tables["keccak_normalize6_table/full"] = 0; // REQUIRED_TABLE
+                    lookup_tables["keccak_chi_table/full"] = 0; // REQUIRED_TABLE
+                    lookup_tables["keccak_pack_table/range_check_sparse"] = 0; // REQUIRED_TABLE
                     return lookup_tables;
                 }
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 keccak_static(WitnessContainerType witness, ConstantContainerType constant,
-                       PublicInputContainerType public_input, std::size_t num_blocks_, std::size_t num_bits_,
-                       bool range_check_input_, std::size_t lpc_ = 7) :
-                    component_type(witness, constant, public_input,
-                                   get_manifest(num_blocks_, num_bits_, range_check_input_, lpc_)),
-                    num_blocks(num_blocks_), num_bits(num_bits_), range_check_input(range_check_input_),
-                    limit_permutation_column(lpc_), num_round_calls(calculate_num_round_calls(num_blocks_, num_bits_)),
-                    padding(witness, constant, public_input, num_blocks_, num_bits_, range_check_input_, lpc_),
-                    round_tt(witness, constant, public_input, true, true, lpc_),
-                    round_tf(witness, constant, public_input, true, false, lpc_),
-                    round_ff(witness, constant, public_input, false, false, lpc_) {};
+                              PublicInputContainerType public_input, std::size_t num_blocks_, std::size_t num_bits_,
+                              bool range_check_input_, std::size_t lpc_ = 7) : component_type(witness, constant,
+                                                                                   public_input,
+                                                                                   get_manifest(
+                                                                                       num_blocks_, num_bits_,
+                                                                                       range_check_input_, lpc_)),
+                                                                               num_blocks(num_blocks_),
+                                                                               num_bits(num_bits_),
+                                                                               range_check_input(range_check_input_),
+                                                                               limit_permutation_column(lpc_),
+                                                                               num_round_calls(
+                                                                                   calculate_num_round_calls(
+                                                                                       num_blocks_, num_bits_)),
+                                                                               padding(witness, constant, public_input,
+                                                                                   num_blocks_, num_bits_,
+                                                                                   range_check_input_, lpc_),
+                                                                               round_tt(witness, constant, public_input,
+                                                                                   true, true, lpc_),
+                                                                               round_tf(witness, constant, public_input,
+                                                                                   true, false, lpc_),
+                                                                               round_ff(witness, constant, public_input,
+                                                                                   false, false, lpc_) {
+                };
 
-                keccak_static(std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
-                       std::initializer_list<typename component_type::constant_container_type::value_type> constants,
-                       std::initializer_list<typename component_type::public_input_container_type::value_type>
-                           public_inputs,
-                       std::size_t num_blocks_, std::size_t num_bits_, bool range_check_input_, std::size_t lpc_ = 7) :
-                    component_type(witnesses, constants, public_inputs),
-                    num_blocks(num_blocks_), num_bits(num_bits_), range_check_input(range_check_input_),
-                    limit_permutation_column(lpc_),
-                    padding(witnesses, constants, public_inputs, num_blocks_, num_bits_, range_check_input_, lpc_),
-                    num_round_calls(calculate_num_round_calls(num_blocks_, num_bits_)),
-                    round_tt(witnesses, constants, public_inputs, true, true, lpc_),
-                    round_tf(witnesses, constants, public_inputs, true, false, lpc_),
-                    round_ff(witnesses, constants, public_inputs, false, false, lpc_) {};
+                keccak_static(
+                    std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
+                    std::initializer_list<typename component_type::constant_container_type::value_type> constants,
+                    std::initializer_list<typename component_type::public_input_container_type::value_type>
+                    public_inputs,
+                    std::size_t num_blocks_, std::size_t num_bits_, bool range_check_input_,
+                    std::size_t lpc_ = 7) : component_type(witnesses, constants, public_inputs),
+                                            num_blocks(num_blocks_), num_bits(num_bits_),
+                                            range_check_input(range_check_input_),
+                                            limit_permutation_column(lpc_),
+                                            padding(witnesses, constants, public_inputs, num_blocks_, num_bits_,
+                                                    range_check_input_, lpc_),
+                                            num_round_calls(calculate_num_round_calls(num_blocks_, num_bits_)),
+                                            round_tt(witnesses, constants, public_inputs, true, true, lpc_),
+                                            round_tf(witnesses, constants, public_inputs, true, false, lpc_),
+                                            round_ff(witnesses, constants, public_inputs, false, false, lpc_) {
+                };
             };
 
             template<typename BlueprintFieldType>
-            using keccak_static_component = keccak_static<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+            using keccak_static_component = keccak_static<crypto3::zk::snark::plonk_constraint_system<
+                BlueprintFieldType>>;
 
             template<typename BlueprintFieldType>
             std::vector<std::size_t> generate_gates(
@@ -558,7 +583,7 @@ namespace nil {
                 const typename lookup_library<BlueprintFieldType>::left_reserved_type lookup_tables_indices) {
                 std::cout << "Keccak component::generate gates" << std::endl;
                 std::cout << "Input : ";
-                for( std::size_t i = 0; i < instance_input.message.size(); i++){
+                for (std::size_t i = 0; i < instance_input.message.size(); i++) {
                     std::cout << instance_input.message[i] << " ";
                 }
                 std::cout << std::endl;
@@ -572,44 +597,52 @@ namespace nil {
                 std::vector<std::size_t> selector_indexes;
                 auto gates_configuration = component.gates_configuration;
 
-                for (auto config : gates_configuration) {
+                for (auto config: gates_configuration) {
                     std::vector<lookup_constraint_type> lookup_constraints_0;
                     std::vector<lookup_constraint_type> lookup_constraints_1;
                     auto conf = config[0];
 
                     // pack gate
                     constraint_type constraint_0 =
-                        var(conf.constraints[0][0].column, static_cast<int>(conf.constraints[0][0].row));
+                            var(conf.constraints[0][0].column, static_cast<int>(conf.constraints[0][0].row));
                     constraint_type constraint_1 =
-                        var(conf.constraints[1][0].column, static_cast<int>(conf.constraints[1][0].row));
+                            var(conf.constraints[1][0].column, static_cast<int>(conf.constraints[1][0].row));
 
                     constraint_type constraint_2 =
-                        var(conf.constraints[1][0].column, static_cast<int>(conf.constraints[1][0].row));
+                            var(conf.constraints[1][0].column, static_cast<int>(conf.constraints[1][0].row));
                     constraint_type constraint_3 =
-                        var(conf.constraints[0][0].column, static_cast<int>(conf.constraints[0][0].row));
+                            var(conf.constraints[0][0].column, static_cast<int>(conf.constraints[0][0].row));
                     for (std::size_t i = 1; i < 9; ++i) {
                         constraint_0 -=
-                            var(conf.constraints[0][i].column, static_cast<int>(conf.constraints[0][i].row)) *
-                            (integral_type(1) << ((i - 1) * 8));
+                                var(conf.constraints[0][i].column, static_cast<int>(conf.constraints[0][i].row)) *
+                                (integral_type(1) << ((i - 1) * 8));
                         constraint_1 -=
-                            var(conf.constraints[1][i].column, static_cast<int>(conf.constraints[1][i].row)) *
-                            (integral_type(1) << ((8 - i) * 24));
+                                var(conf.constraints[1][i].column, static_cast<int>(conf.constraints[1][i].row)) *
+                                (integral_type(1) << ((8 - i) * 24));
                         constraint_2 -=
-                            var(conf.constraints[1][i].column, static_cast<int>(conf.constraints[1][i].row)) *
-                            (integral_type(1) << ((i - 1) * 8));
+                                var(conf.constraints[1][i].column, static_cast<int>(conf.constraints[1][i].row)) *
+                                (integral_type(1) << ((i - 1) * 8));
                         constraint_3 -=
-                            var(conf.constraints[0][i].column, static_cast<int>(conf.constraints[0][i].row)) *
-                            (integral_type(1) << ((i - 1) * 24));
-                        lookup_constraints_0.push_back({lookup_tables_indices.at("keccak_pack_table/full"),
-                                                        {var(component.W(conf.constraints[0][i].column),
-                                                             static_cast<int>(conf.constraints[0][i].row)),
-                                                         var(component.W(conf.constraints[1][i].column),
-                                                             static_cast<int>(conf.constraints[1][i].row))}});
-                        lookup_constraints_1.push_back({lookup_tables_indices.at("keccak_pack_table/full"),
-                                                        {var(component.W(conf.constraints[1][i].column),
-                                                             static_cast<int>(conf.constraints[1][i].row)),
-                                                         var(component.W(conf.constraints[0][i].column),
-                                                             static_cast<int>(conf.constraints[0][i].row))}});
+                                var(conf.constraints[0][i].column, static_cast<int>(conf.constraints[0][i].row)) *
+                                (integral_type(1) << ((i - 1) * 24));
+                        lookup_constraints_0.push_back({
+                            lookup_tables_indices.at("keccak_pack_table/full"),
+                            {
+                                var(component.W(conf.constraints[0][i].column),
+                                    static_cast<int>(conf.constraints[0][i].row)),
+                                var(component.W(conf.constraints[1][i].column),
+                                    static_cast<int>(conf.constraints[1][i].row))
+                            }
+                        });
+                        lookup_constraints_1.push_back({
+                            lookup_tables_indices.at("keccak_pack_table/full"),
+                            {
+                                var(component.W(conf.constraints[1][i].column),
+                                    static_cast<int>(conf.constraints[1][i].row)),
+                                var(component.W(conf.constraints[0][i].column),
+                                    static_cast<int>(conf.constraints[0][i].row))
+                            }
+                        });
                     }
                     selector_indexes.push_back(bp.add_gate({constraint_0, constraint_1}));
                     selector_indexes.push_back(bp.add_gate({constraint_2, constraint_3}));
@@ -627,7 +660,6 @@ namespace nil {
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &assignment,
                 const typename keccak_static_component<BlueprintFieldType>::input_type &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = keccak_static_component<BlueprintFieldType>;
                 using padding_type = typename component_type::padding_component_type;
                 using round_type = typename component_type::round_component_type;
@@ -638,18 +670,20 @@ namespace nil {
                 auto config = component.full_configuration;
 
                 auto padded_message =
-                    typename padding_type::result_type(component.padding, start_row_index).padded_message;
+                        typename padding_type::result_type(component.padding, start_row_index).padded_message;
                 cur_row += component.padding.rows_amount;
 
                 for (std::size_t i = 0; i < padded_message.size(); i++) {
                     bp.add_copy_constraint(
-                        {padded_message[i],
-                         var(component.W(config[config_index].copy_to[0].column),
-                             static_cast<int>(config[config_index].copy_to[0].row + cur_row), false)});
+                        {
+                            padded_message[i],
+                            var(component.W(config[config_index].copy_to[0].column),
+                                static_cast<int>(config[config_index].copy_to[0].row + cur_row), false)
+                        });
                     config_index++;
                 }
                 cur_row += config[config_index - 1].last_coordinate.row +
-                           (config[config_index - 1].last_coordinate.column > 0);
+                        (config[config_index - 1].last_coordinate.column > 0);
 
                 std::array<var, 25> inner_state;
 
@@ -704,13 +738,15 @@ namespace nil {
 
                 for (std::size_t i = 0; i < 4; i++) {
                     bp.add_copy_constraint(
-                        {inner_state[i], var(component.W(config[config_index].copy_to[0].column),
-                                             static_cast<int>(config[config_index].copy_to[0].row + cur_row), false)});
+                        {
+                            inner_state[i], var(component.W(config[config_index].copy_to[0].column),
+                                                static_cast<int>(config[config_index].copy_to[0].row + cur_row), false)
+                        });
                     config_index++;
                 }
 
                 cur_row += config[config_index - 1].last_coordinate.row +
-                           (config[config_index - 1].last_coordinate.column > 0);
+                        (config[config_index - 1].last_coordinate.column > 0);
 
                 BOOST_ASSERT(cur_row == start_row_index + component.rows_amount);
             }
@@ -722,7 +758,9 @@ namespace nil {
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &assignment,
                 const typename keccak_static_component<BlueprintFieldType>::input_type &instance_input,
                 const std::uint32_t start_row_index) {
-                std::cout << "Keccak component generate_circuit rows_amount = " << component.rows_amount << " gates_amount = " << component.gates_amount << " start_row_index = " << start_row_index <<  std::endl;
+                std::cout << "Keccak component generate_circuit rows_amount = " << component.rows_amount <<
+                        " gates_amount = " << component.gates_amount << " start_row_index = " << start_row_index <<
+                        std::endl;
 
                 BOOST_ASSERT(instance_input.message.size() == component.num_blocks);
 
@@ -736,17 +774,17 @@ namespace nil {
 
                 typename padding_type::input_type padding_input = {instance_input.message};
                 typename padding_type::result_type padding_result =
-                    generate_circuit(component.padding, bp, assignment, padding_input, row);
+                        generate_circuit(component.padding, bp, assignment, padding_input, row);
                 std::cout << "Padding component rows_amount = " << component.padding.rows_amount << std::endl;
                 row += component.padding.rows_amount;
 
                 auto selector_indexes =
-                    generate_gates(component, bp, assignment, instance_input, bp.get_reserved_indices());
+                        generate_gates(component, bp, assignment, instance_input, bp.get_reserved_indices());
                 auto config_map = component.gates_configuration_map;
                 std::size_t sel_ind = 0;
-                for (auto config : config_map) {
+                for (auto config: config_map) {
                     if (config.first < component.witnesses) {
-                        for (auto gate_row : config.second) {
+                        for (auto gate_row: config.second) {
                             // std::cout << "enabling: " << selector_indexes[sel_ind] << " "
                             //           << selector_indexes[sel_ind + 1] << " at " << gate_row + row << std::endl;
                             assignment.enable_selector(selector_indexes[sel_ind], gate_row + row);
@@ -767,7 +805,7 @@ namespace nil {
                 }
 
                 row += component.full_configuration[config_index - 1].last_coordinate.row +
-                       (component.full_configuration[config_index - 1].last_coordinate.column > 0);
+                        (component.full_configuration[config_index - 1].last_coordinate.column > 0);
 
                 // round circuits
                 std::array<var, 25> inner_state;
@@ -782,49 +820,50 @@ namespace nil {
                               pmc.begin());
 
                     for (std::size_t j = 0; j < 24; ++j) {
-                        std::cout << i<< ". " << j << ". " << std::endl;
+                        std::cout << i << ". " << j << ". " << std::endl;
                         typename round_type::input_type round_input = {
                             inner_state, pmc,
-                            var(component.C(0), start_row_index + j + 2, false, var::column_type::constant)};
-/*                      std::cout << "Inner state: ";
-                        for (std::size_t i = 0; i < inner_state.size(); i ++ ) std::cout  << inner_state[i] << " ";
-                        std::cout << std::endl;
-                        std::cout << "Padded message coords:";
-                        for (std::size_t i = 0; i < pmc.size(); i ++ ) std::cout  << pmc[i] << " ";
-                        std::cout << std::endl << "\t";*/
+                            var(component.C(0), start_row_index + j + 2, false, var::column_type::constant)
+                        };
+                        /*                      std::cout << "Inner state: ";
+                                                for (std::size_t i = 0; i < inner_state.size(); i ++ ) std::cout  << inner_state[i] << " ";
+                                                std::cout << std::endl;
+                                                std::cout << "Padded message coords:";
+                                                for (std::size_t i = 0; i < pmc.size(); i ++ ) std::cout  << pmc[i] << " ";
+                                                std::cout << std::endl << "\t";*/
                         if (i == component.num_round_calls - 1 && j == 0) {
                             std::cout << "tt ";
                             typename round_type::result_type round_result =
-                                generate_circuit(component.round_tt, bp, assignment, round_input, row);
+                                    generate_circuit(component.round_tt, bp, assignment, round_input, row);
                             inner_state = round_result.inner_state;
                             row += component.round_tt.rows_amount;
                             std::cout << component.round_tt.rows_amount << " : ";
                         } else if (j == 0) {
                             std::cout << "tf ";
                             typename round_type::result_type round_result =
-                                generate_circuit(component.round_tf, bp, assignment, round_input, row);
+                                    generate_circuit(component.round_tf, bp, assignment, round_input, row);
                             inner_state = round_result.inner_state;
                             row += component.round_tf.rows_amount;
                             std::cout << component.round_tf.rows_amount << " : ";
                         } else {
                             std::cout << "ff ";
                             typename round_type::result_type round_result =
-                                generate_circuit(component.round_ff, bp, assignment, round_input, row);
+                                    generate_circuit(component.round_ff, bp, assignment, round_input, row);
                             inner_state = round_result.inner_state;
                             row += component.round_ff.rows_amount;
                             std::cout << component.round_ff.rows_amount << " : ";
                         }
-//                        std::cout << "Result state: ";
-//                        for (std::size_t i = 0; i < inner_state.size(); i ++ ) std::cout  << inner_state[i] << " ";
-//                        std::cout << std::endl;
+                        //                        std::cout << "Result state: ";
+                        //                        for (std::size_t i = 0; i < inner_state.size(); i ++ ) std::cout  << inner_state[i] << " ";
+                        //                        std::cout << std::endl;
                     }
                     offset += 17;
                 }
 
                 // sel_ind = 0;
-                for (auto config : config_map) {
+                for (auto config: config_map) {
                     if (config.first >= 10 * component.witnesses) {
-                        for (auto gate_row : config.second) {
+                        for (auto gate_row: config.second) {
                             // std::cout << "enabling2: " << selector_indexes[sel_ind] << " "
                             //           << selector_indexes[sel_ind + 2] << " at " << gate_row + row << std::endl;
                             assignment.enable_selector(selector_indexes[sel_ind], gate_row + row);
@@ -837,7 +876,7 @@ namespace nil {
 
                 generate_copy_constraints(component, bp, assignment, instance_input, start_row_index);
 
-                typename component_type::result_type result (component, start_row_index);
+                typename component_type::result_type result(component, start_row_index);
                 return result;
             }
 
@@ -847,7 +886,6 @@ namespace nil {
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &assignment,
                 const typename keccak_static_component<BlueprintFieldType>::input_type &instance_input,
                 const std::uint32_t start_row_index) {
-
                 BOOST_ASSERT(instance_input.message.size() == component.num_blocks);
 
                 std::size_t cur_row = start_row_index;
@@ -859,10 +897,10 @@ namespace nil {
                 using var = typename component_type::var;
 
                 std::vector<var> padded_message =
-                    generate_assignments(component.padding, assignment, {instance_input.message}, cur_row)
+                        generate_assignments(component.padding, assignment, {instance_input.message}, cur_row)
                         .padded_message;
                 std::cout << "Padded message: ";
-                for(std::size_t i = 0; i < padded_message.size(); i++ ){
+                for (std::size_t i = 0; i < padded_message.size(); i++) {
                     std::cout << std::hex << var_value(assignment, padded_message[i]) << std::dec << " ";
                 }
                 std::cout << std::endl;
@@ -915,16 +953,16 @@ namespace nil {
                     for (std::size_t j = 1; j < num_chunks + 1; ++j) {
                         assignment.witness(component.W(cur_config.constraints[0][j].column),
                                            cur_config.constraints[0][j].row + cur_row) =
-                            value_type(integral_chunks[j - 1]);
+                                value_type(integral_chunks[j - 1]);
                         assignment.witness(component.W(cur_config.constraints[1][j].column),
                                            cur_config.constraints[1][j].row + cur_row) =
-                            value_type(integral_sparse_chunks[j - 1]);
+                                value_type(integral_sparse_chunks[j - 1]);
                     }
                     config_index++;
                 }
 
                 cur_row += component.full_configuration[config_index - 1].last_coordinate.row +
-                           (component.full_configuration[config_index - 1].last_coordinate.column > 0);
+                        (component.full_configuration[config_index - 1].last_coordinate.column > 0);
 
                 std::array<var, 25> inner_state;
                 for (std::uint32_t i = 0; i < 25; i++) {
@@ -947,20 +985,21 @@ namespace nil {
                     for (std::size_t j = 0; j < 24; ++j) {
                         typename round_type::input_type round_input = {
                             inner_state, pmc,
-                            var(component.C(0), start_row_index + j + 2, false, var::column_type::constant)};
+                            var(component.C(0), start_row_index + j + 2, false, var::column_type::constant)
+                        };
                         if (i == component.num_round_calls - 1 && j == 0) {
                             typename round_type::result_type round_result =
-                                generate_assignments(component.round_tt, assignment, round_input, cur_row);
+                                    generate_assignments(component.round_tt, assignment, round_input, cur_row);
                             inner_state = round_result.inner_state;
                             cur_row += component.round_tt.rows_amount;
                         } else if (j == 0) {
                             typename round_type::result_type round_result =
-                                generate_assignments(component.round_tf, assignment, round_input, cur_row);
+                                    generate_assignments(component.round_tf, assignment, round_input, cur_row);
                             inner_state = round_result.inner_state;
                             cur_row += component.round_tf.rows_amount;
                         } else {
                             typename round_type::result_type round_result =
-                                generate_assignments(component.round_ff, assignment, round_input, cur_row);
+                                    generate_assignments(component.round_ff, assignment, round_input, cur_row);
                             inner_state = round_result.inner_state;
                             cur_row += component.round_ff.rows_amount;
                         }
@@ -971,7 +1010,8 @@ namespace nil {
                 // from sparse
                 for (std::size_t index = 0; index < 4; ++index) {
                     value_type sparse_value = var_value(assignment, inner_state[index]);
-                    std::cout << "Sparse round output variable = " << inner_state[index] << " = " << std::hex << sparse_value << std::dec << std::endl;
+                    std::cout << "Sparse round output variable = " << inner_state[index] << " = " << std::hex <<
+                            sparse_value << std::dec << std::endl;
                     integral_type sparse = integral_type(sparse_value.to_integral());
                     integral_type regular(
                         unpack<BlueprintFieldType>(sparse).to_integral());
@@ -999,25 +1039,25 @@ namespace nil {
                     for (std::size_t j = 1; j < num_chunks + 1; ++j) {
                         assignment.witness(component.W(cur_config.constraints[0][j].column),
                                            cur_config.constraints[0][j].row + cur_row) =
-                            value_type(integral_chunks[j - 1]);
+                                value_type(integral_chunks[j - 1]);
                         assignment.witness(component.W(cur_config.constraints[1][j].column),
                                            cur_config.constraints[1][j].row + cur_row) =
-                            value_type(integral_sparse_chunks[j - 1]);
+                                value_type(integral_sparse_chunks[j - 1]);
                     }
                     config_index++;
                 }
 
                 cur_row += component.full_configuration[config_index - 1].last_coordinate.row +
-                           (component.full_configuration[config_index - 1].last_coordinate.column > 0);
+                        (component.full_configuration[config_index - 1].last_coordinate.column > 0);
 
                 BOOST_ASSERT(cur_row == start_row_index + component.rows_amount);
 
                 typename component_type::result_type result(component, start_row_index);
                 std::cout << "Keccak component result = "
-                    << std::hex << var_value(assignment, result.final_inner_state[0]) << std::dec << " "
-                    << std::hex << var_value(assignment, result.final_inner_state[1]) << std::dec << " "
-                    << std::hex << var_value(assignment, result.final_inner_state[2]) << std::dec << " "
-                    << std::hex << var_value(assignment, result.final_inner_state[3]) << std::dec << std::endl;
+                        << std::hex << var_value(assignment, result.final_inner_state[0]) << std::dec << " "
+                        << std::hex << var_value(assignment, result.final_inner_state[1]) << std::dec << " "
+                        << std::hex << var_value(assignment, result.final_inner_state[2]) << std::dec << " "
+                        << std::hex << var_value(assignment, result.final_inner_state[3]) << std::dec << std::endl;
                 return result;
             }
 
@@ -1028,15 +1068,14 @@ namespace nil {
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &assignment,
                 const typename keccak_static_component<BlueprintFieldType>::input_type &instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index + 2;
                 for (std::size_t i = 0; i < 24; ++i) {
-                    assignment.constant(component.C(0), row + i) = pack<BlueprintFieldType>(component.round_constant[i]);
+                    assignment.constant(component.C(0), row + i) = pack<
+                        BlueprintFieldType>(component.round_constant[i]);
                 }
             }
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_KECCAK_ROUND_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_KECCAK_ROUND_HPP

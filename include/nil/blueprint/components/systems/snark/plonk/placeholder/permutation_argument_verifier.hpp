@@ -35,15 +35,13 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             template<typename ArithmetizationType>
             class permutation_verifier;
 
             template<typename BlueprintFieldType>
             class permutation_verifier<
-                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                : public plonk_component<BlueprintFieldType> {
-
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                    : public plonk_component<BlueprintFieldType> {
                 constexpr static const std::uint32_t ConstantsAmount = 0;
 
                 constexpr static const std::size_t rows_amount_internal(std::size_t witness_amount, std::size_t m) {
@@ -81,7 +79,7 @@ namespace nil {
 
                 static manifest_type get_manifest(std::size_t m) {
                     static manifest_type manifest =
-                        manifest_type(std::shared_ptr<manifest_param>(new manifest_single_value_param(6)), false);
+                            manifest_type(std::shared_ptr<manifest_param>(new manifest_single_value_param(6)), false);
                     return manifest;
                 }
 
@@ -116,9 +114,11 @@ namespace nil {
                     std::array<var, 3> output;
 
                     result_type(const permutation_verifier &component, std::uint32_t start_row_index) {
-                        output = {var(component.W(0), start_row_index + component.rows_amount - 2, false),
-                                  var(component.W(4), start_row_index + component.rows_amount - 2, false),
-                                  var(component.W(0), start_row_index + component.rows_amount - 1, false)};
+                        output = {
+                            var(component.W(0), start_row_index + component.rows_amount - 2, false),
+                            var(component.W(4), start_row_index + component.rows_amount - 2, false),
+                            var(component.W(0), start_row_index + component.rows_amount - 1, false)
+                        };
                     }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
@@ -127,26 +127,28 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                permutation_verifier(ContainerType witness, std::size_t m_) :
-                    component_type(witness, {}, {}, get_manifest(m_)), m(m_) {};
+                permutation_verifier(ContainerType witness, std::size_t m_) : component_type(witness, {}, {},
+                                                                                  get_manifest(m_)), m(m_) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 permutation_verifier(WitnessContainerType witness, ConstantContainerType constant,
-                                     PublicInputContainerType public_input, std::size_t m_) :
-                    component_type(witness, constant, public_input, get_manifest(m_)),
-                    m(m_) {};
+                                     PublicInputContainerType public_input, std::size_t m_) : component_type(
+                        witness, constant, public_input, get_manifest(m_)),
+                    m(m_) {
+                };
 
                 permutation_verifier(
                     std::initializer_list<typename component_type::witness_container_type::value_type>
-                        witnesses,
+                    witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs,
-                    std::size_t m_) :
-                    component_type(witnesses, constants, public_inputs, get_manifest(m_)),
-                    m(m_) {};
+                    public_inputs,
+                    std::size_t m_) : component_type(witnesses, constants, public_inputs, get_manifest(m_)),
+                                      m(m_) {
+                };
             };
 
             template<typename BlueprintFieldType>
@@ -155,14 +157,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_permutation_verifier<BlueprintFieldType>::result_type
-                generate_assignments(
-                    const plonk_permutation_verifier<BlueprintFieldType> &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_permutation_verifier<BlueprintFieldType>::input_type
-                        instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_assignments(
+                const plonk_permutation_verifier<BlueprintFieldType> &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_permutation_verifier<BlueprintFieldType>::input_type
+                instance_input,
+                const std::uint32_t start_row_index) {
                 std::size_t row = start_row_index;
 
                 assert(instance_input.f.size() == component.m);
@@ -210,7 +211,7 @@ namespace nil {
                 assignment.witness(component.W(2), row) = q_pad_y;
                 assignment.witness(component.W(3), row) = L0_y;
                 assignment.witness(component.W(4), row) =
-                    (1 - (q_last_y + q_pad_y)) * (Vsigma_zetay * fsigma - Vsigma_y * fe);
+                        (1 - (q_last_y + q_pad_y)) * (Vsigma_zetay * fsigma - Vsigma_y * fe);
 
                 row++;
 
@@ -228,10 +229,9 @@ namespace nil {
                 const plonk_permutation_verifier<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_permutation_verifier<BlueprintFieldType>::input_type
-                    instance_input) {
-
+                instance_input) {
                 using var = typename plonk_permutation_verifier<BlueprintFieldType>::var;
 
                 auto constraint_1 = var(component.W(0), 0) - var(component.W(1), 0) -
@@ -241,49 +241,49 @@ namespace nil {
 
                 auto constraint_3 = var(component.W(0), +1) -
                                     var(component.W(0), 0) *
-                                        (var(component.W(1), +1) + var(component.W(2), +1) * var(component.W(3), 0) +
-                                         var(component.W(3), +1));
+                                    (var(component.W(1), +1) + var(component.W(2), +1) * var(component.W(3), 0) +
+                                     var(component.W(3), +1));
                 auto constraint_4 = var(component.W(5), +1) -
                                     var(component.W(5), 0) *
-                                        (var(component.W(1), +1) + var(component.W(4), +1) * var(component.W(3), 0) +
-                                         var(component.W(3), +1));
+                                    (var(component.W(1), +1) + var(component.W(4), +1) * var(component.W(3), 0) +
+                                     var(component.W(3), +1));
 
                 std::size_t first_selector_index =
-                    bp.add_gate({constraint_1, constraint_2, constraint_3, constraint_4});
+                        bp.add_gate({constraint_1, constraint_2, constraint_3, constraint_4});
 
                 auto constraint_5 = var(component.W(0), 0) -
                                     var(component.W(0), -1) *
-                                        (var(component.W(1), 0) + var(component.W(2), 0) * var(component.W(3), 0) +
-                                         var(component.W(3), +1));
+                                    (var(component.W(1), 0) + var(component.W(2), 0) * var(component.W(3), 0) +
+                                     var(component.W(3), +1));
                 auto constraint_6 = var(component.W(5), 0) -
                                     var(component.W(5), -1) *
-                                        (var(component.W(1), 0) + var(component.W(4), 0) * var(component.W(3), 0) +
-                                         var(component.W(3), +1));
+                                    (var(component.W(1), 0) + var(component.W(4), 0) * var(component.W(3), 0) +
+                                     var(component.W(3), +1));
 
                 std::size_t second_selector_index =
-                    bp.add_gate({constraint_3, constraint_4, constraint_5, constraint_6});
+                        bp.add_gate({constraint_3, constraint_4, constraint_5, constraint_6});
 
                 auto constraint_7 = var(component.W(0), 0) -
                                     var(component.W(0), -1) *
-                                        (var(component.W(1), 0) + var(component.W(2), 0) * var(component.W(3), 0) +
-                                         var(component.W(3), -1));
+                                    (var(component.W(1), 0) + var(component.W(2), 0) * var(component.W(3), 0) +
+                                     var(component.W(3), -1));
                 auto constraint_8 = var(component.W(5), 0) -
                                     var(component.W(5), -1) *
-                                        (var(component.W(1), 0) + var(component.W(4), 0) * var(component.W(3), 0) +
-                                         var(component.W(3), -1));
+                                    (var(component.W(1), 0) + var(component.W(4), 0) * var(component.W(3), 0) +
+                                     var(component.W(3), -1));
                 std::size_t third_selector_index = bp.add_gate({constraint_7, constraint_8});
 
                 auto constraint_9 = var(component.W(0), 0) - var(component.W(3), 0) * (1 - var(component.W(1), +1));
                 auto constraint_10 = var(component.W(4), 0) - (1 - var(component.W(1), 0) - var(component.W(2), 0)) *
-                                                                  (var(component.W(3), +1) * var(component.W(5), -1) -
-                                                                   var(component.W(1), +1) * var(component.W(0), -1));
+                                     (var(component.W(3), +1) * var(component.W(5), -1) -
+                                      var(component.W(1), +1) * var(component.W(0), -1));
 
                 auto constraint_11 = var(component.W(2), +1) - var(component.W(1), +1) * var(component.W(1), +1);
                 auto constraint_12 = var(component.W(0), +1) -
                                      var(component.W(1), 0) * (var(component.W(2), +1) - var(component.W(1), +1));
 
                 std::size_t fourth_selector_index =
-                    bp.add_gate({constraint_9, constraint_10, constraint_11, constraint_12});
+                        bp.add_gate({constraint_9, constraint_10, constraint_11, constraint_12});
 
                 return {first_selector_index, second_selector_index, third_selector_index, fourth_selector_index};
             }
@@ -293,11 +293,10 @@ namespace nil {
                 const plonk_permutation_verifier<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_permutation_verifier<BlueprintFieldType>::input_type
-                    instance_input,
+                instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index;
                 std::size_t m = component.m;
 
@@ -320,15 +319,14 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             typename plonk_permutation_verifier<BlueprintFieldType>::result_type
-                generate_circuit(
-                    const plonk_permutation_verifier<BlueprintFieldType> &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_permutation_verifier<BlueprintFieldType>::input_type
-                        instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_circuit(
+                const plonk_permutation_verifier<BlueprintFieldType> &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_permutation_verifier<BlueprintFieldType>::input_type
+                instance_input,
+                const std::uint32_t start_row_index) {
                 std::size_t row = start_row_index;
 
                 std::vector<std::size_t> selectors = generate_gates(component, bp, assignment, instance_input);
@@ -350,8 +348,8 @@ namespace nil {
                 return typename plonk_permutation_verifier<BlueprintFieldType>::result_type(
                     component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_PERMUTATION_ARGUMENT_VERIFIER_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_PERMUTATION_ARGUMENT_VERIFIER_HPP
