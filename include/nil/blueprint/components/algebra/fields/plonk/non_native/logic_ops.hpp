@@ -39,7 +39,6 @@ using nil::blueprint::components::detail::boolean_op_component;
 namespace nil {
     namespace blueprint {
         namespace components {
-
             /*
                 The following logical operations do NOT perform any checks on the input values.
             */
@@ -49,15 +48,14 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class logic_not<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                             : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>,
-                                                           1> {
-
+                    : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
+                            BlueprintFieldType>,
+                        1> {
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 1>;
+                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 1>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -81,11 +79,12 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return component_type::get_rows_amount(witness_amount);
                 }
+
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
                 const std::string component_name = "logic_not";
 
                 virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, 2> &witnesses) const {
+                op_constraint(const std::array<var, 2> &witnesses) const {
                     return 1 - witnesses[0] - witnesses[1];
                 }
 
@@ -94,21 +93,23 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit logic_not(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit logic_not(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 logic_not(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                          PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 logic_not(std::initializer_list<typename component_type::witness_container_type::value_type>
-                               witnesses,
-                           std::initializer_list<typename component_type::constant_container_type::value_type>
-                               constants,
-                           std::initializer_list<typename component_type::public_input_container_type::value_type>
-                               public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                          witnesses,
+                          std::initializer_list<typename component_type::constant_container_type::value_type>
+                          constants,
+                          std::initializer_list<typename component_type::public_input_container_type::value_type>
+                          public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
 
@@ -117,15 +118,14 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class logic_and<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                             : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>,
-                                                           2> {
-
+                    : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
+                            BlueprintFieldType>,
+                        2> {
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
+                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -149,11 +149,12 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return component_type::get_rows_amount(witness_amount);
                 }
+
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
                 const std::string component_name = "logic_and";
 
                 virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, 3> &witnesses) const {
+                op_constraint(const std::array<var, 3> &witnesses) const {
                     return witnesses[2] - witnesses[0] * witnesses[1];
                 }
 
@@ -162,21 +163,23 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit logic_and(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit logic_and(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 logic_and(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                          PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 logic_and(std::initializer_list<typename component_type::witness_container_type::value_type>
-                               witnesses,
-                           std::initializer_list<typename component_type::constant_container_type::value_type>
-                               constants,
-                           std::initializer_list<typename component_type::public_input_container_type::value_type>
-                               public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                          witnesses,
+                          std::initializer_list<typename component_type::constant_container_type::value_type>
+                          constants,
+                          std::initializer_list<typename component_type::public_input_container_type::value_type>
+                          public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
 
@@ -185,15 +188,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class logic_or<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                            : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>, 2>
-            {
-
+                    : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
+                        BlueprintFieldType>, 2> {
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
+                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -217,11 +218,12 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return component_type::get_rows_amount(witness_amount);
                 }
+
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
                 const std::string component_name = "logic_or";
 
                 virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, 3> &witnesses) const {
+                op_constraint(const std::array<var, 3> &witnesses) const {
                     return witnesses[2] - (witnesses[0] + witnesses[1] - witnesses[0] * witnesses[1]);
                 }
 
@@ -230,21 +232,23 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit logic_or(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit logic_or(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 logic_or(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                         PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 logic_or(std::initializer_list<typename component_type::witness_container_type::value_type>
-                               witnesses,
-                           std::initializer_list<typename component_type::constant_container_type::value_type>
-                               constants,
-                           std::initializer_list<typename component_type::public_input_container_type::value_type>
-                               public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                         witnesses,
+                         std::initializer_list<typename component_type::constant_container_type::value_type>
+                         constants,
+                         std::initializer_list<typename component_type::public_input_container_type::value_type>
+                         public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
 
@@ -253,15 +257,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class logic_xor<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                             : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>, 2>
-            {
-
+                    : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
+                        BlueprintFieldType>, 2> {
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
+                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -285,11 +287,12 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return component_type::get_rows_amount(witness_amount);
                 }
+
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
                 const std::string component_name = "logic_xor";
 
                 virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, 3> &witnesses) const {
+                op_constraint(const std::array<var, 3> &witnesses) const {
                     return witnesses[2] - (witnesses[0] + witnesses[1] - 2 * witnesses[0] * witnesses[1]);
                 }
 
@@ -298,21 +301,23 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit logic_xor(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit logic_xor(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 logic_xor(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                          PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 logic_xor(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                witnesses,
-                            std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
-                            std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                          witnesses,
+                          std::initializer_list<typename component_type::constant_container_type::value_type>
+                          constants,
+                          std::initializer_list<typename component_type::public_input_container_type::value_type>
+                          public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
 
@@ -321,17 +326,15 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class logic_nand<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                             : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>, 2>
-            {
-
+                    : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
+                        BlueprintFieldType>, 2> {
                 constexpr static const std::uint32_t WitnessesAmount = 3;
 
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
+                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -355,11 +358,12 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return component_type::get_rows_amount(witness_amount);
                 }
+
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
                 const std::string component_name = "logic_nand";
 
                 virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, 3> &witnesses) const {
+                op_constraint(const std::array<var, 3> &witnesses) const {
                     return witnesses[2] - (1 - witnesses[0] * witnesses[1]);
                 }
 
@@ -368,21 +372,23 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit logic_nand(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit logic_nand(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 logic_nand(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                           PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 logic_nand(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                witnesses,
+                           witnesses,
                            std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
+                           constants,
                            std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                           public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename ArithmetizationType>
@@ -390,15 +396,13 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class logic_nor<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                             : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>, 2>
-            {
-
+                    : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
+                        BlueprintFieldType>, 2> {
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
+                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 2>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -422,11 +426,12 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount) {
                     return component_type::get_rows_amount(witness_amount);
                 }
+
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount());
                 const std::string component_name = "logic_nor";
 
                 virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, 3> &witnesses) const {
+                op_constraint(const std::array<var, 3> &witnesses) const {
                     return witnesses[2] - (1 - (witnesses[0] + witnesses[1] - witnesses[0] * witnesses[1]));
                 }
 
@@ -435,21 +440,23 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit logic_nor(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit logic_nor(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 logic_nor(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                          PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 logic_nor(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                witnesses,
+                          witnesses,
                           std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
+                          constants,
                           std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                          public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             // if (cond) then (a) else (b)
@@ -459,15 +466,14 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class select<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                             : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
-                                                                                                BlueprintFieldType>,
-                                                           3> {
-
+                    : public boolean_op_component<crypto3::zk::snark::plonk_constraint_system<
+                            BlueprintFieldType>,
+                        3> {
                 using value_type = typename BlueprintFieldType::value_type;
 
             public:
                 using component_type =
-                    boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 3>;
+                boolean_op_component<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, 3>;
 
                 using var = typename component_type::var;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
@@ -493,7 +499,7 @@ namespace nil {
                 }
 
                 virtual crypto3::zk::snark::plonk_constraint<BlueprintFieldType>
-                        op_constraint(const std::array<var, 4> &witnesses) const {
+                op_constraint(const std::array<var, 4> &witnesses) const {
                     return witnesses[3] - (witnesses[0] * witnesses[1] + (1 - witnesses[0]) * witnesses[2]);
                 }
 
@@ -502,24 +508,26 @@ namespace nil {
                 }
 
                 template<typename ContainerType>
-                explicit select(ContainerType witness) : component_type(witness, get_manifest()) {};
+                explicit select(ContainerType witness) : component_type(witness, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 select(WitnessContainerType witness, ConstantContainerType constant,
-                               PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                       PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 select(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                witnesses,
-                          std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
-                          std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                       witnesses,
+                       std::initializer_list<typename component_type::constant_container_type::value_type>
+                       constants,
+                       std::initializer_list<typename component_type::public_input_container_type::value_type>
+                       public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_logic_OPS_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_NON_NATIVE_FIELDS_logic_OPS_HPP

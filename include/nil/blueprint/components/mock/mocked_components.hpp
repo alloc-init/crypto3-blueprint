@@ -41,22 +41,24 @@ namespace nil {
     namespace blueprint {
         namespace components {
             namespace detail {
-
                 template<typename BlueprintFieldType>
                 struct one_var_type {
                     using non_native_policy_type = basic_non_native_policy<BlueprintFieldType>;
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     typename non_native_policy_type::template field<BlueprintFieldType>::value_type a;
 
-                    one_var_type(var _a) : a(_a) {}
+                    one_var_type(var _a) : a(_a) {
+                    }
 
                     template<typename ComponentType>
                     one_var_type(const ComponentType &component, const std::size_t start_row_index)
-                        : one_var_type(component.result_builder(start_row_index)) {}
+                        : one_var_type(component.result_builder(start_row_index)) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {a};
                     }
+
                     static constexpr std::size_t result_size = 1;
                 };
 
@@ -66,15 +68,18 @@ namespace nil {
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     typename non_native_policy_type::template field<BlueprintFieldType>::value_type a, b;
 
-                    two_var_type(var _a, var _b) : a(_a), b(_b) {}
+                    two_var_type(var _a, var _b) : a(_a), b(_b) {
+                    }
 
                     template<typename ComponentType>
                     two_var_type(const ComponentType &component, const std::size_t start_row_index)
-                       : two_var_type(component.result_builder(start_row_index)) {}
+                        : two_var_type(component.result_builder(start_row_index)) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {a, b};
                     }
+
                     static constexpr std::size_t result_size = 2;
                 };
 
@@ -82,22 +87,25 @@ namespace nil {
                 struct signed_var_type {
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     using non_native_policy_type =
-                        nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
-                            boost::multiprecision::number<
-                                boost::multiprecision::cpp_int_backend<BitsAmount, BitsAmount,
-                                    boost::multiprecision::signed_magnitude,
-                                    boost::multiprecision::unchecked, void>>>;
+                    nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
+                        boost::multiprecision::number<
+                            boost::multiprecision::cpp_int_backend<BitsAmount, BitsAmount,
+                                boost::multiprecision::signed_magnitude,
+                                boost::multiprecision::unchecked, void>>>;
                     typename non_native_policy_type::non_native_var_type value;
 
-                    signed_var_type(var sign, var mod) : value({sign, mod}) {}
+                    signed_var_type(var sign, var mod) : value({sign, mod}) {
+                    }
 
                     template<typename ComponentType>
                     signed_var_type(const ComponentType &component, const std::size_t start_row_index)
-                        : signed_var_type(component.result_builder(start_row_index)) {}
+                        : signed_var_type(component.result_builder(start_row_index)) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {value[0], value[1]};
                     }
+
                     static constexpr std::size_t result_size = non_native_policy_type::ratio;
                 };
 
@@ -105,15 +113,16 @@ namespace nil {
                 struct two_signed_var_type {
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     using non_native_policy_type =
-                        nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
-                            boost::multiprecision::number<
-                                boost::multiprecision::cpp_int_backend<BitsAmount, BitsAmount,
+                    nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
+                        boost::multiprecision::number<
+                            boost::multiprecision::cpp_int_backend<BitsAmount, BitsAmount,
                                 boost::multiprecision::signed_magnitude,
                                 boost::multiprecision::unchecked, void>>>;
                     typename non_native_policy_type::non_native_var_type a, b;
 
                     two_signed_var_type(var a_sign, var a_mod, var b_sign, var b_mod)
-                        : a({a_sign, a_mod}), b({b_sign, b_mod}) {}
+                        : a({a_sign, a_mod}), b({b_sign, b_mod}) {
+                    }
 
                     //template<typename ComponentType>
                     //two_signed_var_type(const ComponentType &component, const std::size_t start_row_index) {
@@ -123,6 +132,7 @@ namespace nil {
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {a[0], a[1], b[0], b[1]};
                     }
+
                     static constexpr std::size_t result_size = 4;
                 };
 
@@ -131,19 +141,22 @@ namespace nil {
                 struct pair_var_type {
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     using non_native_policy_type =
-                        nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
-                            boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>>;
+                    nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
+                        boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>>;
                     typename non_native_policy_type::non_native_var_type value;
 
-                    pair_var_type(var first, var second) : value({first, second}) {}
+                    pair_var_type(var first, var second) : value({first, second}) {
+                    }
 
                     template<typename ComponentType>
                     pair_var_type(const ComponentType &component, const std::size_t start_row_index)
-                        : pair_var_type(component.result_builder(start_row_index)) {}
+                        : pair_var_type(component.result_builder(start_row_index)) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {value[0], value[1]};
                     }
+
                     static constexpr std::size_t result_size = 2;
                 };
 
@@ -151,20 +164,23 @@ namespace nil {
                 struct two_pair_var_type {
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     using non_native_policy_type =
-                        nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
-                            boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>>;
+                    nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
+                        boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>>;
                     typename non_native_policy_type::non_native_var_type a, b;
 
                     two_pair_var_type(var a_first, var a_second, var b_first, var b_second)
-                        : a({a_first, a_second}), b({b_first, b_second}) {}
+                        : a({a_first, a_second}), b({b_first, b_second}) {
+                    }
 
                     template<typename ComponentType>
                     two_pair_var_type(const ComponentType &component, const std::size_t start_row_index)
-                        : two_pair_var_type(component.result_builder(start_row_index)) {}
+                        : two_pair_var_type(component.result_builder(start_row_index)) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {a[0], a[1], b[0], b[1]};
                     }
+
                     static constexpr std::size_t result_size = 4;
                 };
 
@@ -172,23 +188,26 @@ namespace nil {
                 struct signed_pair_var_type {
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     using non_native_policy_type =
-                        nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
-                            boost::multiprecision::number<
-                                boost::multiprecision::cpp_int_backend<256, 256,
+                    nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
+                        boost::multiprecision::number<
+                            boost::multiprecision::cpp_int_backend<256, 256,
                                 boost::multiprecision::signed_magnitude,
                                 boost::multiprecision::unchecked, void>>>;
                     typename non_native_policy_type::non_native_var_type value;
 
                     signed_pair_var_type(var sign, var first, var second)
-                        : value({sign, first, second}) {}
+                        : value({sign, first, second}) {
+                    }
 
                     template<typename ComponentType>
                     signed_pair_var_type(const ComponentType &component, const std::size_t start_row_index)
-                        : signed_pair_var_type(component.result_builder(start_row_index)) {}
+                        : signed_pair_var_type(component.result_builder(start_row_index)) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {value[0], value[1], value[2]};
                     }
+
                     static constexpr std::size_t result_size = 3;
                 };
 
@@ -196,29 +215,32 @@ namespace nil {
                 struct two_signed_pair_var_type {
                     using var = crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>;
                     using non_native_policy_type =
-                        nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
-                            boost::multiprecision::number<
-                                boost::multiprecision::cpp_int_backend<256, 256,
+                    nil::blueprint::detail::basic_non_native_policy_field_type<BlueprintFieldType,
+                        boost::multiprecision::number<
+                            boost::multiprecision::cpp_int_backend<256, 256,
                                 boost::multiprecision::signed_magnitude,
                                 boost::multiprecision::unchecked, void>>>;
                     typename non_native_policy_type::non_native_var_type a, b;
 
                     two_signed_pair_var_type(var a_sign, var a_first, var a_second, var b_sign, var b_first,
                                              var b_second)
-                        : a({a_sign, a_first, a_second}), b({b_sign, b_first, b_second}) {}
+                        : a({a_sign, a_first, a_second}), b({b_sign, b_first, b_second}) {
+                    }
 
                     template<typename ComponentType>
                     two_signed_pair_var_type(const ComponentType &component, const std::size_t start_row_index)
-                        : two_signed_pair_var_type(component.result_builder(start_row_index)) {}
+                        : two_signed_pair_var_type(component.result_builder(start_row_index)) {
+                    }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         return {a[0], a[1], a[2], b[0], b[1], b[2]};
                     }
+
                     static constexpr std::size_t result_size = 6;
                 };
-            }   // namespace detail
+            } // namespace detail
 
-            #define BOILERPLATING(CLASS_NAME) \
+#define BOILERPLATING(CLASS_NAME) \
                 using input_type = typename component_type::input_type; \
                 using result_type = typename component_type::result_type; \
                 using value_type = typename BlueprintFieldType::value_type; \
@@ -244,8 +266,7 @@ namespace nil {
                         constants, \
                     std::initializer_list<typename component_type::public_input_container_type::value_type> \
                         public_inputs) : \
-                        component_type(witnesses, constants, public_inputs) {}; \
-
+                        component_type(witnesses, constants, public_inputs) {};
             // for BitsAmount < 256
 #define UNSIGNED_SMALL_OP_COMPONENT(COMPONENT_NAME, OP)                                  \
     template<typename ArithmetizationType, typename BlueprintFieldType,                  \
@@ -356,11 +377,11 @@ namespace nil {
 
             template<typename BlueprintFieldType, unsigned BitsAmount>
             class signed_abs_component_small<
-                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                BlueprintFieldType, BitsAmount> : public mocked_component_base<
-                    crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                    detail::signed_var_type<BlueprintFieldType, BitsAmount>,
-                    detail::signed_var_type<BlueprintFieldType, BitsAmount>> {
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                        BlueprintFieldType, BitsAmount> : public mocked_component_base<
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                        detail::signed_var_type<BlueprintFieldType, BitsAmount>,
+                        detail::signed_var_type<BlueprintFieldType, BitsAmount>> {
             public:
                 using component_type = mocked_component_base<
                     crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
@@ -369,23 +390,23 @@ namespace nil {
 
                 typedef boost::multiprecision::number<
                     boost::multiprecision::cpp_int_backend<BitsAmount, BitsAmount,
-                    boost::multiprecision::signed_magnitude,
-                    boost::multiprecision::unchecked, void>> int_type;
+                        boost::multiprecision::signed_magnitude,
+                        boost::multiprecision::unchecked, void>> int_type;
 
                 BOILERPLATING(signed_abs_component_small)
 
                 std::array<value_type, result_type::result_size> result_values_calculator(
                     const assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
+                    &assignment,
                     const input_type &instance_input) const override {
-
                     return {value_type(0), var_value(assignment, instance_input.value[1])};
                 }
 
                 result_type result_builder(const std::size_t start_row_index) const override {
-
-                    return {var(0, start_row_index, false),
-                            var(1, start_row_index, false)};
+                    return {
+                        var(0, start_row_index, false),
+                        var(1, start_row_index, false)
+                    };
                 }
             };
 
@@ -628,100 +649,125 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class signed_abs_component_big<
-                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                BlueprintFieldType> : public mocked_component_base<
-                    crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                    detail::signed_pair_var_type<BlueprintFieldType>,
-                    detail::signed_pair_var_type<BlueprintFieldType>> {
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                        BlueprintFieldType> : public mocked_component_base<
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                        detail::signed_pair_var_type<BlueprintFieldType>,
+                        detail::signed_pair_var_type<BlueprintFieldType>> {
             public:
                 using component_type = mocked_component_base<
                     crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
                     detail::signed_pair_var_type<BlueprintFieldType>,
                     detail::signed_pair_var_type<BlueprintFieldType>>;
 
-                typedef boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>> int_type;
+                typedef boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<256>>
+                int_type;
 
                 BOILERPLATING(signed_abs_component_big)
 
                 std::array<value_type, result_type::result_size> result_values_calculator(
                     const assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
+                    &assignment,
                     const input_type &instance_input) const override {
-
-                    return {value_type(0),
-                            var_value(assignment, instance_input.value[1]),
-                            var_value(assignment, instance_input.value[2])};
+                    return {
+                        value_type(0),
+                        var_value(assignment, instance_input.value[1]),
+                        var_value(assignment, instance_input.value[2])
+                    };
                 }
 
                 result_type result_builder(const std::size_t start_row_index) const override {
-
-                    return {var(0, start_row_index, false),
-                            var(1, start_row_index, false),
-                            var(2, start_row_index, false)};
+                    return {
+                        var(0, start_row_index, false),
+                        var(1, start_row_index, false),
+                        var(2, start_row_index, false)
+                    };
                 }
             };
 
-            #define OP_ADDITION(a, b) (a + b)
-            #define OP_SUBTRACTION(a, b) (a - b)
-            #define OP_MULTIPLICATION(a, b) (a * b)
-            #define OP_DIVISION(a, b) (a / b)
-            #define OP_REMAINDER(a, b) (a % b)
-            #define OP_LESS(a, b) (a < b)
-            #define OP_GREATER(a, b) (a > b)
-            #define OP_GREATER_EQUAL(a, b) (a >= b)
-            #define OP_LESS_EQUAL(a, b) (a <= b)
+#define OP_ADDITION(a, b) (a + b)
+#define OP_SUBTRACTION(a, b) (a - b)
+#define OP_MULTIPLICATION(a, b) (a * b)
+#define OP_DIVISION(a, b) (a / b)
+#define OP_REMAINDER(a, b) (a % b)
+#define OP_LESS(a, b) (a < b)
+#define OP_GREATER(a, b) (a > b)
+#define OP_GREATER_EQUAL(a, b) (a >= b)
+#define OP_LESS_EQUAL(a, b) (a <= b)
 
             UNSIGNED_SMALL_OP_COMPONENT(unsigned_addition_component_small, OP_ADDITION)
+
             UNSIGNED_SMALL_OP_COMPONENT(unsigned_subtraction_component_small, OP_SUBTRACTION)
+
             UNSIGNED_SMALL_OP_COMPONENT(unsigned_multiplication_component_small, OP_MULTIPLICATION)
+
             UNSIGNED_SMALL_OP_COMPONENT(unsigned_division_component_small, OP_DIVISION)
+
             UNSIGNED_SMALL_OP_COMPONENT(unsigned_remainder_component_small, OP_REMAINDER)
 
             UNSIGNED_BIG_OP_COMPONENT(unsigned_addition_component_big, OP_ADDITION)
+
             UNSIGNED_BIG_OP_COMPONENT(unsigned_subtraction_component_big, OP_SUBTRACTION)
+
             UNSIGNED_BIG_OP_COMPONENT(unsigned_multiplication_component_big, OP_MULTIPLICATION)
+
             UNSIGNED_BIG_OP_COMPONENT(unsigned_division_component_big, OP_DIVISION)
+
             UNSIGNED_BIG_OP_COMPONENT(unsigned_remainder_component_big, OP_REMAINDER)
 
             UNSIGNED_BIG_OP_BOOL_COMPONENT(unsinged_less_component_big, OP_LESS)
+
             UNSIGNED_BIG_OP_BOOL_COMPONENT(unsinged_greater_component_big, OP_GREATER)
+
             UNSIGNED_BIG_OP_BOOL_COMPONENT(unsinged_greater_equal_component_big, OP_GREATER_EQUAL)
+
             UNSIGNED_BIG_OP_BOOL_COMPONENT(unsinged_less_equal_component_big, OP_LESS_EQUAL)
 
             SIGNED_SMALL_OP_COMPONENT(signed_addition_component_small, OP_ADDITION)
+
             SIGNED_SMALL_OP_COMPONENT(signed_subtraction_component_small, OP_SUBTRACTION)
+
             SIGNED_SMALL_OP_COMPONENT(signed_multiplication_component_small, OP_MULTIPLICATION)
+
             SIGNED_SMALL_OP_COMPONENT(signed_division_component_small, OP_DIVISION)
+
             SIGNED_SMALL_OP_COMPONENT(signed_remainder_component_small, OP_REMAINDER)
 
             SIGNED_BIG_OP_COMPONENT(signed_addition_component_big, OP_ADDITION)
+
             SIGNED_BIG_OP_COMPONENT(signed_subtraction_component_big, OP_SUBTRACTION)
+
             SIGNED_BIG_OP_COMPONENT(signed_multiplication_component_big, OP_MULTIPLICATION)
+
             SIGNED_BIG_OP_COMPONENT(signed_division_component_big, OP_DIVISION)
+
             SIGNED_BIG_OP_COMPONENT(signed_remainder_component_big, OP_REMAINDER)
 
             SIGNED_BIG_BOOL_OP_COMPONENT(signed_less_component_big, OP_LESS)
+
             SIGNED_BIG_BOOL_OP_COMPONENT(signed_greater_component_big, OP_GREATER)
+
             SIGNED_BIG_BOOL_OP_COMPONENT(signed_greater_equal_component_big, OP_GREATER_EQUAL)
+
             SIGNED_BIG_BOOL_OP_COMPONENT(signed_less_equal_component_big, OP_LESS_EQUAL)
 
-            #undef BOILERPLATING
-            #undef UNSIGNED_SMALL_OP_COMPONENT
-            #undef SIGNED_SMALL_OP_COMPONENT
-            #undef UNSIGNED_BIG_OP_COMPONENT
-            #undef UNSIGNED_BIG_OP_BOOL_COMPONENT
-            #undef SIGNED_BIG_OP_COMPONENT
-            #undef SIGNED_BIG_BOOL_OP_COMPONENT
+#undef BOILERPLATING
+#undef UNSIGNED_SMALL_OP_COMPONENT
+#undef SIGNED_SMALL_OP_COMPONENT
+#undef UNSIGNED_BIG_OP_COMPONENT
+#undef UNSIGNED_BIG_OP_BOOL_COMPONENT
+#undef SIGNED_BIG_OP_COMPONENT
+#undef SIGNED_BIG_BOOL_OP_COMPONENT
 
-            #undef OP_ADDITION
-            #undef OP_SUBTRACTION
-            #undef OP_MULTIPLICATION
-            #undef OP_DIVISION
-            #undef OP_REMAINDER
-            #undef OP_LESS
-            #undef OP_GREATER
-            #undef OP_GREATER_EQUAL
-            #undef OP_LESS_EQUAL
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+#undef OP_ADDITION
+#undef OP_SUBTRACTION
+#undef OP_MULTIPLICATION
+#undef OP_DIVISION
+#undef OP_REMAINDER
+#undef OP_LESS
+#undef OP_GREATER
+#undef OP_GREATER_EQUAL
+#undef OP_LESS_EQUAL
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil

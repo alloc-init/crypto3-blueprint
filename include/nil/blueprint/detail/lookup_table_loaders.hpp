@@ -37,11 +37,10 @@ namespace nil {
     namespace blueprint {
         namespace components {
             namespace detail {
-
                 template<typename Iterator, typename BlueprintFieldType>
                 struct value_vector_parser : boost::spirit::qi::grammar<Iterator,
-                        std::vector<typename BlueprintFieldType::value_type>(),
-                        boost::spirit::qi::ascii::space_type> {
+                            std::vector<typename BlueprintFieldType::value_type>(),
+                            boost::spirit::qi::ascii::space_type> {
                     using value_type = typename BlueprintFieldType::value_type;
                     using integral_type = typename BlueprintFieldType::integral_type;
                     using return_type = std::vector<value_type>;
@@ -55,31 +54,31 @@ namespace nil {
                         using boost::phoenix::construct;
                         using boost::phoenix::val;
                         auto number = uint_parser<integral_type, 16, 1,
-                                                  (BlueprintFieldType::modulus_bits + 16 - 1) / 16>();
+                            (BlueprintFieldType::modulus_bits + 16 - 1) / 16>();
                         start = repeat(size)[number];
 
                         boost::spirit::qi::on_error<boost::spirit::qi::fail>(
                             start,
                             std::cerr << val("Error! Expecting ") << boost::spirit::qi::_4 << val(" here: \"")
-                                      << construct<std::string>(boost::spirit::_3, boost::spirit::_2) << val("\"\n")
+                            << construct<std::string>(boost::spirit::_3, boost::spirit::_2) << val("\"\n")
                         );
                     }
 
                     boost::spirit::qi::rule<Iterator, return_type(), boost::spirit::qi::ascii::space_type> start;
                 };
 
-                template <typename BlueprintFieldType>
+                template<typename BlueprintFieldType>
                 bool parse_lookup_table(
-                        std::istream &ist,
-                        const std::size_t line_size,
-                        std::vector<std::vector<typename BlueprintFieldType::value_type>> &result) {
+                    std::istream &ist,
+                    const std::size_t line_size,
+                    std::vector<std::vector<typename BlueprintFieldType::value_type>> &result) {
                     using value_type = typename BlueprintFieldType::value_type;
                     std::string line;
                     // Get the table size
                     std::getline(ist, line);
                     std::size_t table_size = std::stoull(line);
                     result.resize(line_size);
-                    for (auto &column : result) {
+                    for (auto &column: result) {
                         column.resize(table_size);
                     }
                     for (std::size_t i = 0; i < table_size; i++) {
@@ -88,7 +87,7 @@ namespace nil {
                         value_vector_parser<decltype(line.begin()), BlueprintFieldType> parser(line_size);
                         boost::spirit::qi::ascii::space_type space;
                         bool parsing_result =
-                            boost::spirit::qi::phrase_parse(line.begin(), line.end(), parser, space, row);
+                                boost::spirit::qi::phrase_parse(line.begin(), line.end(), parser, space, row);
                         if (!parsing_result) {
                             return false;
                         }
@@ -100,13 +99,12 @@ namespace nil {
                 }
 
                 // Loads the table from file, trying multiple different filen paths if one fails
-                template <typename BlueprintFieldType>
+                template<typename BlueprintFieldType>
                 bool load_lookup_table(
-                        const std::set<std::string> &candidate_file_paths,
-                        const std::size_t line_size,
-                        std::vector<std::vector<typename BlueprintFieldType::value_type>> &result) {
-
-                    for (const auto &path : candidate_file_paths) {
+                    const std::set<std::string> &candidate_file_paths,
+                    const std::size_t line_size,
+                    std::vector<std::vector<typename BlueprintFieldType::value_type>> &result) {
+                    for (const auto &path: candidate_file_paths) {
                         // try opening the file
                         std::ifstream file(path);
                         if (!file.is_open()) {
@@ -123,11 +121,10 @@ namespace nil {
                 // This forcefully includes the table in the binary
                 // It's not in binary form here because for current tables the ASCII form is actually smaller
                 // due to the advanced compression stratgy of "we don't have to write leading zeroes"
-                template <typename BlueprintFieldType>
+                template<typename BlueprintFieldType>
                 bool load_lookup_table_from_bin(
                     std::string table_name,
                     std::vector<std::vector<typename BlueprintFieldType::value_type>> &result) {
-
                     if (table_name == "8_split_4") {
                         const std::string table_data = _8_SPLIT_4;
                         std::stringstream ss(table_data);
@@ -140,7 +137,7 @@ namespace nil {
                         return false;
                     }
                 }
-            }   // namespace detail
-        }       // namespace components
-    }           // namespace blueprint
-}    // namespace nil
+            } // namespace detail
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil

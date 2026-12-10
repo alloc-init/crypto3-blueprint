@@ -42,7 +42,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             // Input: [x_0, x_1, x_2] \in Fp
             // Output: [y_0, y_1, y_2] - Poseidon permutation of [x_0, x_1, x_2]
             template<typename ArithmetizationType, typename FieldType>
@@ -50,9 +49,8 @@ namespace nil {
 
             template<typename BlueprintFieldType, typename FieldType>
             class poseidon<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                           FieldType>
-                : public plonk_component<BlueprintFieldType> {
-
+                        FieldType>
+                    : public plonk_component<BlueprintFieldType> {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -64,9 +62,9 @@ namespace nil {
                 constexpr static const std::size_t sbox_alpha = 7;
 
                 constexpr static const std::array<std::array<typename FieldType::value_type, state_size>, state_size>
-                    mds = detail::poseidon_constants<FieldType, state_size, rounds_amount>::mds;
+                mds = detail::poseidon_constants<FieldType, state_size, rounds_amount>::mds;
                 constexpr static const std::array<std::array<typename FieldType::value_type, state_size>, rounds_amount>
-                    round_constant = detail::poseidon_constants<FieldType, state_size, rounds_amount>::round_constant;
+                round_constant = detail::poseidon_constants<FieldType, state_size, rounds_amount>::round_constant;
 
                 constexpr static const std::size_t rate = 2;
                 constexpr static const std::size_t gates_amount = 11;
@@ -115,12 +113,13 @@ namespace nil {
                     std::array<var, state_size> output_state = {var(0, 0, false), var(0, 0, false), var(0, 0, false)};
 
                     result_type(const poseidon<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                                               FieldType> &component,
+                                    FieldType> &component,
                                 std::uint32_t start_row_index) {
-
-                        output_state = {var(component.W(0), start_row_index + component.rows_amount - 1, false),
-                                        var(component.W(1), start_row_index + component.rows_amount - 1, false),
-                                        var(component.W(2), start_row_index + component.rows_amount - 1, false)};
+                        output_state = {
+                            var(component.W(0), start_row_index + component.rows_amount - 1, false),
+                            var(component.W(1), start_row_index + component.rows_amount - 1, false),
+                            var(component.W(2), start_row_index + component.rows_amount - 1, false)
+                        };
                     }
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
@@ -129,42 +128,43 @@ namespace nil {
                 };
 
                 constexpr static std::array<std::array<typename FieldType::value_type, state_size>, state_size>
-                    mds_constants() {
+                mds_constants() {
                     return mds;
                 }
 
                 template<typename ContainerType>
-                explicit poseidon(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {};
+                explicit poseidon(ContainerType witness) : component_type(witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 poseidon(WitnessContainerType witness, ConstantContainerType constant,
-                         PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                         PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 poseidon(std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
                          std::initializer_list<typename component_type::constant_container_type::value_type>
-                             constants,
+                         constants,
                          std::initializer_list<typename component_type::public_input_container_type::value_type>
-                             public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                         public_inputs) : component_type(witnesses, constants, public_inputs, get_manifest()) {
+                };
             };
 
             template<typename BlueprintFieldType, typename FieldType>
             using plonk_poseidon =
-                poseidon<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                         FieldType>;
+            poseidon<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                FieldType>;
 
             template<typename BlueprintFieldType, typename FieldType>
             typename plonk_poseidon<BlueprintFieldType, FieldType>::result_type
-                generate_assignments(
-                    const plonk_poseidon<BlueprintFieldType, FieldType> &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_poseidon<BlueprintFieldType, FieldType>::input_type
-                        instance_input,
-                    const std::uint32_t start_row_index) {
-
+            generate_assignments(
+                const plonk_poseidon<BlueprintFieldType, FieldType> &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_poseidon<BlueprintFieldType, FieldType>::input_type
+                instance_input,
+                const std::uint32_t start_row_index) {
                 using component_type = plonk_poseidon<BlueprintFieldType, FieldType>;
 
                 constexpr static const std::uint32_t state_size = component_type::state_size;
@@ -172,7 +172,8 @@ namespace nil {
                 std::array<typename BlueprintFieldType::value_type, state_size> state = {
                     var_value(assignment, instance_input.input_state[0]),
                     var_value(assignment, instance_input.input_state[1]),
-                    var_value(assignment, instance_input.input_state[2])};
+                    var_value(assignment, instance_input.input_state[2])
+                };
                 std::array<typename BlueprintFieldType::value_type, state_size> next_state;
 
                 std::size_t row = start_row_index;
@@ -248,10 +249,9 @@ namespace nil {
                 const plonk_poseidon<BlueprintFieldType, FieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_poseidon<BlueprintFieldType, FieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using component_type = plonk_poseidon<BlueprintFieldType, FieldType>;
                 using var = typename component_type::var;
 
@@ -260,104 +260,106 @@ namespace nil {
                 std::size_t j = 0;
                 for (std::size_t z = 0; z < component_type::rounds_amount; z += component_type::rounds_per_row) {
                     auto constraint_1 =
-                        var(component.W(3), 0) -
-                        (var(component.W(0), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
-                         var(component.W(1), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
-                         var(component.W(2), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
-                         component_type::round_constant[z][0]);
+                            var(component.W(3), 0) -
+                            (var(component.W(0), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
+                             var(component.W(1), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
+                             var(component.W(2), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
+                             component_type::round_constant[z][0]);
                     auto constraint_2 =
-                        var(component.W(4), 0) -
-                        (var(component.W(0), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
-                         var(component.W(1), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
-                         var(component.W(2), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
-                         component_type::round_constant[z][1]);
+                            var(component.W(4), 0) -
+                            (var(component.W(0), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
+                             var(component.W(1), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
+                             var(component.W(2), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
+                             component_type::round_constant[z][1]);
                     auto constraint_3 =
-                        var(component.W(5), 0) -
-                        (var(component.W(0), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
-                         var(component.W(1), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
-                         var(component.W(2), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
-                         component_type::round_constant[z][2]);
+                            var(component.W(5), 0) -
+                            (var(component.W(0), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
+                             var(component.W(1), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
+                             var(component.W(2), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
+                             component_type::round_constant[z][2]);
 
                     auto constraint_4 =
-                        var(component.W(6), 0) -
-                        (var(component.W(3), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
-                         var(component.W(4), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
-                         var(component.W(5), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
-                         component_type::round_constant[z + 1][0]);
+                            var(component.W(6), 0) -
+                            (var(component.W(3), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
+                             var(component.W(4), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
+                             var(component.W(5), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
+                             component_type::round_constant[z + 1][0]);
                     auto constraint_5 =
-                        var(component.W(7), 0) -
-                        (var(component.W(3), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
-                         var(component.W(4), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
-                         var(component.W(5), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
-                         component_type::round_constant[z + 1][1]);
+                            var(component.W(7), 0) -
+                            (var(component.W(3), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
+                             var(component.W(4), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
+                             var(component.W(5), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
+                             component_type::round_constant[z + 1][1]);
                     auto constraint_6 =
-                        var(component.W(8), 0) -
-                        (var(component.W(3), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
-                         var(component.W(4), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
-                         var(component.W(5), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
-                         component_type::round_constant[z + 1][2]);
+                            var(component.W(8), 0) -
+                            (var(component.W(3), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
+                             var(component.W(4), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
+                             var(component.W(5), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
+                             component_type::round_constant[z + 1][2]);
 
                     auto constraint_7 =
-                        var(component.W(9), 0) -
-                        (var(component.W(6), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
-                         var(component.W(7), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
-                         var(component.W(8), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
-                         component_type::round_constant[z + 2][0]);
+                            var(component.W(9), 0) -
+                            (var(component.W(6), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
+                             var(component.W(7), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
+                             var(component.W(8), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
+                             component_type::round_constant[z + 2][0]);
 
                     auto constraint_8 =
-                        var(component.W(10), 0) -
-                        (var(component.W(6), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
-                         var(component.W(7), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
-                         var(component.W(8), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
-                         component_type::round_constant[z + 2][1]);
+                            var(component.W(10), 0) -
+                            (var(component.W(6), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
+                             var(component.W(7), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
+                             var(component.W(8), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
+                             component_type::round_constant[z + 2][1]);
                     auto constraint_9 =
-                        var(component.W(11), 0) -
-                        (var(component.W(6), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
-                         var(component.W(7), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
-                         var(component.W(8), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
-                         component_type::round_constant[z + 2][2]);
+                            var(component.W(11), 0) -
+                            (var(component.W(6), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
+                             var(component.W(7), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
+                             var(component.W(8), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
+                             component_type::round_constant[z + 2][2]);
 
                     auto constraint_10 =
-                        var(component.W(12), 0) -
-                        (var(component.W(9), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
-                         var(component.W(10), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
-                         var(component.W(11), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
-                         component_type::round_constant[z + 3][0]);
+                            var(component.W(12), 0) -
+                            (var(component.W(9), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
+                             var(component.W(10), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
+                             var(component.W(11), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
+                             component_type::round_constant[z + 3][0]);
                     auto constraint_11 =
-                        var(component.W(13), 0) -
-                        (var(component.W(9), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
-                         var(component.W(10), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
-                         var(component.W(11), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
-                         component_type::round_constant[z + 3][1]);
+                            var(component.W(13), 0) -
+                            (var(component.W(9), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
+                             var(component.W(10), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
+                             var(component.W(11), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
+                             component_type::round_constant[z + 3][1]);
                     auto constraint_12 =
-                        var(component.W(14), 0) -
-                        (var(component.W(9), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
-                         var(component.W(10), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
-                         var(component.W(11), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
-                         component_type::round_constant[z + 3][2]);
+                            var(component.W(14), 0) -
+                            (var(component.W(9), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
+                             var(component.W(10), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
+                             var(component.W(11), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
+                             component_type::round_constant[z + 3][2]);
 
                     auto constraint_13 =
-                        var(component.W(0), +1) -
-                        (var(component.W(12), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
-                         var(component.W(13), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
-                         var(component.W(14), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
-                         component_type::round_constant[z + 4][0]);
+                            var(component.W(0), +1) -
+                            (var(component.W(12), 0).pow(component_type::sbox_alpha) * component_type::mds[0][0] +
+                             var(component.W(13), 0).pow(component_type::sbox_alpha) * component_type::mds[0][1] +
+                             var(component.W(14), 0).pow(component_type::sbox_alpha) * component_type::mds[0][2] +
+                             component_type::round_constant[z + 4][0]);
                     auto constraint_14 =
-                        var(component.W(1), +1) -
-                        (var(component.W(12), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
-                         var(component.W(13), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
-                         var(component.W(14), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
-                         component_type::round_constant[z + 4][1]);
+                            var(component.W(1), +1) -
+                            (var(component.W(12), 0).pow(component_type::sbox_alpha) * component_type::mds[1][0] +
+                             var(component.W(13), 0).pow(component_type::sbox_alpha) * component_type::mds[1][1] +
+                             var(component.W(14), 0).pow(component_type::sbox_alpha) * component_type::mds[1][2] +
+                             component_type::round_constant[z + 4][1]);
                     auto constraint_15 =
-                        var(component.W(2), +1) -
-                        (var(component.W(12), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
-                         var(component.W(13), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
-                         var(component.W(14), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
-                         component_type::round_constant[z + 4][2]);
+                            var(component.W(2), +1) -
+                            (var(component.W(12), 0).pow(component_type::sbox_alpha) * component_type::mds[2][0] +
+                             var(component.W(13), 0).pow(component_type::sbox_alpha) * component_type::mds[2][1] +
+                             var(component.W(14), 0).pow(component_type::sbox_alpha) * component_type::mds[2][2] +
+                             component_type::round_constant[z + 4][2]);
                     selectors[j] = bp.add_gate(
-                        {constraint_1, constraint_2, constraint_3, constraint_4, constraint_5, constraint_6,
-                         constraint_7, constraint_8, constraint_9, constraint_10, constraint_11, constraint_12,
-                         constraint_13, constraint_14, constraint_15});
+                        {
+                            constraint_1, constraint_2, constraint_3, constraint_4, constraint_5, constraint_6,
+                            constraint_7, constraint_8, constraint_9, constraint_10, constraint_11, constraint_12,
+                            constraint_13, constraint_14, constraint_15
+                        });
                     j++;
                 }
                 return selectors;
@@ -368,31 +370,31 @@ namespace nil {
                 const plonk_poseidon<BlueprintFieldType, FieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_poseidon<BlueprintFieldType, FieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 // CRITICAL: these copy constraints might not be sufficient, but are definitely required.
                 // I've added copy constraints for the inputs, but internal ones might be missing
                 // Proceed with care
                 using var = typename plonk_poseidon<BlueprintFieldType, FieldType>::var;
                 for (std::size_t i = 0; i < 3; i++) {
-                    bp.add_copy_constraint({var(component.W(i), start_row_index, false), instance_input.input_state[i]});
+                    bp.add_copy_constraint({
+                        var(component.W(i), start_row_index, false), instance_input.input_state[i]
+                    });
                 }
             }
 
             template<typename BlueprintFieldType, typename FieldType>
             typename plonk_poseidon<BlueprintFieldType, FieldType>::result_type
-                generate_circuit(
-                    const plonk_poseidon<BlueprintFieldType, FieldType> &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_poseidon<BlueprintFieldType, FieldType>::input_type
-                        &instance_input,
-                    const std::size_t start_row_index) {
-
+            generate_circuit(
+                const plonk_poseidon<BlueprintFieldType, FieldType> &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_poseidon<BlueprintFieldType, FieldType>::input_type
+                &instance_input,
+                const std::size_t start_row_index) {
                 auto selector_indices = generate_gates(component, bp, assignment, instance_input);
                 for (std::size_t z = 0, i = 0;
                      z < plonk_poseidon<BlueprintFieldType, FieldType>::rounds_amount;
@@ -405,8 +407,8 @@ namespace nil {
                 return typename plonk_poseidon<BlueprintFieldType, FieldType>::result_type(
                     component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_PLONK_POSEIDON_HPP
+#endif // CRYPTO3_BLUEPRINT_PLONK_POSEIDON_HPP

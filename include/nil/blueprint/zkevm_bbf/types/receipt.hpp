@@ -34,7 +34,7 @@
 namespace nil {
     namespace blueprint {
         namespace bbf {
-            struct receipt{
+            struct receipt {
                 zkevm_word_type receipt_hash;
             }
         } // namespace bbf

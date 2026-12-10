@@ -26,18 +26,18 @@
 
 #include <nil/blueprint/bbf/generic.hpp>
 
-namespace nil::blueprint::bbf::zkevm_small_field{
+namespace nil::blueprint::bbf::zkevm_small_field {
     template<typename FieldType, GenerationStage stage>
     class word_size : public generic_component<FieldType, stage> {
         using generic_component<FieldType, stage>::allocate;
         using generic_component<FieldType, stage>::copy_constrain;
         using generic_component<FieldType, stage>::constrain;
 
-        public:
+    public:
         using typename generic_component<FieldType, stage>::TYPE;
         using typename generic_component<FieldType, stage>::context_type;
 
-        public:
+    public:
         TYPE size;
 
         // Computes the number of 32-byte words required to store a given number of bytes.

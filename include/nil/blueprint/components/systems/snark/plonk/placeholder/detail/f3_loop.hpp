@@ -41,12 +41,10 @@ namespace nil {
 
                 template<typename BlueprintFieldType>
                 class f3_loop<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    : public plonk_component<BlueprintFieldType> {
-
+                        : public plonk_component<BlueprintFieldType> {
                     constexpr static const std::uint32_t ConstantsAmount = 0;
 
                     constexpr static const std::size_t rows_amount_internal(std::size_t witness_amount, std::size_t n) {
-
                         std::size_t r = std::ceil(4.0 * n / witness_amount);
                         return r;
                     }
@@ -80,8 +78,8 @@ namespace nil {
                         std::size_t witness_amount;
                         std::size_t degree;
 
-                        gate_manifest_type(std::size_t witness_amount_, std::size_t degree_) :
-                            witness_amount(witness_amount_), degree(degree_) {
+                        gate_manifest_type(std::size_t witness_amount_, std::size_t degree_) : witness_amount(
+                            witness_amount_), degree(degree_) {
                         }
 
                         std::uint32_t gates_amount() const override {
@@ -102,7 +100,7 @@ namespace nil {
 
                     static manifest_type get_manifest(std::size_t m) {
                         static manifest_type manifest =
-                            manifest_type(std::shared_ptr<manifest_param>(new manifest_range_param(4, 15)), false);
+                                manifest_type(std::shared_ptr<manifest_param>(new manifest_range_param(4, 15)), false);
                         return manifest;
                     }
 
@@ -138,40 +136,41 @@ namespace nil {
                     };
 
                     template<typename ContainerType>
-                    f3_loop(ContainerType witness, std::size_t m_) :
-                        component_type(witness, {}, {}, get_manifest(m_)), m(m_) {};
+                    f3_loop(ContainerType witness, std::size_t m_) : component_type(witness, {}, {}, get_manifest(m_)),
+                                                                     m(m_) {
+                    };
 
                     template<typename WitnessContainerType, typename ConstantContainerType,
                              typename PublicInputContainerType>
                     f3_loop(WitnessContainerType witness, ConstantContainerType constant,
-                            PublicInputContainerType public_input, std::size_t m_) :
-                        component_type(witness, constant, public_input, get_manifest(m_)),
-                        m(m_) {};
+                            PublicInputContainerType public_input, std::size_t m_) : component_type(witness, constant,
+                            public_input, get_manifest(m_)),
+                        m(m_) {
+                    };
 
                     f3_loop(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                witnesses,
+                            witnesses,
                             std::initializer_list<typename component_type::constant_container_type::value_type>
-                                constants,
+                            constants,
                             std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                public_inputs,
-                            std::size_t m_) :
-                        component_type(witnesses, constants, public_inputs, get_manifest(m_)),
-                        m(m_) {};
+                            public_inputs,
+                            std::size_t m_) : component_type(witnesses, constants, public_inputs, get_manifest(m_)),
+                                              m(m_) {
+                    };
                 };
-            }    // namespace detail
+            } // namespace detail
 
             template<typename BlueprintFieldType>
             using plonk_f3_loop =
-                detail::f3_loop<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+            detail::f3_loop<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
             template<typename BlueprintFieldType>
             typename plonk_f3_loop<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_f3_loop<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_f3_loop<BlueprintFieldType>::input_type instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index;
                 std::size_t witness_amount = component.witness_amount();
 
@@ -201,7 +200,7 @@ namespace nil {
                 row += r;
 
                 return typename plonk_f3_loop<BlueprintFieldType>::result_type(component,
-                                                                                                      start_row_index);
+                                                                               start_row_index);
             }
 
             template<typename BlueprintFieldType>
@@ -209,16 +208,16 @@ namespace nil {
                 const plonk_f3_loop<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_f3_loop<BlueprintFieldType>::input_type instance_input) {
-
                 using var = typename plonk_f3_loop<BlueprintFieldType>::var;
                 std::size_t witness_amount = component.witness_amount();
 
                 std::vector<std::size_t> selectors;
 
                 auto constraint_1 =
-                    var(component.W(3), 0) - (var(component.W(1), 0) - var(component.W(2), 0)) * var(component.W(0), 0);
+                        var(component.W(3), 0) - (var(component.W(1), 0) - var(component.W(2), 0)) * var(
+                            component.W(0), 0);
                 selectors.push_back(bp.add_gate({constraint_1}));
 
                 if (witness_amount % 4 == 0) {
@@ -228,14 +227,14 @@ namespace nil {
 
                     for (std::size_t j = 7; j < witness_amount; j = j + 4) {
                         auto constraint_ =
-                            var(component.W(j), 0) - var(component.W(j - 4), 0) -
-                            (var(component.W(j - 2), 0) - var(component.W(j - 1), 0)) * var(component.W(j - 3), 0);
+                                var(component.W(j), 0) - var(component.W(j - 4), 0) -
+                                (var(component.W(j - 2), 0) - var(component.W(j - 1), 0)) * var(component.W(j - 3), 0);
                         selectors.push_back(bp.add_gate({constraint_2}));
                     }
                 } else if (witness_amount % 4 == 2) {
                     auto constraint_2 = var(component.W(1), 0) - var(component.W(witness_amount - 3), -1) -
                                         (var(component.W(witness_amount - 1), -1) - var(component.W(0), 0)) *
-                                            var(component.W(witness_amount - 2), -1);
+                                        var(component.W(witness_amount - 2), -1);
                     selectors.push_back(bp.add_gate({constraint_2}));
 
                     auto constraint_3 = var(component.W(3), 0) - var(component.W(witness_amount - 1), -1) -
@@ -244,26 +243,26 @@ namespace nil {
 
                     for (std::size_t j = 5; j < witness_amount; j = j + 2) {
                         auto constraint_ =
-                            var(component.W(j), 0) - var(component.W(j - 4), 0) -
-                            (var(component.W(j - 2), 0) - var(component.W(j - 1), 0)) * var(component.W(j - 3), 0);
+                                var(component.W(j), 0) - var(component.W(j - 4), 0) -
+                                (var(component.W(j - 2), 0) - var(component.W(j - 1), 0)) * var(component.W(j - 3), 0);
                         selectors.push_back(bp.add_gate({constraint_}));
                     }
-
                 } else {
                     auto constraint_2 =
-                        var(component.W(0), 0) - var(component.W(witness_amount - 4), -1) -
-                        (var(component.W(witness_amount - 2), -1) - var(component.W(witness_amount - 1), -1)) *
+                            var(component.W(0), 0) - var(component.W(witness_amount - 4), -1) -
+                            (var(component.W(witness_amount - 2), -1) - var(component.W(witness_amount - 1), -1)) *
                             var(component.W(witness_amount - 3), -1);
                     selectors.push_back(bp.add_gate({constraint_2}));
 
                     auto constraint_3 = var(component.W(1), 0) - var(component.W(witness_amount - 3), -1) -
                                         (var(component.W(witness_amount - 1), -1) - var(component.W(0), 0)) *
-                                            var(component.W(witness_amount - 2), -1);
+                                        var(component.W(witness_amount - 2), -1);
                     selectors.push_back(bp.add_gate({constraint_3}));
 
                     auto constraint_4 =
-                        var(component.W(2), 0) - var(component.W(witness_amount - 2), -1) -
-                        (var(component.W(0), 0) - var(component.W(1), 0)) * var(component.W(witness_amount - 1), -1);
+                            var(component.W(2), 0) - var(component.W(witness_amount - 2), -1) -
+                            (var(component.W(0), 0) - var(component.W(1), 0)) *
+                            var(component.W(witness_amount - 1), -1);
                     selectors.push_back(bp.add_gate({constraint_4}));
 
                     auto constraint_5 = var(component.W(3), 0) - var(component.W(witness_amount - 1), -1) -
@@ -272,8 +271,8 @@ namespace nil {
 
                     for (std::size_t j = 4; j < witness_amount; j++) {
                         auto constraint_ =
-                            var(component.W(j), 0) - var(component.W(j - 4), 0) -
-                            (var(component.W(j - 2), 0) - var(component.W(j - 1), 0)) * var(component.W(j - 3), 0);
+                                var(component.W(j), 0) - var(component.W(j - 4), 0) -
+                                (var(component.W(j - 2), 0) - var(component.W(j - 1), 0)) * var(component.W(j - 3), 0);
                         selectors.push_back(bp.add_gate({constraint_}));
                     }
                 }
@@ -286,10 +285,9 @@ namespace nil {
                 const plonk_f3_loop<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_f3_loop<BlueprintFieldType>::input_type instance_input,
                 const std::uint32_t start_row_index) {
-
                 using var = typename plonk_f3_loop<BlueprintFieldType>::var;
                 std::size_t row = start_row_index;
                 std::size_t witness_amount = component.witness_amount();
@@ -321,10 +319,9 @@ namespace nil {
                 const plonk_f3_loop<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_f3_loop<BlueprintFieldType>::input_type instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index;
                 std::size_t witness_amount = component.witness_amount();
 
@@ -398,11 +395,10 @@ namespace nil {
                 generate_copy_constraints(component, bp, assignment, instance_input, start_row_index);
 
                 return typename plonk_f3_loop<BlueprintFieldType>::result_type(component,
-                                                                                                      start_row_index);
+                                                                               start_row_index);
             }
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_F3_LOOP_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_F3_LOOP_HPP

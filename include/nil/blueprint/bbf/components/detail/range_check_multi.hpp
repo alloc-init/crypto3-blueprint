@@ -48,7 +48,7 @@ namespace nil {
                     using generic_component<FieldType, stage>::constrain;
                     using generic_component<FieldType, stage>::lookup;
 
-                  public:
+                public:
                     using typename generic_component<FieldType, stage>::TYPE;
                     using typename generic_component<FieldType, stage>::context_type;
                     using typename generic_component<FieldType, stage>::table_params;
@@ -57,7 +57,7 @@ namespace nil {
 
                     static const std::size_t bit_size_rc = 16;
 
-                  public:
+                public:
                     static table_params get_minimal_requirements(
                         std::size_t num_chunks, std::size_t bit_size_chunk) {
                         std::size_t num_rc_chunks = (bit_size_chunk / bit_size_rc) +
@@ -72,8 +72,8 @@ namespace nil {
                     }
 
                     static void allocate_public_inputs(
-                            context_type& ctx, input_type& input,
-                            std::size_t num_chunks, std::size_t bit_size_chunk) {
+                        context_type &ctx, input_type &input,
+                        std::size_t num_chunks, std::size_t bit_size_chunk) {
                         AllocatePublicInputChunks allocate_chunks(ctx, num_chunks);
 
                         std::size_t row = 0;
@@ -125,8 +125,8 @@ namespace nil {
 
                             if (first_chunk_size != 0) {
                                 lookup(Y[i][num_rc_chunks - 1] *
-                                           (integral_type(1)
-                                            << (bit_size_rc - first_chunk_size)),
+                                       (integral_type(1)
+                                        << (bit_size_rc - first_chunk_size)),
                                        "chunk_16_bits/full");
                             }
 
@@ -136,10 +136,9 @@ namespace nil {
                         }
                     }
                 };
+            } // namespace components
+        } // namespace bbf
+    } // namespace blueprint
+} // namespace nil
 
-            }  // namespace components
-        }  // namespace bbf
-    }  // namespace blueprint
-}  // namespace nil
-
-#endif  // CRYPTO3_BBF_COMPONENTS_RANGE_CHECK_MULTI_HPP
+#endif // CRYPTO3_BBF_COMPONENTS_RANGE_CHECK_MULTI_HPP

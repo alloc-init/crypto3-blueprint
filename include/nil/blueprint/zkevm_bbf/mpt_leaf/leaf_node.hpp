@@ -23,7 +23,7 @@
 //---------------------------------------------------------------------------//
 #pragma once
 
-#include <nil/crypto3/bench/scoped_profiler.hpp>
+#include <nil/blueprint/zkevm_bbf/util/scoped_profiler.hpp>
 #include <nil/crypto3/zk/snark/arithmetization/plonk/constraint_system.hpp>
 #include <nil/blueprint/zkevm_bbf/types/hashed_buffers.hpp>
 
@@ -39,9 +39,8 @@
 #include <nil/blueprint/zkevm_bbf/mpt_leaf/node_header.hpp>
 
 namespace nil::blueprint::bbf {
-
     template<typename FieldType, GenerationStage stage>
-    class leaf_node: public node_inner_array<FieldType, stage> {
+    class leaf_node : public node_inner_array<FieldType, stage> {
         using typename generic_component<FieldType, stage>::context_type;
         using RLPTable = typename bbf::rlp_table<FieldType, stage>;
         using KeccakTable = typename zkevm_small_field::keccak_table<FieldType, stage>;
@@ -62,8 +61,8 @@ namespace nil::blueprint::bbf {
 
         using node_inner_container = node_inner_container<FieldType, stage>;
 
-        node_inner_key* key;
-        node_inner_container* value;
+        node_inner_key *key;
+        node_inner_container *value;
         std::array<TYPE, 32> node_hash;
         TYPE query_offset;
         // std::vector<TYPE> key_prefix;
@@ -81,8 +80,8 @@ namespace nil::blueprint::bbf {
             mpt_type _trie_t,
             std::size_t _row_index,
             query_type _q_type = query_type::full_value_query
-        ): node_inner_array(context_object, _q_type)
-         , row_index(_row_index) {
+        ) : node_inner_array(context_object, _q_type)
+            , row_index(_row_index) {
             key = new node_inner_key(context_object, _trie_t);
             this->inners.push_back(key);
             value = new node_inner_container(context_object, _trie_t, _q_type);
@@ -91,7 +90,9 @@ namespace nil::blueprint::bbf {
             // key_prefix.resize(key->trie_key_size);
         }
 
-        void set_data(std::vector<zkevm_word_type> key_raw, std::vector<zkevm_word_type> value_raw, std::vector<zkevm_word_type> original_key, std::size_t _query_offset, std::size_t _query_selector=0) {
+        void set_data(std::vector<zkevm_word_type> key_raw, std::vector<zkevm_word_type> value_raw,
+                      std::vector<zkevm_word_type> original_key, std::size_t _query_offset,
+                      std::size_t _query_selector = 0) {
             query_offset = _query_offset;
             query_selector = _query_selector;
             peek_and_encode_data(key_raw, value_raw, original_key);
@@ -103,10 +104,12 @@ namespace nil::blueprint::bbf {
             query_value_len = value->get_query_value_len();
         }
 
-        void peek_and_encode_data(std::vector<zkevm_word_type> key_raw, std::vector<zkevm_word_type> value_raw, std::vector<zkevm_word_type> original_key_raw) {
+        void peek_and_encode_data(std::vector<zkevm_word_type> key_raw, std::vector<zkevm_word_type> value_raw,
+                                  std::vector<zkevm_word_type> original_key_raw) {
             std::vector<zkevm_word_type> key_copy(key_raw.begin(), key_raw.end());
             std::vector<zkevm_word_type> value_copy(value_raw.begin(), value_raw.end());
-            this->h->peek_and_encode_data(get_rlp_length(key_raw) + get_rlp_length(value_raw), rlp_encoding_index, rlc_accumulator, true);
+            this->h->peek_and_encode_data(get_rlp_length(key_raw) + get_rlp_length(value_raw), rlp_encoding_index,
+                                          rlc_accumulator, true);
             key->peek_and_encode_data(key_raw, rlp_encoding_index, rlc_accumulator);
             BOOST_ASSERT_MSG(key_raw.size() == 0, "Error in RLP encoding of key!");
             value->peek_and_encode_data(value_raw, rlp_encoding_index, rlc_accumulator);
@@ -125,12 +128,12 @@ namespace nil::blueprint::bbf {
             std::stringstream ss;
             ss << "rlp prefix:\n" << std::endl;
             ss << "hash:\n";
-            for (auto &i : node_hash)
+            for (auto &i: node_hash)
                 ss << std::hex << i << std::dec << " ";
 
             ss << this->header->print();
             ss << "\tquery values:\n\t";
-            for (auto &v : query_value)
+            for (auto &v: query_value)
                 ss << v << " ";
             ss << std::endl;
             ss << "\tquery offset:\t" << query_offset << std::endl;
@@ -148,15 +151,15 @@ namespace nil::blueprint::bbf {
             std::stringstream ss;
             ss << "original key:\t";
 
-            for (auto &i : key->original_key) {
+            for (auto &i: key->original_key) {
                 if (i <= 0xF)
                     ss << "0";
                 ss << std::hex << i << std::dec;
             }
             ss << std::endl;
             ss << "query offset:\t" << query_offset << std::endl;
-            ss << "query value:\t"; 
-            for (auto &v : query_value) {
+            ss << "query value:\t";
+            for (auto &v: query_value) {
                 ss << std::hex << v << std::dec << " ";
             }
             ss << std::endl;
@@ -166,24 +169,24 @@ namespace nil::blueprint::bbf {
             return ss.str();
         }
 
-        void allocate_witness(){
+        void allocate_witness() {
             std::size_t column_index = 0;
             for (size_t i = 0; i < key->original_key.size(); i++)
-                allocate(key->original_key[i], column_index ++, row_index); 
+                allocate(key->original_key[i], column_index++, row_index);
             if (this->q_type == query_type::single_byte_query)
-                allocate(query_offset, column_index ++, row_index);
+                allocate(query_offset, column_index++, row_index);
 
             for (size_t i = 0; i < query_value.size(); i++)
-                allocate(query_value[i], column_index ++, row_index);
+                allocate(query_value[i], column_index++, row_index);
 
-            allocate(query_selector, column_index ++, row_index);
+            allocate(query_selector, column_index++, row_index);
             if (this->q_type == query_type::single_byte_query)
-                allocate(query_value_len, column_index ++, row_index);
+                allocate(query_value_len, column_index++, row_index);
 
-            allocate(node_exists, column_index ++, row_index);
-            allocate(this->rlc_challenge, column_index ++, row_index);
+            allocate(node_exists, column_index++, row_index);
+            allocate(this->rlc_challenge, column_index++, row_index);
             for (size_t i = 0; i < node_hash.size(); i++)
-                allocate(node_hash[i], column_index ++, row_index); 
+                allocate(node_hash[i], column_index++, row_index);
             node_inner_array::allocate_witness(column_index, row_index);
             // std::cout << "witnessesss " << column_index << std::endl;
         }
@@ -201,7 +204,6 @@ namespace nil::blueprint::bbf {
             TYPE parent_length = key->get_prefix_length() * 2 + child_nibble_present - 1;
             std::vector<TYPE> accumulated_key = key->get_accumulated_key();
             // TODO lookup main MPT circuit table to find the position of this leaf-node
-
         }
 
         void constraints() {
@@ -227,7 +229,6 @@ namespace nil::blueprint::bbf {
         }
 
     protected:
-
         void _set_hash_input(std::vector<zkevm_word_type> key_raw, std::vector<zkevm_word_type> value_raw) {
             for (size_t i = 0; i < this->header->prefix_exists.size(); i++) {
                 if (this->header->prefix_exists[i] == 1)
@@ -257,7 +258,5 @@ namespace nil::blueprint::bbf {
             for (auto &w: w_to_8(nil::blueprint::zkevm_keccak_hash(buffer)))
                 node_hash[i++] = w;
         }
-
     };
 }
-

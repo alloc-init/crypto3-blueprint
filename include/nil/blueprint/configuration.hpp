@@ -36,8 +36,12 @@ namespace nil {
                 std::size_t column;
 
                 coordinates() = default;
-                coordinates(std::size_t row_, std::size_t column_) : row(row_), column(column_) {};
-                coordinates(std::pair<std::size_t, std::size_t> pair) : row(pair.first), column(pair.second) {};
+
+                coordinates(std::size_t row_, std::size_t column_) : row(row_), column(column_) {
+                };
+
+                coordinates(std::pair<std::size_t, std::size_t> pair) : row(pair.first), column(pair.second) {
+                };
 
                 bool operator==(const coordinates &other) const {
                     return row == other.row && column == other.column;
@@ -59,19 +63,20 @@ namespace nil {
             std::string name;
 
             configuration() = default;
+
             configuration(
                 std::pair<std::size_t, std::size_t>
-                    first_coordinate_,
+                first_coordinate_,
                 std::pair<std::size_t, std::size_t>
-                    last_coordinate_,
+                last_coordinate_,
                 std::vector<std::pair<std::size_t, std::size_t>>
-                    copy_to_,
+                copy_to_,
                 std::vector<std::vector<std::pair<std::size_t, std::size_t>>>
-                    constraints_,
+                constraints_,
                 std::vector<std::vector<std::pair<std::size_t, std::size_t>>>
-                    lookups_,
+                lookups_,
                 std::pair<std::size_t, std::size_t>
-                    copy_from_
+                copy_from_
             ) {
                 first_coordinate = coordinates(first_coordinate_);
                 last_coordinate = coordinates(last_coordinate_);
@@ -97,14 +102,14 @@ namespace nil {
 
             bool operator==(const configuration &other) const {
                 return first_coordinate == other.first_coordinate && last_coordinate == other.last_coordinate &&
-                        copy_to == other.copy_to && constraints == other.constraints &&
-                        lookups == other.lookups && copy_from == other.copy_from;
+                       copy_to == other.copy_to && constraints == other.constraints &&
+                       lookups == other.lookups && copy_from == other.copy_from;
             }
 
             bool operator<(const configuration &other) const {
                 return first_coordinate < other.first_coordinate ||
-                        (first_coordinate == other.first_coordinate && last_coordinate < other.last_coordinate);
+                       (first_coordinate == other.first_coordinate && last_coordinate < other.last_coordinate);
             }
         };
-    }    // namespace blueprint
-}    // namespace nil
+    } // namespace blueprint
+} // namespace nil

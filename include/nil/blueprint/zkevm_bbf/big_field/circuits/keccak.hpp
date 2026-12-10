@@ -28,7 +28,7 @@
 #include <nil/blueprint/bbf/generic.hpp>
 #include <nil/blueprint/zkevm_bbf/big_field/subcomponents/keccak_table.hpp>
 
-namespace nil::blueprint::bbf::zkevm_big_field{
+namespace nil::blueprint::bbf::zkevm_big_field {
     template<typename FieldType, GenerationStage stage>
     class zkevm_keccak : public generic_component<FieldType, stage> {
         using typename generic_component<FieldType, stage>::context_type;
@@ -44,10 +44,11 @@ namespace nil::blueprint::bbf::zkevm_big_field{
 
         using typename generic_component<FieldType, stage>::table_params;
         using typename generic_component<FieldType, stage>::TYPE;
-        using integral_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<257>>;
+        using integral_type = boost::multiprecision::number<boost::multiprecision::backends::cpp_int_modular_backend<
+            257>>;
         using private_input_type =
-            typename std::conditional<stage == GenerationStage::ASSIGNMENT,
-                                    zkevm_keccak_buffers, std::nullptr_t>::type;
+        typename std::conditional<stage == GenerationStage::ASSIGNMENT,
+            zkevm_keccak_buffers, std::nullptr_t>::type;
 
         struct input_type {
             TYPE rlc_challenge;
@@ -61,33 +62,34 @@ namespace nil::blueprint::bbf::zkevm_big_field{
                 .public_inputs = 1,
                 .constants = 3,
                 .rows = KeccakDynamic::get_minimal_requirements(max_keccak_blocks)
-                            .rows};
+                .rows
+            };
         }
 
-        static void allocate_public_inputs(context_type& context,
-                                        input_type& input,
-                                        std::size_t max_keccak_blocks) {
+        static void allocate_public_inputs(context_type &context,
+                                           input_type &input,
+                                           std::size_t max_keccak_blocks) {
             context.allocate(input.rlc_challenge, 0, 0,
-                            column_type::public_input);
+                             column_type::public_input);
         }
 
-        zkevm_keccak(context_type& context_object, const input_type& input,
-                    std::size_t max_keccak_blocks)
+        zkevm_keccak(context_type &context_object, const input_type &input,
+                     std::size_t max_keccak_blocks)
             : generic_component<FieldType, stage>(context_object) {
             std::vector<std::size_t> keccak_lookup_area;
             std::vector<std::size_t> keccak_dynamic_lookup_area;
             std::size_t current_column = 0;
             std::size_t dynamic_rows =
-                KeccakDynamic::get_minimal_requirements(max_keccak_blocks).rows;
+                    KeccakDynamic::get_minimal_requirements(max_keccak_blocks).rows;
 
             for (std::size_t i = 0; i < KeccakTable::get_witness_amount(); i++) {
                 keccak_lookup_area.push_back(current_column++);
             }
 
             for (std::size_t i = 0;
-                i < KeccakDynamic::get_minimal_requirements(max_keccak_blocks)
-                        .witnesses;
-                i++) {
+                 i < KeccakDynamic::get_minimal_requirements(max_keccak_blocks)
+                 .witnesses;
+                 i++) {
                 keccak_dynamic_lookup_area.push_back(current_column++);
             }
 
@@ -103,9 +105,9 @@ namespace nil::blueprint::bbf::zkevm_big_field{
             if constexpr (stage == GenerationStage::ASSIGNMENT) {
                 rlc_challenge = input.rlc_challenge;
                 input_dynamic.rlc_challenge = input.rlc_challenge;
-                for (const auto& item : input.private_input.get_data()) {
-                    const auto& buffer = item.first;
-                    const auto& zkevm_word = item.second;
+                for (const auto &item: input.private_input.get_data()) {
+                    const auto &buffer = item.first;
+                    const auto &zkevm_word = item.second;
 
                     TYPE hi = w_hi<FieldType>(zkevm_word);
                     TYPE lo = w_lo<FieldType>(zkevm_word);
@@ -117,21 +119,26 @@ namespace nil::blueprint::bbf::zkevm_big_field{
                 input_keccak_table.private_input = input.private_input;
             }
             KeccakTable kt =
-                KeccakTable(keccak_ct, input_keccak_table, max_keccak_blocks);
+                    KeccakTable(keccak_ct, input_keccak_table, max_keccak_blocks);
 
             allocate(rlc_challenge, 0, 0);
+            copy_constrain(input.rlc_challenge, rlc_challenge);
             input_dynamic.rlc_challenge = rlc_challenge;
             KeccakDynamic kd = KeccakDynamic(keccak_dynamic_ct, input_dynamic,
-                                            max_keccak_blocks);
+                                             max_keccak_blocks);
 
             if constexpr (stage == GenerationStage::CONSTRAINTS) {
                 std::vector<TYPE> tmp;
                 for (std::size_t i = 0; i < max_keccak_blocks; i++) {
-                    tmp = {TYPE(1), kt.RLC[i], kt.hash_hi[i], kt.hash_lo[i],
-                        kt.is_last[i]};
+                    tmp = {
+                        TYPE(1), kt.RLC[i], kt.hash_hi[i], kt.hash_lo[i],
+                        kt.is_last[i]
+                    };
                     lookup(tmp, "keccak_dynamic");
-                    tmp = {kd.m[i].h.is_last, kd.m[i].h.RLC, kd.m[i].h.hash_hi,
-                        kd.m[i].h.hash_lo};
+                    tmp = {
+                        kd.m[i].h.is_last, kd.m[i].h.RLC, kd.m[i].h.hash_hi,
+                        kd.m[i].h.hash_lo
+                    };
                     lookup(tmp, "keccak_table");
                 }
             }

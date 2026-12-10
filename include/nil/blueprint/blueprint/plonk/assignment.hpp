@@ -67,7 +67,7 @@ namespace nil {
                     return p1.first.get() < p2.first.get();
                 }
             };
-        }   // namespace detail
+        } // namespace detail
 
         template<typename ArithmetizationType>
         class assignment;
@@ -97,16 +97,24 @@ namespace nil {
         template<typename ComponentType>
         struct component_params_type_v;;
 
-        struct _batch : boost::type_erasure::placeholder {};
-        struct _component : boost::type_erasure::placeholder {};
-        struct _input_type : boost::type_erasure::placeholder {};
-        struct _result_type : boost::type_erasure::placeholder {};
-        struct _variadics : boost::type_erasure::placeholder {};
+        struct _batch : boost::type_erasure::placeholder {
+        };
+
+        struct _component : boost::type_erasure::placeholder {
+        };
+
+        struct _input_type : boost::type_erasure::placeholder {
+        };
+
+        struct _result_type : boost::type_erasure::placeholder {
+        };
+
+        struct _variadics : boost::type_erasure::placeholder {
+        };
 
         template<typename BlueprintFieldType>
         class assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
                 : public crypto3::zk::snark::plonk_assignment_table<BlueprintFieldType> {
-
             using zk_type = crypto3::zk::snark::plonk_assignment_table<BlueprintFieldType>;
 
             typedef crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType> ArithmetizationType;
@@ -129,10 +137,11 @@ namespace nil {
                     has_name<_batch>,
                     boost::type_erasure::same_type<boost::type_erasure::deduced<input_type_v<_batch>>, _input_type>,
                     boost::type_erasure::same_type<boost::type_erasure::deduced<result_type_v<_batch>>, _result_type>,
-                    boost::type_erasure::same_type<boost::type_erasure::deduced<component_params_type_v<_batch>>, _variadics>,
+                    boost::type_erasure::same_type<boost::type_erasure::deduced<component_params_type_v<_batch>>,
+                        _variadics>,
                     boost::type_erasure::less_than_comparable<_batch>,
                     boost::type_erasure::copy_constructible<_batch>,
-                    boost::type_erasure::constructible<_batch(assignment<ArithmetizationType>&, _variadics)>,
+                    boost::type_erasure::constructible<_batch(assignment<ArithmetizationType> &, _variadics)>,
                     boost::type_erasure::destructible<_batch>,
                     boost::type_erasure::typeid_<_batch>,
                     boost::type_erasure::relaxed>,
@@ -146,7 +155,7 @@ namespace nil {
             // for constants which we are going to try to put into arbitrary places
             boost::container::stable_vector<value_type> assignment_batch_constant_storage;
             std::set<std::pair<std::reference_wrapper<const value_type>, std::size_t>, constant_set_compare_type>
-                assignment_batch_constant_storage_set;
+            assignment_batch_constant_storage_set;
             shared_container_type shared_storage; // results of the previously prover
             std::set<std::uint32_t> lookup_constant_cols;
             std::set<std::uint32_t> lookup_selector_cols;
@@ -155,9 +164,11 @@ namespace nil {
             using ranges = std::vector<std::pair<std::size_t, std::size_t>>;
 
         public:
-            static constexpr const std::size_t private_storage_index = std::numeric_limits<std::size_t>::max()-2;
-            static constexpr const std::size_t batch_private_storage_index = std::numeric_limits<std::size_t>::max() - 3;
-            static constexpr const std::size_t batch_constant_storage_index = std::numeric_limits<std::size_t>::max() - 4;
+            static constexpr const std::size_t private_storage_index = std::numeric_limits<std::size_t>::max() - 2;
+            static constexpr const std::size_t batch_private_storage_index =
+                    std::numeric_limits<std::size_t>::max() - 3;
+            static constexpr const std::size_t batch_constant_storage_index =
+                    std::numeric_limits<std::size_t>::max() - 4;
 
             assignment(std::size_t witness_amount, std::size_t public_input_amount,
                        std::size_t constant_amount, std::size_t selector_amount)
@@ -175,27 +186,25 @@ namespace nil {
 
             template<typename ComponentType, typename... ComponentParams>
             typename ComponentType::result_type add_input_to_batch_assignment(
-                    const typename ComponentType::input_type &input,
-                    ComponentParams... params) {
-
+                const typename ComponentType::input_type &input,
+                ComponentParams... params) {
                 return add_input_to_batch<ComponentType>(input, false, params...);
             }
 
             template<typename ComponentType, typename... ComponentParams>
             typename ComponentType::result_type add_input_to_batch_circuit(
-                    const typename ComponentType::input_type &input,
-                    ComponentParams... params) {
-
+                const typename ComponentType::input_type &input,
+                ComponentParams... params) {
                 return add_input_to_batch<ComponentType>(input, true, params...);
             }
 
             template<typename ComponentType, typename... ComponentParams>
             typename ComponentType::result_type add_input_to_batch(
-                    const typename ComponentType::input_type &input,
-                    bool called_from_generate_circuit,
-                    ComponentParams... params) {
+                const typename ComponentType::input_type &input,
+                bool called_from_generate_circuit,
+                ComponentParams... params) {
                 using batching_type = component_batch<ArithmetizationType, BlueprintFieldType, ComponentType,
-                                                      ComponentParams...>;
+                    ComponentParams...>;
                 batching_type batch(*this, std::tuple<ComponentParams...>(params...));
                 auto it = component_batches.find(batch);
                 if (it == component_batches.end()) {
@@ -204,7 +213,7 @@ namespace nil {
                     return result;
                 } else {
                     // safe because the ordering doesn't depend on the batch inputs
-                    return boost::type_erasure::any_cast<batching_type&>(const_cast<batcher_type&>(*it))
+                    return boost::type_erasure::any_cast<batching_type &>(const_cast<batcher_type &>(*it))
                             .add_input(input, called_from_generate_circuit);
                 }
             }
@@ -212,14 +221,14 @@ namespace nil {
             std::size_t finalize_component_batches(nil::blueprint::circuit<ArithmetizationType> &bp,
                                                    std::size_t start_row_index) {
                 std::size_t next_row_index = start_row_index;
-                for (auto& batch : component_batches) {
+                for (auto &batch: component_batches) {
                     // safe because the ordering doesn't depend on the batch inputs
-                    next_row_index = const_cast<batcher_type&>(batch).finalize_batch(
-                            bp, batch_variable_map, next_row_index);
+                    next_row_index = const_cast<batcher_type &>(batch).finalize_batch(
+                        bp, batch_variable_map, next_row_index);
                 }
                 auto &copy_constraints = bp.mutable_copy_constraints();
-                for (auto &constraint : copy_constraints) {
-                    for (auto variable : {&(constraint.first), &(constraint.second)}) {
+                for (auto &constraint: copy_constraints) {
+                    for (auto variable: {&(constraint.first), &(constraint.second)}) {
                         if (batch_variable_map.find(*variable) != batch_variable_map.end()) {
                             *variable = batch_variable_map[*variable];
                         }
@@ -228,16 +237,16 @@ namespace nil {
                 return next_row_index;
             }
 
-            const std::unordered_map<var, var>& get_batch_variable_map() const {
+            const std::unordered_map<var, var> &get_batch_variable_map() const {
                 return batch_variable_map;
             }
 
             // currently only supports a single constant column to batch things into
             // ideally we should not require more than one
             std::size_t finalize_constant_batches(
-                    nil::blueprint::circuit<ArithmetizationType> &bp,
-                    std::size_t const_column,
-                    std::size_t start_row_index = 1) {
+                nil::blueprint::circuit<ArithmetizationType> &bp,
+                std::size_t const_column,
+                std::size_t start_row_index = 1) {
                 if (assignment_batch_constant_storage.size() == 0) {
                     return start_row_index;
                 }
@@ -248,30 +257,30 @@ namespace nil {
                     const auto &immutable_copy_constraints = bp.copy_constraints();
                     auto var_check = [const_column, start_row_index](const var &variable) -> bool {
                         return variable.type == var::column_type::constant &&
-                                variable.index == const_column &&
-                                variable.rotation >= start_row_index;
+                               variable.index == const_column &&
+                               variable.rotation >= start_row_index;
                     };
-                    for (const auto &constraint : immutable_copy_constraints) {
-                        for (const auto variable : {&(constraint.first), &(constraint.second)}) {
+                    for (const auto &constraint: immutable_copy_constraints) {
+                        for (const auto variable: {&(constraint.first), &(constraint.second)}) {
                             if (var_check(*variable)) {
                                 used_constants[variable->rotation - start_row_index] = true;
                             }
                         }
                     }
                     const auto &gates = bp.gates();
-                    for (const auto &gate : gates) {
+                    for (const auto &gate: gates) {
                         std::unordered_set<var> variable_set;
                         std::function<void(var)> variable_extractor =
-                            [&variable_set, &var_check](const var &variable) {
-                                if (var_check(variable)) {
-                                    variable_set.insert(variable);
-                                }
-                            };
+                                [&variable_set, &var_check](const var &variable) {
+                            if (var_check(variable)) {
+                                variable_set.insert(variable);
+                            }
+                        };
                         nil::crypto3::zk::snark::expression_for_each_variable_visitor<var> visitor(variable_extractor);
-                        for (const auto &constraint : gate.constraints) {
+                        for (const auto &constraint: gate.constraints) {
                             visitor.visit(constraint);
                         }
-                        for (const auto &variable : variable_set) {
+                        for (const auto &variable: variable_set) {
                             for (std::size_t row = start_row_index - 1;
                                  row < this->selector_column_size(gate.selector_index); row++) {
                                 if (this->selector(gate.selector_index, row) == value_type::one()) {
@@ -281,21 +290,21 @@ namespace nil {
                         }
                     }
                     const auto &lookup_gates = bp.lookup_gates();
-                    for (const auto &gate : lookup_gates) {
+                    for (const auto &gate: lookup_gates) {
                         std::unordered_set<var> variable_set;
                         std::function<void(var)> variable_extractor =
-                            [&variable_set, &var_check](const var &variable) {
-                                if (var_check(variable)) {
-                                    variable_set.insert(variable);
-                                }
-                            };
+                                [&variable_set, &var_check](const var &variable) {
+                            if (var_check(variable)) {
+                                variable_set.insert(variable);
+                            }
+                        };
                         nil::crypto3::zk::snark::expression_for_each_variable_visitor<var> visitor(variable_extractor);
-                        for (const auto &lookup_constraint : gate.constraints) {
-                            for (const auto &constraint : lookup_constraint.lookup_input) {
+                        for (const auto &lookup_constraint: gate.constraints) {
+                            for (const auto &constraint: lookup_constraint.lookup_input) {
                                 visitor.visit(constraint);
                             }
                         }
-                        for (const auto &variable : variable_set) {
+                        for (const auto &variable: variable_set) {
                             for (std::size_t row = start_row_index - 1;
                                  row < this->selector_column_size(gate.tag_index); row++) {
                                 if (this->selector(gate.tag_index, row) == BlueprintFieldType::value_type::one()) {
@@ -313,15 +322,15 @@ namespace nil {
                         row++;
                     }
                     const var curr_batch_var =
-                        var(batch_constant_storage_index, constant_index, false, var::column_type::constant);
+                            var(batch_constant_storage_index, constant_index, false, var::column_type::constant);
                     const var curr_bp_var = var(const_column, row, false, var::column_type::constant);
                     this->constant(const_column, row) = assignment_batch_constant_storage[constant_index];
                     batch_variable_map[curr_batch_var] = curr_bp_var;
                     row++;
                 }
                 auto &copy_constraints = bp.mutable_copy_constraints();
-                for (auto &constraint : copy_constraints) {
-                    for (auto variable : {&(constraint.first), &(constraint.second)}) {
+                for (auto &constraint: copy_constraints) {
+                    for (auto variable: {&(constraint.first), &(constraint.second)}) {
                         if (batch_variable_map.find(*variable) != batch_variable_map.end()) {
                             *variable = batch_variable_map[*variable];
                         }
@@ -331,7 +340,6 @@ namespace nil {
             }
 
             virtual value_type &selector(std::size_t selector_index, std::uint32_t row_index) {
-
                 assert(selector_index < this->_public_table->_selectors.size());
 
                 if (this->_public_table->_selectors[selector_index].size() <= row_index)
@@ -341,14 +349,13 @@ namespace nil {
             }
 
             virtual value_type selector(std::size_t selector_index, std::uint32_t row_index) const {
-
                 assert(selector_index < this->_public_table->_selectors.size());
                 assert(row_index < this->_public_table->_selectors[selector_index].size());
 
                 return this->_public_table->_selectors[selector_index][row_index];
             }
 
-            virtual const column_type& selector(std::uint32_t index) const {
+            virtual const column_type &selector(std::uint32_t index) const {
                 return zk_type::selector(index);
             }
 
@@ -369,28 +376,28 @@ namespace nil {
             }
 
             virtual void enable_selector(const std::size_t selector_index, const std::size_t row_index) {
-
                 selector(selector_index, row_index) = BlueprintFieldType::value_type::one();
-                assignment_allocated_rows = std::uint32_t(std::max(std::size_t(assignment_allocated_rows), row_index + 1));
+                assignment_allocated_rows = std::uint32_t(
+                    std::max(std::size_t(assignment_allocated_rows), row_index + 1));
             }
 
             virtual void enable_selector(const std::size_t selector_index,
-                                 const std::size_t begin_row_index,
-                                 const std::size_t end_row_index,
-                                 const std::size_t index_step = 1) {
-
+                                         const std::size_t begin_row_index,
+                                         const std::size_t end_row_index,
+                                         const std::size_t index_step = 1) {
                 for (std::size_t row_index = begin_row_index; row_index <= end_row_index; row_index += index_step) {
                     enable_selector(selector_index, row_index);
                 }
-                assignment_allocated_rows = std::uint32_t(std::max(std::size_t(assignment_allocated_rows), end_row_index));
+                assignment_allocated_rows = std::uint32_t(
+                    std::max(std::size_t(assignment_allocated_rows), end_row_index));
             }
 
-            void fill_selector(std::uint32_t index, const column_type& column) override {
+            void fill_selector(std::uint32_t index, const column_type &column) override {
                 lookup_selector_cols.insert(index);
                 zk_type::fill_selector(index, column);
             }
 
-            virtual const std::set<std::uint32_t>& get_lookup_selector_cols() const {
+            virtual const std::set<std::uint32_t> &get_lookup_selector_cols() const {
                 return lookup_selector_cols;
             }
 
@@ -418,7 +425,7 @@ namespace nil {
                 return shared_storage.size();
             }
 
-            virtual const column_type& shared(std::uint32_t index) const {
+            virtual const column_type &shared(std::uint32_t index) const {
                 return shared_storage[index];
             }
 
@@ -447,13 +454,12 @@ namespace nil {
                 return zk_type::witnesses_amount();
             }
 
-            virtual const column_type& witness(std::uint32_t index) const {
+            virtual const column_type &witness(std::uint32_t index) const {
                 return zk_type::witness(index);
             }
 
             virtual value_type &public_input(
                 std::uint32_t public_input_index, std::uint32_t row_index) {
-
                 BLUEPRINT_ASSERT(public_input_index < zk_type::public_inputs_amount());
 
                 if (zk_type::public_input_column_size(public_input_index) <= row_index)
@@ -464,7 +470,6 @@ namespace nil {
 
             virtual value_type public_input(
                 std::uint32_t public_input_index, std::uint32_t row_index) const {
-
                 BLUEPRINT_ASSERT(public_input_index < zk_type::public_inputs_amount());
                 BLUEPRINT_ASSERT(row_index < zk_type::public_input_column_size(public_input_index));
 
@@ -479,13 +484,12 @@ namespace nil {
                 return zk_type::public_inputs_amount();
             }
 
-            virtual const column_type& public_input(std::uint32_t index) const {
+            virtual const column_type &public_input(std::uint32_t index) const {
                 return zk_type::public_input(index);
             }
 
             virtual value_type &constant(
                 std::uint32_t constant_index, std::uint32_t row_index) {
-
                 BLUEPRINT_ASSERT(constant_index < zk_type::constants_amount());
 
                 if (zk_type::constant_column_size(constant_index) <= row_index)
@@ -497,23 +501,22 @@ namespace nil {
 
             virtual value_type constant(
                 std::uint32_t constant_index, std::uint32_t row_index) const {
-
                 BLUEPRINT_ASSERT(constant_index < zk_type::constants_amount());
                 BLUEPRINT_ASSERT(row_index < zk_type::constant_column_size(constant_index));
 
                 return zk_type::constant(constant_index)[row_index];
             }
 
-            virtual const column_type& constant(std::uint32_t index) const {
+            virtual const column_type &constant(std::uint32_t index) const {
                 return zk_type::constant(index);
             }
 
-            void fill_constant(std::uint32_t index, const column_type& column) override {
+            void fill_constant(std::uint32_t index, const column_type &column) override {
                 lookup_constant_cols.insert(index);
                 zk_type::fill_constant(index, column);
             }
 
-            virtual const std::set<std::uint32_t>& get_lookup_constant_cols() const {
+            virtual const std::set<std::uint32_t> &get_lookup_constant_cols() const {
                 return lookup_constant_cols;
             }
 
@@ -586,8 +589,9 @@ namespace nil {
                     std::make_pair<std::reference_wrapper<const value_type>, std::size_t>(std::cref(value), 0));
                 if (existing_const == assignment_batch_constant_storage_set.end()) {
                     assignment_batch_constant_storage.push_back(value);
-                    assignment_batch_constant_storage_set.insert(std::make_pair(std::cref(assignment_batch_constant_storage.back()),
-                                                                                assignment_batch_constant_storage.size() - 1));
+                    assignment_batch_constant_storage_set.insert(std::make_pair(
+                        std::cref(assignment_batch_constant_storage.back()),
+                        assignment_batch_constant_storage.size() - 1));
                     return var(batch_constant_storage_index, assignment_batch_constant_storage.size() - 1, false,
                                var::column_type::constant);
                 } else {
@@ -645,9 +649,9 @@ namespace nil {
             // todo delete this impl as soon as old zkevm is removed
             virtual void export_table(std::ostream &os, bool wide_export = false) const {
                 std::size_t witnesses_size = this->_private_table->witnesses_amount(),
-                            public_size = this->_public_table->public_inputs_amount(),
-                            constants_size = this->_public_table->constants_amount(),
-                            selectors_size = this->_public_table->selectors_amount();
+                        public_size = this->_public_table->public_inputs_amount(),
+                        constants_size = this->_public_table->constants_amount(),
+                        selectors_size = this->_public_table->selectors_amount();
                 std::uint32_t size = this->max_size();
 
                 ranges rows;
@@ -682,62 +686,62 @@ namespace nil {
                 // wide_export is for e.g. potentiall fuzzer: does fixed width elements
                 std::ios_base::fmtflags os_flags(os.flags());
                 std::size_t total_witnesses_size = this->_private_table->witnesses_amount(),
-                            total_public_size = this->_public_table->public_inputs_amount(),
-                            total_constants_size = this->_public_table->constants_amount(),
-                            total_selectors_size = this->_public_table->selectors_amount();
+                        total_public_size = this->_public_table->public_inputs_amount(),
+                        total_constants_size = this->_public_table->constants_amount(),
+                        total_selectors_size = this->_public_table->selectors_amount();
                 std::uint32_t total_size = this->max_size();
 
                 os << std::dec;
 
                 os << "witnesses_size: " << total_witnesses_size << " "
-                   << "public_inputs_size: " << total_public_size << " "
-                   << "constants_size: " << total_constants_size << " "
-                   << "selectors_size: " << total_selectors_size << " "
-                   << "max_size: " << total_size << "\n";
+                        << "public_inputs_size: " << total_public_size << " "
+                        << "constants_size: " << total_constants_size << " "
+                        << "selectors_size: " << total_selectors_size << " "
+                        << "max_size: " << total_size << "\n";
 
                 os << std::hex << std::setfill('0');
                 std::uint32_t width = wide_export ? (BlueprintFieldType::modulus_bits + 4 - 1) / 4 : 0;
 
-                for (auto [lower_row, upper_row] : rows) {
+                for (auto [lower_row, upper_row]: rows) {
                     for (std::uint32_t i = lower_row; i <= upper_row; i++) {
-                        for (auto [lower_witness, upper_witness] : witnesses) {
+                        for (auto [lower_witness, upper_witness]: witnesses) {
                             for (std::uint32_t j = lower_witness; j <= upper_witness; j++) {
                                 os << std::setw(width)
-                                   << (i < this->_private_table->witness_column_size(j)
-                                           ? this->_private_table->witness(j)[i]
-                                           : 0)
-                                   << " ";
+                                        << (i < this->_private_table->witness_column_size(j) ?
+                                                this->_private_table->witness(j)[i] :
+                                                0)
+                                        << " ";
                             }
                         }
                         os << "| ";
-                        for (auto [lower_public_input, upper_public_input] : public_inputs) {
+                        for (auto [lower_public_input, upper_public_input]: public_inputs) {
                             for (std::uint32_t j = lower_public_input; j <= upper_public_input; j++) {
                                 os << std::setw(width)
-                                   << (i < this->_public_table->public_input_column_size(
-                                               j)
-                                           ? this->_public_table->public_input(j)[i]
-                                           : 0)
-                                   << " ";
+                                        << (i < this->_public_table->public_input_column_size(
+                                                j) ?
+                                                this->_public_table->public_input(j)[i] :
+                                                0)
+                                        << " ";
                             }
                         }
                         os << "| ";
-                        for (auto [lower_constant, upper_constant] : constants) {
+                        for (auto [lower_constant, upper_constant]: constants) {
                             for (std::uint32_t j = lower_constant; j <= upper_constant; j++) {
                                 os << std::setw(width)
-                                   << (i < this->_public_table->constant_column_size(j)
-                                           ? this->_public_table->constant(j)[i]
-                                           : 0)
-                                   << " ";
+                                        << (i < this->_public_table->constant_column_size(j) ?
+                                                this->_public_table->constant(j)[i] :
+                                                0)
+                                        << " ";
                             }
                         }
                         os << "| ";
-                        for (auto [lower_selector, upper_selector] : selectors) {
+                        for (auto [lower_selector, upper_selector]: selectors) {
                             // Selectors only need a single bit, so we do not renew the size here
                             for (std::uint32_t j = lower_selector; j <= upper_selector; j++) {
-                                os << (i < this->_public_table->selector_column_size(j)
-                                           ? this->_public_table->selector(j)[i]
-                                           : 0)
-                                   << " ";
+                                os << (i < this->_public_table->selector_column_size(j) ?
+                                           this->_public_table->selector(j)[i] :
+                                           0)
+                                        << " ";
                             }
                         }
                         os << "\n";
@@ -751,10 +755,10 @@ namespace nil {
 
         template<typename BlueprintFieldType>
         typename BlueprintFieldType::value_type var_value(
-                const assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &input_assignment,
-                const crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type> &input_var) {
+            const assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &input_assignment,
+            const crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type> &input_var) {
             using var_column_type =
-                typename crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>::column_type;
+                    typename crypto3::zk::snark::plonk_variable<typename BlueprintFieldType::value_type>::column_type;
             using assignment_type = assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
             // This SHOULD be handled by a separate variable type
             // (Or even better: properly extracted from the component)
@@ -772,7 +776,7 @@ namespace nil {
             if (input_var.type == var_column_type::public_input && input_var.index > 0) {
                 return input_assignment.shared(input_var.index - 1, input_var.rotation);
             }
-            switch(input_var.type){
+            switch (input_var.type) {
                 case var_column_type::witness:
                     return input_assignment.witness(input_var.index, input_var.rotation);
                 case var_column_type::public_input:
@@ -781,7 +785,6 @@ namespace nil {
                     return input_assignment.constant(input_var.index, input_var.rotation);
             }
         }
-
-    }    // namespace blueprint
-}    // namespace nil
-#endif    // CRYPTO3_BLUEPRINT_ASSIGNMENT_PLONK_HPP
+    } // namespace blueprint
+} // namespace nil
+#endif // CRYPTO3_BLUEPRINT_ASSIGNMENT_PLONK_HPP

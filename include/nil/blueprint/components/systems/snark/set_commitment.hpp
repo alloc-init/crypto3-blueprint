@@ -33,7 +33,6 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace snark {
-
                 typedef std::vector<bool> set_commitment;
 
                 struct set_membership_proof {
@@ -64,8 +63,8 @@ namespace nil {
                     std::size_t digest_size;
                     std::size_t value_size;
 
-                    set_commitment_accumulator(const std::size_t max_entries, const std::size_t value_size = 0) :
-                        value_size(value_size) {
+                    set_commitment_accumulator(const std::size_t max_entries,
+                                               const std::size_t value_size = 0) : value_size(value_size) {
                         depth = static_cast<std::size_t>(std::ceil(std::log2(max_entries)));
                         digest_size = Hash::digest_bits;
 
@@ -104,10 +103,9 @@ namespace nil {
                         return proof;
                     }
                 };
+            } // namespace snark
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-            }    // namespace snark
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_SNARK_SET_COMMITMENT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_SNARK_SET_COMMITMENT_HPP

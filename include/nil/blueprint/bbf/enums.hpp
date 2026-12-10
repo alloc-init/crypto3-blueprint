@@ -35,7 +35,7 @@ namespace nil {
         namespace bbf {
             enum class GenerationStage { ASSIGNMENT = 0, CONSTRAINTS = 1 };
 
-            enum column_type { witness = 0, public_input = 1, constant = 2, COLUMN_TYPES_COUNT = 3};
+            enum column_type { witness = 0, public_input = 1, constant = 2, COLUMN_TYPES_COUNT = 3 };
 
             std::ostream &operator<<(std::ostream &os, const column_type &t) {
                 static std::map<column_type, std::string> type_map = {
@@ -47,7 +47,7 @@ namespace nil {
                 os << type_map[t];
                 return os;
             }
-         } // namespace bbf
+        } // namespace bbf
     } // namespace blueprint
 } // namespace nil
 

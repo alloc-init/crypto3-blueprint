@@ -33,7 +33,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             // Generic mocked component interface class.
             // Designed to make it easy to conjure small mocked components out of thin air.
             template<typename ArithmetizationType, typename InputType, typename ResultType>
@@ -41,10 +40,9 @@ namespace nil {
 
             template<typename BlueprintFieldType, typename InputType, typename ResultType>
             class mocked_component_base<
-                crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                InputType, ResultType>
+                        crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                        InputType, ResultType>
                     : public plonk_component<BlueprintFieldType> {
-
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -85,7 +83,7 @@ namespace nil {
 
                 virtual std::array<value_type, ResultType::result_size> result_values_calculator(
                     const assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
+                    &assignment,
                     const input_type &instance_input) const = 0;
 
                 virtual result_type result_builder(const std::size_t start_row_index) const = 0;
@@ -93,54 +91,57 @@ namespace nil {
                 void assigner(
                     const std::array<value_type, ResultType::result_size> &result_values,
                     assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
+                    &assignment,
                     const std::size_t start_row_index) const {
-
                     for (std::size_t i = 0; i < ResultType::result_size; i++) {
                         assignment.witness(this->W(i), start_row_index) = result_values[i];
                     }
                 }
 
                 template<typename ContainerType>
-                explicit mocked_component_base(ContainerType witness) :
-                    component_type(witness, {}, {}, get_manifest()) {};
+                explicit mocked_component_base(ContainerType witness) : component_type(
+                    witness, {}, {}, get_manifest()) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 mocked_component_base(WitnessContainerType witness, ConstantContainerType constant,
-                              PublicInputContainerType public_input) :
-                    component_type(witness, constant, public_input, get_manifest()) {};
+                                      PublicInputContainerType public_input) : component_type(
+                    witness, constant, public_input, get_manifest()) {
+                };
 
                 mocked_component_base(std::initializer_list<typename component_type::witness_container_type::value_type>
-                                  witnesses,
-                              std::initializer_list<typename component_type::constant_container_type::value_type>
-                                  constants,
-                              std::initializer_list<typename component_type::public_input_container_type::value_type>
-                                  public_inputs) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()) {};
+                                      witnesses,
+                                      std::initializer_list<typename
+                                          component_type::constant_container_type::value_type>
+                                      constants,
+                                      std::initializer_list<typename
+                                          component_type::public_input_container_type::value_type>
+                                      public_inputs) : component_type(witnesses, constants, public_inputs,
+                                                                      get_manifest()) {
+                };
             };
 
             template<typename BlueprintFieldType,
                      typename InputType, typename ResultType>
             using plonk_mocked_component_base =
-                mocked_component_base<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                                      InputType, ResultType>;
+            mocked_component_base<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                InputType, ResultType>;
 
             template<typename BlueprintFieldType,
                      typename InputType, typename ResultType>
             typename plonk_mocked_component_base<BlueprintFieldType,
-                                                 InputType, ResultType>::result_type
-                generate_assignments(
-                    const plonk_mocked_component_base<BlueprintFieldType,
-                                                      InputType, ResultType>
-                        &component,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_mocked_component_base<BlueprintFieldType,
-                                                               InputType, ResultType>::input_type
-                        &instance_input,
-                    const std::uint32_t start_row_index) {
-
+                InputType, ResultType>::result_type
+            generate_assignments(
+                const plonk_mocked_component_base<BlueprintFieldType,
+                    InputType, ResultType>
+                &component,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_mocked_component_base<BlueprintFieldType,
+                    InputType, ResultType>::input_type
+                &instance_input,
+                const std::uint32_t start_row_index) {
                 auto result = component.result_values_calculator(assignment, instance_input);
                 component.assigner(result, assignment, start_row_index);
 
@@ -150,19 +151,17 @@ namespace nil {
             template<typename BlueprintFieldType,
                      typename InputType, typename ResultType>
             typename plonk_mocked_component_base<BlueprintFieldType, InputType, ResultType>::result_type
-                generate_circuit(
-                    const plonk_mocked_component_base<BlueprintFieldType, InputType, ResultType>
-                        &component,
-                    circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
-                    assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                        &assignment,
-                    const typename plonk_mocked_component_base<BlueprintFieldType, InputType, ResultType>::input_type
-                        &instance_input,
-                    const std::size_t start_row_index) {
-
+            generate_circuit(
+                const plonk_mocked_component_base<BlueprintFieldType, InputType, ResultType>
+                &component,
+                circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
+                assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
+                &assignment,
+                const typename plonk_mocked_component_base<BlueprintFieldType, InputType, ResultType>::input_type
+                &instance_input,
+                const std::size_t start_row_index) {
                 return component.result_builder(start_row_index);
             }
-
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil

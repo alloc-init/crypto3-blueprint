@@ -57,8 +57,7 @@ namespace nil {
             */
             template<typename BlueprintFieldType>
             class division_remainder<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> :
-                public plonk_component<BlueprintFieldType> {
-
+                    public plonk_component<BlueprintFieldType> {
                 using value_type = typename BlueprintFieldType::value_type;
 
                 static std::size_t range_check_amount_internal(bool check_inputs) {
@@ -73,7 +72,7 @@ namespace nil {
                                                         bool check_inputs) {
                     return range_check_amount_internal(check_inputs) *
                            range_check_component_type::get_rows_amount(witness_amount, bits_amount) +
-                            1 + needs_bonus_row_internal(witness_amount);
+                           1 + needs_bonus_row_internal(witness_amount);
                 }
 
             public:
@@ -82,7 +81,7 @@ namespace nil {
                 using var = typename component_type::var;
 
                 using range_check_component_type =
-                    range_check<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+                range_check<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
                 using manifest_type = nil::blueprint::plonk_component_manifest;
 
                 class gate_manifest_type : public component_gate_manifest {
@@ -91,7 +90,8 @@ namespace nil {
                     std::uint32_t witness_amount;
 
                     gate_manifest_type(std::size_t witness_amount_)
-                        : witness_amount(std::min(witness_amount_, clamp)) {}
+                        : witness_amount(std::min(witness_amount_, clamp)) {
+                    }
 
                     std::uint32_t gates_amount() const override {
                         return division_remainder::gates_amount;
@@ -99,7 +99,7 @@ namespace nil {
 
                     bool operator<(const component_gate_manifest *other) {
                         const gate_manifest_type *other_casted =
-                            dynamic_cast<const gate_manifest_type*>(other);
+                                dynamic_cast<const gate_manifest_type *>(other);
                         return witness_amount < other_casted->witness_amount;
                     }
                 };
@@ -108,8 +108,8 @@ namespace nil {
                                                        std::size_t bits_amount,
                                                        bool check_inputs) {
                     gate_manifest manifest =
-                        gate_manifest(gate_manifest_type(witness_amount))
-                        .merge_with(range_check_component_type::get_gate_manifest(witness_amount, bits_amount));
+                            gate_manifest(gate_manifest_type(witness_amount))
+                            .merge_with(range_check_component_type::get_gate_manifest(witness_amount, bits_amount));
                     return manifest;
                 }
 
@@ -127,6 +127,7 @@ namespace nil {
                                                              bool check_inputs) {
                     return rows_amount_internal(witness_amount, bits_amount, check_inputs);
                 }
+
                 constexpr static std::size_t get_empty_rows_amount() {
                     return 1;
                 }
@@ -154,9 +155,9 @@ namespace nil {
                 };
 
                 std::pair<std::size_t, std::size_t> get_var_address(
-                        var_address var_ad, std::size_t start_row_index) const{
+                    var_address var_ad, std::size_t start_row_index) const {
                     std::size_t row = start_row_index + var_ad / this->witness_amount(),
-                                column = var_ad % this->witness_amount();
+                            column = var_ad % this->witness_amount();
                     return std::make_pair(row, column);
                 }
 
@@ -178,8 +179,8 @@ namespace nil {
 
                     result_type(const division_remainder &component, std::size_t start_row_index) {
                         std::pair<std::size_t, std::size_t>
-                            r_address = component.get_var_address(var_address::R_, start_row_index),
-                            q_address = component.get_var_address(var_address::Q, start_row_index);
+                                r_address = component.get_var_address(var_address::R_, start_row_index),
+                                q_address = component.get_var_address(var_address::Q, start_row_index);
 
                         quotient = var(component.W(q_address.second), q_address.first);
                         remainder = var(component.W(r_address.second), r_address.first);
@@ -199,26 +200,28 @@ namespace nil {
                          typename PublicInputContainerType>
                 division_remainder(WitnessContainerType witness, ConstantContainerType constant,
                                    PublicInputContainerType public_input,
-                                   std::size_t bits_amount_, bool check_inputs_):
-                    component_type(witness, constant, public_input, get_manifest(bits_amount_, check_inputs_)),
+                                   std::size_t bits_amount_, bool check_inputs_) : component_type(witness, constant,
+                        public_input, get_manifest(bits_amount_, check_inputs_)),
                     bits_amount(bits_amount_),
                     check_inputs(check_inputs_),
                     range_checks(range_check_amount, range_check_component_type(witness, constant,
-                                                                                public_input, bits_amount_))
-                {};
+                                     public_input, bits_amount_)) {
+                };
 
                 division_remainder(
                     std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type> constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs,
-                    std::size_t bits_amount_, bool check_inputs_) :
-                        component_type(witnesses, constants, public_inputs, get_manifest(bits_amount_, check_inputs_)),
-                        bits_amount(bits_amount_),
-                        check_inputs(check_inputs_),
-                        range_checks(range_check_amount, range_check_component_type(witnesses, constants,
-                                                                                    public_inputs, bits_amount_))
-                {};
+                    public_inputs,
+                    std::size_t bits_amount_, bool check_inputs_) : component_type(witnesses, constants, public_inputs,
+                                                                        get_manifest(bits_amount_, check_inputs_)),
+                                                                    bits_amount(bits_amount_),
+                                                                    check_inputs(check_inputs_),
+                                                                    range_checks(
+                                                                        range_check_amount, range_check_component_type(
+                                                                            witnesses, constants,
+                                                                            public_inputs, bits_amount_)) {
+                };
 
                 static std::array<typename BlueprintFieldType::value_type, 2> calculate(
                     std::array<typename BlueprintFieldType::value_type, 2> input) {
@@ -226,38 +229,37 @@ namespace nil {
                     using integral_type = typename BlueprintFieldType::integral_type;
 
                     integral_type x_integral = integral_type(input[0].to_integral()),
-                                  y_integral = integral_type(input[1].to_integral());
+                            y_integral = integral_type(input[1].to_integral());
                     integral_type q_integral = y_integral != 0 ? x_integral / y_integral : 0,
-                                r_integral = y_integral != 0 ? x_integral % y_integral : 0;
+                            r_integral = y_integral != 0 ? x_integral % y_integral : 0;
                     return {value_type(q_integral), value_type(r_integral)};
                 }
             };
 
             template<typename BlueprintFieldType>
             using plonk_division_remainder =
-                division_remainder<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
+            division_remainder<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>;
 
             template<typename BlueprintFieldType>
             std::size_t generate_gates(
                 const plonk_division_remainder<BlueprintFieldType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_division_remainder<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using component_type = plonk_division_remainder<BlueprintFieldType>;
                 using var = typename component_type::var;
                 using var_address = typename component_type::var_address;
                 using constraint_type = crypto3::zk::snark::plonk_constraint<BlueprintFieldType>;
 
                 var x = component.get_var_for_gate(var_address::X),
-                    y = component.get_var_for_gate(var_address::Y),
-                    r = component.get_var_for_gate(var_address::R_),
-                    q = component.get_var_for_gate(var_address::Q),
-                    y_minus_r = component.get_var_for_gate(var_address::Y_MINUS_R);
+                        y = component.get_var_for_gate(var_address::Y),
+                        r = component.get_var_for_gate(var_address::R_),
+                        q = component.get_var_for_gate(var_address::Q),
+                        y_minus_r = component.get_var_for_gate(var_address::Y_MINUS_R);
 
                 std::vector<constraint_type> constraints;
                 constraint_type division_constraint = x - y * q - r;
@@ -271,22 +273,21 @@ namespace nil {
             template<typename BlueprintFieldType>
             void generate_copy_constraints(
                 const plonk_division_remainder<BlueprintFieldType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_division_remainder<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = plonk_division_remainder<BlueprintFieldType>;
                 using var = typename component_type::var;
                 using var_address = typename component_type::var_address;
 
                 std::pair<std::size_t, std::size_t>
-                    x_address = component.get_var_address(var_address::X, start_row_index),
-                    y_address = component.get_var_address(var_address::Y, start_row_index);
+                        x_address = component.get_var_address(var_address::X, start_row_index),
+                        y_address = component.get_var_address(var_address::Y, start_row_index);
 
                 bp.add_copy_constraint({instance_input.x, var(component.W(x_address.second), x_address.first, false)});
                 bp.add_copy_constraint({instance_input.y, var(component.W(y_address.second), y_address.first, false)});
@@ -296,15 +297,14 @@ namespace nil {
             typename plonk_division_remainder<BlueprintFieldType>::result_type
             generate_circuit(
                 const plonk_division_remainder<BlueprintFieldType>
-                    &component,
+                &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &bp,
+                &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_division_remainder<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index;
 
                 using component_type = plonk_division_remainder<BlueprintFieldType>;
@@ -312,10 +312,10 @@ namespace nil {
                 using var_address = typename component_type::var_address;
 
                 std::pair<std::size_t, std::size_t>
-                    x_address = component.get_var_address(var_address::X, start_row_index),
-                    y_address = component.get_var_address(var_address::Y, start_row_index),
-                    q_address = component.get_var_address(var_address::Q, start_row_index),
-                    y_minus_r_address = component.get_var_address(var_address::Y_MINUS_R, start_row_index);
+                        x_address = component.get_var_address(var_address::X, start_row_index),
+                        y_address = component.get_var_address(var_address::Y, start_row_index),
+                        q_address = component.get_var_address(var_address::Q, start_row_index),
+                        y_minus_r_address = component.get_var_address(var_address::Y_MINUS_R, start_row_index);
 
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
 
@@ -351,13 +351,12 @@ namespace nil {
             typename plonk_division_remainder<BlueprintFieldType>::result_type
             generate_assignments(
                 const plonk_division_remainder<BlueprintFieldType>
-                    &component,
+                &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_division_remainder<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 std::size_t row = start_row_index;
 
                 using component_type = plonk_division_remainder<BlueprintFieldType>;
@@ -367,20 +366,20 @@ namespace nil {
                 using var_address = typename component_type::var_address;
 
                 value_type x = var_value(assignment, instance_input.x),
-                           y = var_value(assignment, instance_input.y);
+                        y = var_value(assignment, instance_input.y);
                 integral_type x_integral = integral_type(x.to_integral()),
-                              y_integral = integral_type(y.to_integral());
+                        y_integral = integral_type(y.to_integral());
                 integral_type q_integral = y_integral != 0 ? x_integral / y_integral : 0,
-                              r_integral = y_integral != 0 ? x_integral % y_integral : 0;
+                        r_integral = y_integral != 0 ? x_integral % y_integral : 0;
                 value_type q = value_type(q_integral),
-                           r = value_type(r_integral);
+                        r = value_type(r_integral);
 
                 std::pair<std::size_t, std::size_t>
-                    x_address = component.get_var_address(var_address::X, start_row_index),
-                    y_address = component.get_var_address(var_address::Y, start_row_index),
-                    r_address = component.get_var_address(var_address::R_, start_row_index),
-                    q_address = component.get_var_address(var_address::Q, start_row_index),
-                    y_minus_r_address = component.get_var_address(var_address::Y_MINUS_R, start_row_index);
+                        x_address = component.get_var_address(var_address::X, start_row_index),
+                        y_address = component.get_var_address(var_address::Y, start_row_index),
+                        r_address = component.get_var_address(var_address::R_, start_row_index),
+                        q_address = component.get_var_address(var_address::Q, start_row_index),
+                        y_minus_r_address = component.get_var_address(var_address::Y_MINUS_R, start_row_index);
 
                 assignment.witness(component.W(x_address.second), x_address.first) = x;
                 assignment.witness(component.W(y_address.second), y_address.first) = y;
@@ -390,7 +389,7 @@ namespace nil {
                 row += 1 + component.needs_bonus_row;
 
                 generate_assignments(component.range_checks[0], assignment,
-                                    {var(component.W(y_minus_r_address.second), y_minus_r_address.first, false)}, row);
+                                     {var(component.W(y_minus_r_address.second), y_minus_r_address.first, false)}, row);
                 row += component.range_checks[0].rows_amount;
 
                 generate_assignments(component.range_checks[1], assignment,
@@ -416,18 +415,17 @@ namespace nil {
             typename plonk_division_remainder<BlueprintFieldType>::result_type
             generate_empty_assignments(
                 const plonk_division_remainder<BlueprintFieldType>
-                    &component,
+                &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_division_remainder<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = plonk_division_remainder<BlueprintFieldType>;
                 using value_type = typename BlueprintFieldType::value_type;
 
                 value_type x = var_value(assignment, instance_input.x),
-                           y = var_value(assignment, instance_input.y);
+                        y = var_value(assignment, instance_input.y);
                 auto res = component_type::calculate({x, y});
 
                 assignment.witness(component.W(0), start_row_index) = res[0];
@@ -435,8 +433,8 @@ namespace nil {
 
                 return typename component_type::result_type(component, start_row_index, true);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}   // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif  // CRYPTO3_BLUEPRINT_COMPONENTS_NON_NATIVE_DIVISION_REMAINDER_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_NON_NATIVE_DIVISION_REMAINDER_HPP

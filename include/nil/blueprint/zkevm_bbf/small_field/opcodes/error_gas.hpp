@@ -24,76 +24,159 @@
 
 #pragma once
 
-#include <numeric>
-#include <algorithm>
+#include <cstddef>
+#include <stdexcept>
+#include <vector>
 
 #include <nil/blueprint/zkevm_bbf/small_field/opcodes/abstract_opcode.hpp>
+#include <nil/blueprint/zkevm_bbf/small_field/tables/rw_256.hpp>
+#include <nil/blueprint/zkevm_bbf/types/opcode_exception_rules.hpp>
 
-namespace nil::blueprint::bbf::zkevm_small_field{
-    template<typename FieldType, GenerationStage stage>
-    class zkevm_error_gas_bbf : generic_component<FieldType, stage> {
+namespace nil::blueprint::bbf::zkevm_small_field {
+    template<typename FieldType, GenerationStage stage, zkevm_opcode reason>
+    class zkevm_exception_halt_bbf : generic_component<FieldType, stage> {
         using typename generic_component<FieldType, stage>::context_type;
+        using typename generic_component<FieldType, stage>::TYPE;
         using generic_component<FieldType, stage>::allocate;
-        using generic_component<FieldType, stage>::copy_constrain;
         using generic_component<FieldType, stage>::constrain;
         using generic_component<FieldType, stage>::lookup;
-        using generic_component<FieldType, stage>::lookup_table;
+
+        static std::vector<TYPE> state_header_lookup(TYPE call_id, state_call_context_fields field, TYPE value) {
+            // The state table uses 10 address limbs, 16 key limbs, and three 16-limb values.
+            const std::size_t index = std::size_t(field);
+            std::vector<TYPE> row = {TYPE(1), TYPE(std::size_t(rw_operation_type::state_call_context)), call_id};
+            row.resize(12, TYPE(0));
+            row.emplace_back(index);
+            row.resize(30, TYPE(0));
+            row.push_back(call_id + index);
+            row.emplace_back(0); // Read-only header.
+            for (std::size_t i = 0; i < 3; ++i) {
+                row.resize(row.size() + 15, TYPE(0));
+                row.push_back(value);
+            }
+            return row;
+        }
+
     public:
-        using typename generic_component<FieldType,stage>::TYPE;
-
-        // This component checks that -gas < MAX_ZKEVM_GAS_ERROR_BOUND (2^26 for now)
-        zkevm_error_gas_bbf(context_type &context_object, const opcode_input_type<FieldType, stage> &current_state):
-            generic_component<FieldType,stage>(context_object, false)
-        {
-            TYPE gas_chunk_hi, diff_chunk_hi; // < 2^10
-            TYPE gas_chunk_lo; // < 2^16
-
-            const std::size_t hi_chunk_bound = (MAX_ZKEVM_GAS_BOUND >> 16);
-
-            if constexpr( stage == GenerationStage::ASSIGNMENT){
-                BOOST_LOG_TRIVIAL(trace) << std::hex << "\tzkevm_error_gas_bbf: current_state.gas() = " << current_state.gas();
-                std::size_t current_gas = std::numeric_limits<std::size_t>::max() - current_state.gas() + 1;
-                TYPE gas = current_gas;
-                BOOST_LOG_TRIVIAL(trace) << std::hex << "\tcurrent_gas = "  << current_gas << " gas = " << gas <<std::dec;
-                BOOST_ASSERT(current_state.gas() >= MAX_ZKEVM_GAS_ERROR_BOUND);
-                BOOST_ASSERT(current_gas < MAX_ZKEVM_GAS_BOUND);
-                gas_chunk_lo = gas.to_integral() & (0xFFFF);
-                gas_chunk_hi = gas.to_integral() >> 16;
-                diff_chunk_hi = hi_chunk_bound - 1 - gas_chunk_hi;
+        zkevm_exception_halt_bbf(context_type &context, const opcode_input_type<FieldType, stage> &state)
+            : generic_component<FieldType, stage>(context, false) {
+            constexpr std::size_t row = reason == zkevm_opcode::error_codecopy ? 2 : 0;
+            TYPE depth, is_nested, depth_inverse;
+            if constexpr (stage == GenerationStage::ASSIGNMENT) {
+                depth = state.depth();
+                is_nested = state.depth() != 2;
+                depth_inverse = state.depth() == 2 ? TYPE(0) : (depth - 2).inversed();
             }
-            allocate(gas_chunk_lo, 0, 0);
-            allocate(gas_chunk_hi, 1, 0);
-            allocate(diff_chunk_hi, 2, 0);
+            allocate(depth, 0, 0);
+            allocate(is_nested, 5, 0);
+            allocate(depth_inverse, 32, 0);
+            constrain((depth - 2) * (1 - is_nested));
+            constrain((depth - 2) * depth_inverse - is_nested);
 
-            constrain(hi_chunk_bound - 1 - diff_chunk_hi- gas_chunk_hi);
+            TYPE opcode;
+            if constexpr (reason == zkevm_opcode::error_codecopy) {
+                opcode = opcode_to_number(zkevm_opcode::CODECOPY);
+            } else if constexpr (reason == zkevm_opcode::INVALID) {
+                opcode = opcode_to_number(zkevm_opcode::INVALID);
+            } else {
+                TYPE static_gas, required_stack, deficit;
+                if constexpr (stage == GenerationStage::ASSIGNMENT) {
+                    const auto byte = state.additional_input();
+                    if (byte > 255) {
+                        throw std::invalid_argument("Exceptional halt requires a triggering opcode byte");
+                    }
+                    const auto rule = get_opcode_exception_rule(std::size_t(byte));
+                    const auto available = reason == zkevm_opcode::error_gas ? state.gas() : state.stack_size();
+                    const auto required = reason == zkevm_opcode::error_gas ? rule.static_gas : rule.stack_items;
+                    if (available >= required) {
+                        throw std::invalid_argument("Trace does not satisfy the exceptional halt precondition");
+                    }
+                    opcode = byte;
+                    static_gas = rule.static_gas;
+                    required_stack = rule.stack_items;
+                    deficit = required - available - 1;
+                }
+                allocate(opcode, 1, 0);
+                allocate(static_gas, 2, 0);
+                allocate(required_stack, 3, 0);
+                allocate(deficit, 4, 0);
+                lookup({opcode, static_gas, required_stack}, "zkevm_opcode_exception/full");
+                lookup(deficit, "chunk_16_bits/full");
 
-            if constexpr( stage == GenerationStage::CONSTRAINTS){
-                //constrain(current_state.pc_next() - current_state.pc(0) - 1);                 // PC transition
-                constrain(current_state.gas(0) + gas_chunk_lo + 0x10000 * gas_chunk_hi);
-                // constrain(current_state.stack_size(0) - current_state.stack_size_next());    // stack_size transition
-                // constrain(current_state.memory_size(0) - current_state.memory_size_next());  // memory_size transition
-                constrain(current_state.rw_counter_next() - current_state.rw_counter(0));       // rw_counter transition
+                if constexpr (stage == GenerationStage::CONSTRAINTS) {
+                    if constexpr (reason == zkevm_opcode::error_gas) {
+                        lookup(state.gas(row), "chunk_16_bits/full");
+                        lookup(state.stack_size(row) - required_stack, "chunk_16_bits/full");
+                        constrain(state.gas(row) + deficit + 1 - static_gas);
+                    } else {
+                        constrain(state.stack_size(row) + deficit + 1 - required_stack);
+                    }
+                }
             }
+
+            if constexpr (stage == GenerationStage::CONSTRAINTS) {
+                using rw = rw_256_table<FieldType, stage>;
+                const TYPE call_id = state.call_id(row);
+                const TYPE bytecode_id = state.bytecode_id(row);
+                lookup({TYPE(2), state.pc(row), opcode, TYPE(1), bytecode_id}, "zkevm_bytecode");
+                lookup(state.stack_size(row), "chunk_16_bits/full");
+                lookup(1024 - state.stack_size(row), "chunk_16_bits/full");
+                // The input generator counts a block frame before the root transaction frame.
+                lookup(depth - 2, "chunk_16_bits/full");
+                lookup(1025 - depth, "chunk_16_bits/full");
+                lookup(rw::call_context_read_only_one_chunk_lookup(
+                    call_id, std::size_t(call_context_field::depth), depth), "zkevm_rw_256");
+                for (auto field : {call_context_field::call_context_value, call_context_field::call_status,
+                                   call_context_field::returndata_size}) {
+                    lookup(rw::call_context_read_only_one_chunk_lookup(call_id, std::size_t(field), TYPE(0)),
+                           "zkevm_rw_256");
+                }
+                lookup(state_header_lookup(call_id, state_call_context_fields::modified_items, TYPE(0)),
+                       "zkevm_state_opcode");
+                lookup(state_header_lookup(call_id, state_call_context_fields::is_reverted, TYPE(1)),
+                       "zkevm_state_opcode");
+
+                const TYPE end_tx = opcode_to_number(zkevm_opcode::end_transaction);
+                const TYPE end_call = opcode_to_number(zkevm_opcode::end_call);
+                constrain(state.opcode_next() - end_tx - is_nested * (end_call - end_tx));
+                constrain(state.call_id_next() - call_id);
+                constrain(state.bytecode_id_next() - bytecode_id);
+                constrain(state.pc_next() - is_nested * state.pc(row));
+                constrain(state.stack_size_next() - is_nested * state.stack_size(row));
+                constrain(state.memory_size_next() - is_nested * state.memory_size(row));
+                constexpr std::size_t reads = reason == zkevm_opcode::error_codecopy ? 3 : 0;
+                constrain(state.rw_counter_next() - state.rw_counter(row) - reads);
+                constrain(state.gas_next());
+            }
+        }
+    };
+
+    template<typename FieldType, zkevm_opcode reason>
+    class zkevm_exception_halt_operation : public opcode_abstract<FieldType> {
+    public:
+        std::size_t rows_amount() override { return 1; }
+
+        void fill_context(
+            typename generic_component<FieldType, GenerationStage::ASSIGNMENT>::context_type &context,
+            const opcode_input_type<FieldType, GenerationStage::ASSIGNMENT> &state
+        ) override {
+            zkevm_exception_halt_bbf<FieldType, GenerationStage::ASSIGNMENT, reason> operation(context, state);
+        }
+
+        void fill_context(
+            typename generic_component<FieldType, GenerationStage::CONSTRAINTS>::context_type &context,
+            const opcode_input_type<FieldType, GenerationStage::CONSTRAINTS> &state
+        ) override {
+            zkevm_exception_halt_bbf<FieldType, GenerationStage::CONSTRAINTS, reason> operation(context, state);
         }
     };
 
     template<typename FieldType>
-    class zkevm_error_gas_operation : public opcode_abstract<FieldType> {
-    public:
-        virtual void fill_context(
-            typename generic_component<FieldType, GenerationStage::ASSIGNMENT>::context_type &context,
-            const opcode_input_type<FieldType, GenerationStage::ASSIGNMENT> &current_state
-        ) override  {
-            zkevm_error_gas_bbf<FieldType, GenerationStage::ASSIGNMENT> bbf_obj(context, current_state);
-        }
-        virtual void fill_context(
-            typename generic_component<FieldType, GenerationStage::CONSTRAINTS>::context_type &context,
-            const opcode_input_type<FieldType, GenerationStage::CONSTRAINTS> &current_state
-        ) override  {
-            zkevm_error_gas_bbf<FieldType, GenerationStage::CONSTRAINTS> bbf_obj(context, current_state);
-        }
-        virtual std::size_t rows_amount() override {
-            return 1;
-        }
-    };
+    using zkevm_error_gas_operation = zkevm_exception_halt_operation<FieldType, zkevm_opcode::error_gas>;
+
+    template<typename FieldType>
+    using zkevm_error_stack_operation = zkevm_exception_halt_operation<FieldType, zkevm_opcode::error_stack>;
+
+    template<typename FieldType>
+    using zkevm_invalid_operation = zkevm_exception_halt_operation<FieldType, zkevm_opcode::INVALID>;
 }

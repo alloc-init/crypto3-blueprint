@@ -36,7 +36,6 @@
 namespace nil {
     namespace blueprint {
         namespace components {
-
             template<typename ArithmetizationType, typename CurveType, std::size_t... WireIndexes>
             class merkle_tree;
 
@@ -44,15 +43,14 @@ namespace nil {
                      std::size_t W0, std::size_t W1, std::size_t W2, std::size_t W3, std::size_t W4, std::size_t W5,
                      std::size_t W6, std::size_t W7, std::size_t W8>
             class merkle_tree<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, CurveType,
-                              W0, W1, W2, W3, W4, W5, W6, W7, W8> {
-
+                        W0, W1, W2, W3, W4, W5, W6, W7, W8> {
                 typedef snark::plonk_constraint_system<BlueprintFieldType>
-                    ArithmetizationType;
+                ArithmetizationType;
 
                 using var = snark::plonk_variable<typename BlueprintFieldType::value_type>;
 
                 using sha256_component =
-                    sha256<ArithmetizationType, BlueprintFieldType, W0, W1, W2, W3, W4, W5, W6, W7, W8>;
+                sha256<ArithmetizationType, BlueprintFieldType, W0, W1, W2, W3, W4, W5, W6, W7, W8>;
 
             public:
                 constexpr static const std::size_t rows_amount = 1023 * sha256_component::rows_amount;
@@ -75,8 +73,10 @@ namespace nil {
                     std::array<var, 2> output = {var(0, 0, false), var(0, 0, false)};
 
                     result_type(std::size_t component_start_row) {
-                        std::array<var, 2> output = {var(W0, component_start_row + rows_amount - 1, false),
-                                                     var(W1, component_start_row + rows_amount - 1, false)};
+                        std::array<var, 2> output = {
+                            var(W0, component_start_row + rows_amount - 1, false),
+                            var(W1, component_start_row + rows_amount - 1, false)
+                        };
                     }
                 };
 
@@ -89,7 +89,6 @@ namespace nil {
                                                     const params_type &params,
                                                     allocated_data_type &allocated_data,
                                                     std::size_t component_start_row) {
-
                     generate_gates(bp, assignment, params, allocated_data, component_start_row);
                     generate_copy_constraints(bp, assignment, params, component_start_row);
                     return result_type(component_start_row);
@@ -144,9 +143,8 @@ namespace nil {
                     }
                 }
             };
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_MERKLE_TREE_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_MERKLE_TREE_HPP

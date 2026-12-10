@@ -32,7 +32,7 @@
 namespace nil {
     namespace blueprint {
         namespace bbf {
-            struct zkevm_call_state_data{
+            struct zkevm_call_state_data {
                 std::size_t parent_id = 0;
                 std::size_t modified_items = 0;
                 std::size_t is_reverted = false;

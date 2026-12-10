@@ -41,16 +41,14 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace chips {
-
                 template<typename ArithmetizationType, typename CurveType>
                 class fixed_base_scalar_mul_phi1;
 
                 template<typename BlueprintFieldType, typename CurveType>
                 class fixed_base_scalar_mul_phi1<
-                    snark::plonk_constraint_system<BlueprintFieldType>, CurveType> {
-
+                            snark::plonk_constraint_system<BlueprintFieldType>, CurveType> {
                     typedef snark::plonk_constraint_system<BlueprintFieldType>
-                        ArithmetizationType;
+                    ArithmetizationType;
 
                     using var = snark::plonk_variable<typename BlueprintFieldType::value_type>;
 
@@ -59,9 +57,8 @@ namespace nil {
                     constexpr static const std::size_t rows_amount = 0;
 
                     static snark::plonk_constraint<BlueprintFieldType>
-                        generate(blueprint<ArithmetizationType> &bp, const var &x_1, const var &x_2, const var &x_3,
-                                 const var &x_4, std::array<typename CurveType::base_field_type::value_type, 8> u) {
-
+                    generate(blueprint<ArithmetizationType> &bp, const var &x_1, const var &x_2, const var &x_3,
+                             const var &x_4, std::array<typename CurveType::base_field_type::value_type, 8> u) {
                         return bp.add_constraint(
                             x_3 * (-u[0] * x_2 * x_1 + u[0] * x_1 + u[0] * x_2 - u[0] + u[2] * x_1 * x_2 - u[2] * x_2 +
                                    u[4] * x_1 * x_2 - u[4] * x_2 - u[6] * x_1 * x_2 + u[1] * x_2 * x_1 - u[1] * x_1 -
@@ -77,10 +74,9 @@ namespace nil {
 
                 template<typename BlueprintFieldType, typename CurveType>
                 class fixed_base_scalar_mul_phi2<
-                    snark::plonk_constraint_system<BlueprintFieldType>, CurveType> {
-
+                            snark::plonk_constraint_system<BlueprintFieldType>, CurveType> {
                     typedef snark::plonk_constraint_system<BlueprintFieldType>
-                        ArithmetizationType;
+                    ArithmetizationType;
 
                     using var = snark::plonk_variable<typename BlueprintFieldType::value_type>;
 
@@ -88,9 +84,8 @@ namespace nil {
                     constexpr static const std::size_t rows_amount = 0;
 
                     static snark::plonk_constraint<BlueprintFieldType>
-                        generate(blueprint<ArithmetizationType> &bp, const var &x_1, const var &x_2, const var &x_3,
-                                 const var &x_4, std::array<typename CurveType::base_field_type::value_type, 8> v) {
-
+                    generate(blueprint<ArithmetizationType> &bp, const var &x_1, const var &x_2, const var &x_3,
+                             const var &x_4, std::array<typename CurveType::base_field_type::value_type, 8> v) {
                         return bp.add_constraint(
                             x_3 * (-v[0] * x_2 * x_1 + v[0] * x_1 + v[0] * x_2 - v[0] + v[2] * x_1 * x_2 - v[2] * x_2 +
                                    v[4] * x_1 * x_2 - v[4] * x_2 - v[6] * x_1 * x_2 + v[1] * x_2 * x_1 - v[1] * x_1 -
@@ -100,11 +95,9 @@ namespace nil {
                              v[4] * x_1 * x_2 - v[4] * x_2 - v[6] * x_1 * x_2));
                     }
                 };
-
-            }    // namespace chips
+            } // namespace chips
 
             namespace components {
-
                 template<typename ArithmetizationType, typename CurveType, std::size_t... WireIndexes>
                 class element_g1_fixed_base_scalar_mul;
 
@@ -113,10 +106,10 @@ namespace nil {
                          std::size_t W6, std::size_t W7, std::size_t W8, std::size_t W9, std::size_t W10,
                          std::size_t W11, std::size_t W12, std::size_t W13, std::size_t W14>
                 class element_g1_fixed_base_scalar_mul<
-                    snark::plonk_constraint_system<BlueprintFieldType>, CurveType, W0, W1, W2,
-                    W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14> {
+                            snark::plonk_constraint_system<BlueprintFieldType>, CurveType, W0, W1, W2,
+                            W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14> {
                     typedef snark::plonk_constraint_system<BlueprintFieldType>
-                        ArithmetizationType;
+                    ArithmetizationType;
 
                     using var = snark::plonk_variable<typename BlueprintFieldType::value_type>;
 
@@ -154,19 +147,17 @@ namespace nil {
 
                 private:
                     static typename CurveType::template g1_type<>::value_type
-                        get_omega(typename CurveType::template g1_type<>::value_type B, std::size_t s, std::size_t i) {
-
+                    get_omega(typename CurveType::template g1_type<>::value_type B, std::size_t s, std::size_t i) {
                         std::size_t coef = i * std::pow(2, 3 * s);
 
                         return coef * B;
                     }
 
                     static output_type
-                        generate_gates(blueprint<ArithmetizationType> &bp,
-                                       blueprint_public_assignment_table<ArithmetizationType> &public_assignment,
-                                       const public_params_type &init_params,
-                                       std::size_t component_start_row) {
-
+                    generate_gates(blueprint<ArithmetizationType> &bp,
+                                   blueprint_public_assignment_table<ArithmetizationType> &public_assignment,
+                                   const public_params_type &init_params,
+                                   std::size_t component_start_row) {
                         std::size_t j = component_start_row;
 
                         auto bit_check_0 = bit_check_chip::generate(bp, var(W0, 0));
@@ -185,30 +176,31 @@ namespace nil {
 
                             for (std::size_t i = 0; i <= 7; i++) {
                                 typename CurveType::template g1_type<>::value_type omega =
-                                    get_omega(init_params.B, 0, i);
+                                        get_omega(init_params.B, 0, i);
                                 u[i] = omega.X;
                                 v[i] = omega.Y;
                             }
 
                             auto constraint_1 =
-                                phi1_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W6, 0), u);
+                                    phi1_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W6, 0), u);
                             auto constraint_2 =
-                                phi2_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W8, 0), v);
+                                    phi2_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W8, 0), v);
 
                             for (std::size_t i = 0; i <= 7; i++) {
                                 typename CurveType::template g1_type<>::value_type omega =
-                                    get_omega(init_params.B, 1, i);
+                                        get_omega(init_params.B, 1, i);
                                 u[i] = omega.X;
                                 v[i] = omega.Y;
                             }
                             auto constraint_3 =
-                                phi1_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W7, 0), u);
+                                    phi1_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W7, 0), u);
                             auto constraint_4 =
-                                phi2_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W9, 0), v);
+                                    phi2_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W9, 0), v);
 
                             auto acc_constraint =
-                                bp.add_constraint(var(W14, 0) - (var(W0, 0) + var(W1, 0) * 2 + var(W2, 0) * 4 +
-                                                                 var(W3, 0) * 8 + var(W4, 0) * 16 + var(W5, 0) * 32));
+                                    bp.add_constraint(var(W14, 0) - (var(W0, 0) + var(W1, 0) * 2 + var(W2, 0) * 4 +
+                                                                     var(W3, 0) * 8 + var(W4, 0) * 16 + var(W5, 0) *
+                                                                     32));
 
                             auto constraint_6 = bp.add_constraint(var(W10, 0) - var(W6, 0));
                             auto constraint_7 = bp.add_constraint(var(W11, 0) - var(W8, 0));
@@ -218,38 +210,40 @@ namespace nil {
                             // TODO: add constraints for incomplete addition
 
                             bp.add_gate(selector_index_j_0,
-                                        {bit_check_0, bit_check_1, bit_check_2, bit_check_3, bit_check_4, bit_check_5,
-                                         constraint_1, constraint_2, constraint_3, constraint_4, acc_constraint,
-                                         constraint_6, constraint_7});
+                                        {
+                                            bit_check_0, bit_check_1, bit_check_2, bit_check_3, bit_check_4,
+                                            bit_check_5,
+                                            constraint_1, constraint_2, constraint_3, constraint_4, acc_constraint,
+                                            constraint_6, constraint_7
+                                        });
                         }
 
                         // For j + z, z = 1..41:
                         for (std::size_t z = 1; z <= 41; z++) {
-
                             std::size_t selector_index_j_z = public_assignment.add_selector(j + z);
 
                             for (std::size_t i = 0; i <= 7; i++) {
                                 typename CurveType::template g1_type<>::value_type omega =
-                                    get_omega(init_params.B, z * 2, i);
+                                        get_omega(init_params.B, z * 2, i);
                                 u[i] = omega.X;
                                 v[i] = omega.Y;
                             }
 
                             auto constraint_1 =
-                                phi1_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W6, 0), u);
+                                    phi1_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W6, 0), u);
                             auto constraint_2 =
-                                phi2_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W8, 0), v);
+                                    phi2_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W8, 0), v);
 
                             for (std::size_t i = 0; i <= 7; i++) {
                                 typename CurveType::template g1_type<>::value_type omega =
-                                    get_omega(init_params.B, z * 2 + 1, i);
+                                        get_omega(init_params.B, z * 2 + 1, i);
                                 u[i] = omega.X;
                                 v[i] = omega.Y;
                             }
                             auto constraint_3 =
-                                phi1_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W7, 0), u);
+                                    phi1_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W7, 0), u);
                             auto constraint_4 =
-                                phi2_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W9, 0), v);
+                                    phi2_chip::generate(bp, var(W3, 0), var(W4, 0), var(W5, 0), var(W9, 0), v);
 
                             auto acc_constraint = bp.add_constraint(
                                 var(W14, 0) - (var(W0, 0) + var(W1, 0) * 2 + var(W2, 0) * 4 + var(W3, 0) * 8 +
@@ -271,20 +265,19 @@ namespace nil {
 
                         // For j + 42:
                         {
-
                             std::size_t selector_index_j_42 = public_assignment.add_selector(j + 42);
 
                             for (std::size_t i = 0; i <= 7; i++) {
                                 typename CurveType::template g1_type<>::value_type omega =
-                                    get_omega(init_params.B, 84, i);
+                                        get_omega(init_params.B, 84, i);
                                 u[i] = omega.X;
                                 v[i] = omega.Y;
                             }
 
                             auto constraint_1 =
-                                phi1_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W6, 0), u);
+                                    phi1_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W6, 0), u);
                             auto constraint_2 =
-                                phi2_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W8, 0), v);
+                                    phi2_chip::generate(bp, var(W0, 0), var(W1, 0), var(W2, 0), var(W8, 0), v);
 
                             auto acc_constraint = bp.add_constraint(
                                 var(W14, 0) - (var(W0, 0) + var(W1, 0) * 2 + var(W2, 0) * 4 + var(W14, -1) * 8));
@@ -309,7 +302,6 @@ namespace nil {
                         const public_params_type &init_params,
                         const input_type &input,
                         std::size_t component_start_row) {
-
                         const std::size_t j = component_start_row;
 
                         bp.add_copy_constraint({input.X, var(W10, j, false)});
@@ -319,12 +311,11 @@ namespace nil {
 
                 public:
                     static output_type
-                        generate_circuit(blueprint<ArithmetizationType> &bp,
-                                         blueprint_public_assignment_table<ArithmetizationType> &public_assignment,
-                                         const public_params_type &init_params,
-                                         const input_type &input,
-                                         std::size_t component_start_row) {
-
+                    generate_circuit(blueprint<ArithmetizationType> &bp,
+                                     blueprint_public_assignment_table<ArithmetizationType> &public_assignment,
+                                     const public_params_type &init_params,
+                                     const input_type &input,
+                                     std::size_t component_start_row) {
                         generate_copy_constraints(bp, public_assignment, init_params, input, component_start_row);
 
                         return generate_gates(bp, public_assignment, init_params, component_start_row);
@@ -338,9 +329,9 @@ namespace nil {
                         std::size_t component_start_row) {
                     }
                 };
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_FIXED_BASE_SCALAR_MUL_COMPONENT_15_WIRES_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_FIXED_BASE_SCALAR_MUL_COMPONENT_15_WIRES_HPP

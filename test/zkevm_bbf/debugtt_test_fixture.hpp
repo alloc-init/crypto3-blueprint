@@ -30,7 +30,7 @@
 #include <nil/crypto3/hash/keccak.hpp>
 #include <nil/crypto3/zk/snark/arithmetization/plonk/params.hpp>
 
-#include <nil/crypto3/bench/scoped_profiler.hpp>
+#include <nil/blueprint/zkevm_bbf/util/scoped_profiler.hpp>
 #include <nil/blueprint/blueprint/plonk/circuit.hpp>
 #include <nil/blueprint/blueprint/plonk/assignment.hpp>
 
@@ -42,8 +42,6 @@
 #include <nil/crypto3/zk/snark/systems/plonk/placeholder/params.hpp>
 #include <nil/crypto3/zk/snark/systems/plonk/placeholder/preprocessor.hpp>
 #include <nil/blueprint/bbf/circuit_builder.hpp>
-
-#include <nil/crypto3/math/polynomial/polymorphic_polynomial_dfs.hpp>
 
 #include <nil/blueprint/utils/constraint_system_stat.hpp>
 #include <boost/algorithm/string.hpp>
@@ -398,8 +396,10 @@ class zkEVMDebugTTTestFixture: public CircuitTestFixture {
             zkevm_assignment_input.rw_operations = circuit_inputs.short_rw_operations();
             zkevm_assignment_input.copy_events = circuit_inputs.copy_events();
             zkevm_assignment_input.zkevm_states = circuit_inputs.zkevm_states();
-            // zkevm_assignment_input.exponentiations = circuit_inputs.exponentiations();
             zkevm_assignment_input.state_operations = circuit_inputs.state_operations();
+            if (s.max_small_field_read_write_rows != 0) {
+                zkevm_assignment_input.timeline = circuit_inputs.timeline();
+            }
 
             bool result = test_bbf_component<SmallFieldType, nil::blueprint::bbf::zkevm_small_field::zkevm>(
                 "zkevm-s", {}, zkevm_assignment_input,
@@ -409,7 +409,9 @@ class zkEVMDebugTTTestFixture: public CircuitTestFixture {
                 s.instances_rw_256,
                 s.max_exponentiations,
                 s.max_bytecode,
-                s.max_state
+                s.max_state,
+                s.max_small_field_exponentiation_steps,
+                s.max_small_field_read_write_rows
             );
             BOOST_CHECK(result);
         }

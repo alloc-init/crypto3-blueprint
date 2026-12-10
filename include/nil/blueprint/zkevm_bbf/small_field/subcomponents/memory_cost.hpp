@@ -31,7 +31,6 @@
 #include "nil/blueprint/zkevm_bbf/types/zkevm_word.hpp"
 
 namespace nil::blueprint::bbf::zkevm_small_field {
-
     template<typename FieldType, GenerationStage stage>
     class memory_cost : public generic_component<FieldType, stage> {
         using generic_component<FieldType, stage>::allocate;
@@ -47,11 +46,11 @@ namespace nil::blueprint::bbf::zkevm_small_field {
         constexpr static const value_type two_18 = 262144;
         constexpr static const value_type two_23 = 8388608;
 
-      public:
+    public:
         using typename generic_component<FieldType, stage>::TYPE;
         using typename generic_component<FieldType, stage>::context_type;
 
-      public:
+    public:
         // Output expressions (not assigned)
         TYPE cost;
 
@@ -62,13 +61,12 @@ namespace nil::blueprint::bbf::zkevm_small_field {
         // context should be 16-bit range-checked
         // mem_words-- range-checked memory size in words
         memory_cost(context_type &context_object, TYPE mem_words)
-            : generic_component<FieldType, stage>(context_object, false)
-        {
+            : generic_component<FieldType, stage>(context_object, false) {
             constexpr std::size_t hi_chunk_bound = (MAX_ZKEVM_MEMORY_SIZE / 32 / 512) - 1;
 
             // Assigned cells
-            TYPE low, diff_low;     // memory_words % 512                   < 512
-            TYPE high;   // memory_words / 512                   < MAX_ZKEVM_MEMORY_SIZE / 32 / 512 = 256
+            TYPE low, diff_low; // memory_words % 512                   < 512
+            TYPE high; // memory_words / 512                   < MAX_ZKEVM_MEMORY_SIZE / 32 / 512 = 256
             TYPE q, r;
             TYPE diff_r;
 
@@ -92,7 +90,7 @@ namespace nil::blueprint::bbf::zkevm_small_field {
             constrain(r + diff_r - 511);
             constrain(low * low - q * 512 - r);
             constrain(mem_words - low - high * 512);
-            cost = 3 * mem_words + (q + 2 * high * low  +  high * high * 512 );
+            cost = 3 * mem_words + (q + 2 * high * low + high * high * 512);
         };
     };
-}  // namespace nil::blueprint::bbf::zkevm_small_field
+} // namespace nil::blueprint::bbf::zkevm_small_field

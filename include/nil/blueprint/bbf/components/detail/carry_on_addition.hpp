@@ -36,21 +36,20 @@ namespace nil {
     namespace blueprint {
         namespace bbf {
             namespace components {
-
                 template<typename FieldType, GenerationStage stage>
                 class carry_on_addition : public generic_component<FieldType, stage> {
                     using generic_component<FieldType, stage>::allocate;
                     using generic_component<FieldType, stage>::copy_constrain;
                     using generic_component<FieldType, stage>::constrain;
 
-                  public:
+                public:
                     using typename generic_component<FieldType, stage>::TYPE;
                     using typename generic_component<FieldType, stage>::context_type;
                     using typename generic_component<FieldType, stage>::table_params;
 
                     struct input_type {
-                      std::vector<TYPE> x;
-                      std::vector<TYPE> y;
+                        std::vector<TYPE> x;
+                        std::vector<TYPE> y;
                     };
 
                     std::vector<TYPE> r;
@@ -66,8 +65,8 @@ namespace nil {
                     }
 
                     static void allocate_public_inputs(
-                            context_type &ctx, input_type &input,
-                            std::size_t num_chunks, std::size_t bit_size_chunk) {
+                        context_type &ctx, input_type &input,
+                        std::size_t num_chunks, std::size_t bit_size_chunk) {
                         AllocatePublicInputChunks allocate_chunks(ctx, num_chunks);
 
                         std::size_t row = 0;
@@ -118,10 +117,9 @@ namespace nil {
                         c = C[num_chunks - 1];
                     }
                 };
+            } // namespace components
+        } // namespace bbf
+    } // namespace blueprint
+} // namespace nil
 
-            }  // namespace components
-        }  // namespace bbf
-    }  // namespace blueprint
-}  // namespace nil
-
-#endif  // CRYPTO3_BBF_COMPONENTS_CARRY_ON_ADDITION_HPP
+#endif // CRYPTO3_BBF_COMPONENTS_CARRY_ON_ADDITION_HPP

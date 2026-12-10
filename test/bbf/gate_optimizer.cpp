@@ -24,6 +24,8 @@
 
 #define BOOST_TEST_MODULE blueprint_plonk_bbf_gates_optimizier_test
 
+#include <set>
+
 #include <boost/test/unit_test.hpp>
 
 #include <nil/crypto3/algebra/curves/pallas.hpp>
@@ -221,6 +223,16 @@ BOOST_AUTO_TEST_CASE(blueprint_plonk_bbf_gates_optimizer_lookup_selector_larger_
 
     // And we have just 2 groups inside, [c2, c4, c6] and [c3, c5, c7].
     BOOST_CHECK_EQUAL(gates.grouped_lookups["Squares Table"].size(), 2);
+    for (const auto &[group_id, group] : gates.grouped_lookups.at("Squares Table")) {
+        std::set<std::size_t> active_rows;
+        for (const auto &[rows, selector] : gates.selectors_) {
+            if (group.contains(selector)) {
+                for (auto row : rows) {
+                    BOOST_CHECK(active_rows.insert(row).second);
+                }
+            }
+        }
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

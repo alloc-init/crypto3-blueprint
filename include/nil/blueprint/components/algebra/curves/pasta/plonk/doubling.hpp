@@ -35,7 +35,6 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace components {
-
                 template<typename ArithmetizationType, typename CurveType, std::size_t... WireIndexes>
                 class element_g1_doubling;
 
@@ -47,13 +46,12 @@ namespace nil {
                          std::size_t W3,
                          std::size_t W6>
                 class element_g1_doubling<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                                          CurveType,
-                                          W0,
-                                          W1,
-                                          W2,
-                                          W3,
-                                          W6> : public component<BlueprintFieldType> {
-
+                            CurveType,
+                            W0,
+                            W1,
+                            W2,
+                            W3,
+                            W6> : public component<BlueprintFieldType> {
                     typedef snark::plonk_constraint_system<BlueprintFieldType> arithmetization_type;
                     typedef blueprint<arithmetization_type> blueprint_type;
 
@@ -90,13 +88,12 @@ namespace nil {
                         bp.val(W1, i) = P1.Y;
                         bp.val(W2, i) = P2.X;
                         bp.val(W3, i) = P2.Y;
-                        bp.val(W6, i) = ? ;
+                        bp.val(W6, i) =  ?;
                     }
                 };
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_DOUBLING_COMPONENT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_DOUBLING_COMPONENT_HPP

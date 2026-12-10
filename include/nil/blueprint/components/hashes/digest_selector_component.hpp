@@ -35,7 +35,6 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace components {
-
                 template<typename FieldType>
                 class digest_selector_component : public component<FieldType> {
                 public:
@@ -50,8 +49,7 @@ namespace nil {
                                               const digest_variable<FieldType> &input,
                                               const detail::blueprint_linear_combination<FieldType> &is_right,
                                               const digest_variable<FieldType> &left,
-                                              const digest_variable<FieldType> &right) :
-                        component<FieldType>(bp),
+                                              const digest_variable<FieldType> &right) : component<FieldType>(bp),
                         digest_size(digest_size), input(input), is_right(is_right), left(left), right(right) {
                     }
 
@@ -65,11 +63,12 @@ namespace nil {
                                 is_right, right.bits[i] - left.bits[i], input.bits[i] - left.bits[i]));
                         }
                     }
+
                     void generate_assignments() {
                         is_right.evaluate(this->bp);
 
                         assert(this->bp.lc_val(is_right) == FieldType::value_type::one() ||
-                               this->bp.lc_val(is_right) == FieldType::value_type::zero());
+                            this->bp.lc_val(is_right) == FieldType::value_type::zero());
                         if (this->bp.lc_val(is_right) == FieldType::value_type::one()) {
                             for (std::size_t i = 0; i < digest_size; ++i) {
                                 this->bp.val(right.bits[i]) = this->bp.val(input.bits[i]);
@@ -81,9 +80,9 @@ namespace nil {
                         }
                     }
                 };
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_DIGEST_SELECTOR_COMPONENT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_DIGEST_SELECTOR_COMPONENT_HPP

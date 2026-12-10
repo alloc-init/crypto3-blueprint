@@ -46,22 +46,20 @@
 
 namespace nil {
     namespace blueprint {
-
         struct satisfiability_check_options {
             bool verbose{false};
             size_t thread_pool_size{2 * std::max(boost::thread::hardware_concurrency(), 1u)};
             size_t split_per_thread{16};
-            const std::map<uint32_t, std::vector<std::string>>* constraint_names{nullptr}; // non-owning
+            const std::map<uint32_t, std::vector<std::string>> *constraint_names{nullptr}; // non-owning
         };
 
-        template <typename FieldType>
+        template<typename FieldType>
         class satisfiability_checker {
-
-        using Column = crypto3::zk::snark::plonk_column<FieldType>;
+            using Column = crypto3::zk::snark::plonk_column<FieldType>;
 
         public:
             static bool is_satisfied(
-                const circuit<crypto3::zk::snark::plonk_constraint_system<FieldType>>& bp,
+                const circuit<crypto3::zk::snark::plonk_constraint_system<FieldType>> &bp,
                 const crypto3::zk::snark::plonk_assignment_table<FieldType> &assignments,
                 const satisfiability_check_options &options = {}
             ) {
@@ -70,10 +68,11 @@ namespace nil {
             }
 
         private:
-            satisfiability_checker(const satisfiability_check_options &options) : options_(options) {}
+            satisfiability_checker(const satisfiability_check_options &options) : options_(options) {
+            }
 
             bool check_assignments(
-                const circuit<crypto3::zk::snark::plonk_constraint_system<FieldType>>& bp,
+                const circuit<crypto3::zk::snark::plonk_constraint_system<FieldType>> &bp,
                 const crypto3::zk::snark::plonk_assignment_table<FieldType> &assignments
             ) {
                 std::set<uint32_t> used_gates;
@@ -108,46 +107,54 @@ namespace nil {
 
                 const size_t selector_range_per_thread = std::max<size_t>(
                     100,
-                    selector_rows.size() / options_.thread_pool_size / options_.split_per_thread // not every batch takes the same time to process, so making it smaller
+                    selector_rows.size() / options_.thread_pool_size / options_.split_per_thread
+                    // not every batch takes the same time to process, so making it smaller
                 );
 
-                if (verbose) BOOST_LOG_TRIVIAL(info) << "Satisfiability check. Check" << std::endl;
+                if (verbose)
+                    BOOST_LOG_TRIVIAL(info) << "Satisfiability check. Check" << std::endl;
 
                 auto gate_check_fn = [
-                    &gates,
-                    &bp,
-                    &assignments,
-                    this,
-                    verbose
-                ] (std::size_t gate_idx, std::size_t start, std::size_t end) -> bool {
+                            &gates,
+                            &bp,
+                            &assignments,
+                            this,
+                            verbose
+                        ](std::size_t gate_idx, std::size_t start, std::size_t end) -> bool {
                     Column selector;
                     if (auto index = gates[gate_idx].selector_index;
-                            index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
+                        index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
                         selector = assignments.selector(index);
                     } else if (index == crypto3::zk::snark::PLONK_SPECIAL_SELECTOR_ALL_ROWS_SELECTED) {
                         selector.resize(assignments.rows_amount(), 1);
                     } else {
-                      assert(false);
+                        assert(false);
                     }
                     end = std::min(end, selector.size());
                     for (auto row = start; row < end; row++) {
                         if (selector[row].is_zero()) continue;
 
-                        for (std::size_t j = 0; !check_state_.interrupted && j < gates[gate_idx].constraints.size(); j++) {
+                        for (std::size_t j = 0; !failed_.load(std::memory_order_relaxed) && j < gates[gate_idx].constraints.size(); j
+                             ++) {
                             typename FieldType::value_type constraint_result =
-                                gates[gate_idx].constraints[j].evaluate(row, assignments);
+                                    gates[gate_idx].constraints[j].evaluate(row, assignments);
 
                             if (!constraint_result.is_zero()) {
-                                BOOST_LOG_TRIVIAL(error) << "Constraint " << j << " from gate " << gate_idx << " on row " << row
+                                BOOST_LOG_TRIVIAL(error) << "Constraint " << j << " from gate " << gate_idx <<
+ " on row " << row
                                     << " is not satisfied." << std::endl;
-                                BOOST_LOG_TRIVIAL(error) << "Constraint result: " << std::hex << constraint_result << std::dec << std::endl;
+                                BOOST_LOG_TRIVIAL(error) << "Constraint result: " << std::hex << constraint_result <<
+ std::dec << std::endl;
 
                                 std::string constraint_name;
                                 if (options_.constraint_names) {
-                                    constraint_name = options_.constraint_names->at(gates[gate_idx].selector_index).at(j);
+                                    constraint_name = options_.constraint_names->at(gates[gate_idx].selector_index).at(
+                                        j);
                                 }
-                                BOOST_LOG_TRIVIAL(error) << "Offending constraint name: " << constraint_name << std::endl;
-                                BOOST_LOG_TRIVIAL(error) << "Offending contraint: " << gates[gate_idx].constraints[j] << std::endl;
+                                BOOST_LOG_TRIVIAL(error) << "Offending constraint name: " << constraint_name <<
+ std::endl;
+                                BOOST_LOG_TRIVIAL(error) << "Offending contraint: " << gates[gate_idx].constraints[j] <<
+ std::endl;
 
                                 return false;
                             }
@@ -158,22 +165,22 @@ namespace nil {
                     return true;
                 };
 
-                for (const auto& i : used_gates) {
+                for (const auto &i: used_gates) {
                     Column selector;
                     if (auto index = gates[i].selector_index;
-                            index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
+                        index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
                         selector = assignments.selector(gates[i].selector_index);
                     } else if (index == crypto3::zk::snark::PLONK_SPECIAL_SELECTOR_ALL_ROWS_SELECTED) {
                         selector.resize(assignments.rows_amount(), 1);
                     } else {
-                      assert(false);
+                        assert(false);
                     }
 
                     // To use the attrs we have to create threads manually
                     boost::asio::thread_pool gate_pool(0);
                     std::vector<boost::thread> workers;
                     for (size_t i = 0; i < options_.thread_pool_size; ++i) {
-                        workers.emplace_back(worker_attrs, [&gate_pool] () {
+                        workers.emplace_back(worker_attrs, [&gate_pool]() {
                             gate_pool.attach();
                         });
                     }
@@ -183,19 +190,20 @@ namespace nil {
                         progress_printer_.Reset(selector);
                     }
 
-                    for (auto range_start = 0; range_start < selector.size(); range_start += selector_range_per_thread) {
-                        boost::asio::post(gate_pool, [=, &gate_check_fn, this] () {
+                    for (auto range_start = 0; range_start < selector.size();
+                         range_start += selector_range_per_thread) {
+                        boost::asio::post(gate_pool, [=, &gate_check_fn, this]() {
                             if (!gate_check_fn(i, range_start, range_start + selector_range_per_thread)) {
-                                check_state_.set_failed();
+                                failed_.store(true, std::memory_order_relaxed);
                             }
                         });
                     }
 
                     gate_pool.wait();
-                    for (auto &w : workers) w.join();
+                    for (auto &w: workers) w.join();
 
-                    if (!check_state_.result) {
-                        return check_state_.result;
+                    if (failed_.load(std::memory_order_relaxed)) {
+                        return false;
                     }
 
                     if (verbose) {
@@ -207,16 +215,21 @@ namespace nil {
                     BOOST_LOG_TRIVIAL(info) << "Gates checked. Check lookups" << std::endl;
                 }
 
+                // Finish lookup-library reservation on the calling thread.
+                const auto &dynamic_tables = bp.get_reserved_dynamic_tables();
+                const auto &fixed_tables = bp.get_reserved_tables();
                 auto lookup_check_fn = [
-                    &lookup_gates,
-                    &assignments,
-                    &bp,
-                    verbose,
-                    this
-                ](size_t gate_idx, size_t start, size_t end) -> bool {
+                            &lookup_gates,
+                            &assignments,
+                            &bp,
+                            &dynamic_tables,
+                            &fixed_tables,
+                            verbose,
+                            this
+                        ](size_t gate_idx, size_t start, size_t end) -> bool {
                     Column selector;
                     auto index = lookup_gates[gate_idx].tag_index;
-                    if ( index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
+                    if (index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
                         selector = assignments.selector(index);
                     } else if (index == crypto3::zk::snark::PLONK_SPECIAL_SELECTOR_ALL_ROWS_SELECTED) {
                         selector.resize(assignments.rows_amount(), 1);
@@ -228,20 +241,23 @@ namespace nil {
                     for (size_t row = start; row < end; ++row) {
                         if (selector[row].is_zero()) continue;
 
-                        for (std::size_t j = 0; !check_state_.interrupted && j < lookup_gates[gate_idx].constraints.size(); j++) {
-
+                        for (std::size_t j = 0; !failed_.load(std::memory_order_relaxed) && j < lookup_gates[gate_idx].constraints.
+                                                size(); j++) {
                             std::vector<typename FieldType::value_type> input_values;
                             input_values.reserve(lookup_gates[gate_idx].constraints[j].lookup_input.size());
-                            for (std::size_t k = 0; k < lookup_gates[gate_idx].constraints[j].lookup_input.size(); k++) {
-                                input_values.emplace_back(lookup_gates[gate_idx].constraints[j].lookup_input[k].evaluate(
-                                    row, assignments));
+                            for (std::size_t k = 0; k < lookup_gates[gate_idx].constraints[j].lookup_input.size(); k
+                                 ++) {
+                                input_values.emplace_back(
+                                    lookup_gates[gate_idx].constraints[j].lookup_input[k].evaluate(
+                                        row, assignments));
                             }
                             const auto table_name =
-                                bp.get_reserved_indices_right().at(lookup_gates[gate_idx].constraints[j].table_id);
+                                    bp.get_reserved_indices_right().at(lookup_gates[gate_idx].constraints[j].table_id);
 
                             try {
-                                if(bp.get_reserved_dynamic_tables().find(table_name) != bp.get_reserved_dynamic_tables().end() ) {
-                                    auto dynamic_table = fetch_dynamic_table(bp, assignments, table_name, lookup_gates[gate_idx].constraints[j].table_id);
+                                if (dynamic_tables.find(table_name) != dynamic_tables.end()) {
+                                    const auto &dynamic_table = fetch_dynamic_table(
+                                        bp, assignments, table_name, lookup_gates[gate_idx].constraints[j].table_id);
                                     if (dynamic_table.find(input_values) == dynamic_table.end()) {
                                         BOOST_LOG_TRIVIAL(error) << "Input values";
                                         std::stringstream ss;
@@ -250,20 +266,21 @@ namespace nil {
                                         }
                                         BOOST_LOG_TRIVIAL(error) << ss.str();
                                         BOOST_LOG_TRIVIAL(error) << std::endl;
-                                        BOOST_LOG_TRIVIAL(error) << "Constraint " << j << " from lookup gate " << gate_idx << " from table "
+                                        BOOST_LOG_TRIVIAL(error) << "Constraint " << j << " from lookup gate " <<
+ gate_idx << " from table "
                                             << table_name << " on row " << row << " is not satisfied."
                                             << std::endl;
                                         BOOST_LOG_TRIVIAL(error) << "Offending Lookup Constraint: " << std::endl;
                                         const auto &constraint = lookup_gates[gate_idx].constraints[j];
                                         BOOST_LOG_TRIVIAL(error) << "Table id: " << constraint.table_id << std::endl;
-                                        for (auto &lookup_input : constraint.lookup_input) {
+                                        for (auto &lookup_input: constraint.lookup_input) {
                                             BOOST_LOG_TRIVIAL(debug) << lookup_input;
                                         }
                                         // Please not comment it next time, it is really useful for circuits debugging
                                         BOOST_LOG_TRIVIAL(trace) << "Possible values: ";
-                                        for( const auto &row: dynamic_table ) {
+                                        for (const auto &row: dynamic_table) {
                                             std::stringstream ss;
-                                            for( const auto &value : row ) {
+                                            for (const auto &value: row) {
                                                 ss << std::hex << value << std::dec << " ";
                                             }
                                             BOOST_LOG_TRIVIAL(trace) << ss.str();
@@ -274,10 +291,12 @@ namespace nil {
                                     continue;
                                 }
                                 std::string main_table_name = table_name.substr(0, table_name.find("/"));
-                                std::string subtable_name = table_name.substr(table_name.find("/") + 1, table_name.size() - 1);
+                                std::string subtable_name = table_name.substr(
+                                    table_name.find("/") + 1, table_name.size() - 1);
 
-                                const auto &table = bp.get_reserved_tables().at(main_table_name)->get_table();
-                                const auto &subtable = bp.get_reserved_tables().at(main_table_name)->subtables.at(subtable_name);
+                                const auto &definition = fixed_tables.at(main_table_name);
+                                const auto &table = definition->get_table();
+                                const auto &subtable = definition->subtables.at(subtable_name);
 
                                 std::size_t columns_number = subtable.column_indices.size();
 
@@ -302,24 +321,26 @@ namespace nil {
                                     BOOST_LOG_TRIVIAL(error) << "Input values:";
                                     std::stringstream ss;
                                     for (std::size_t k = 0; k < input_values.size(); k++) {
-                                        ss << std::hex << input_values[k] << std::dec <<  " ";
+                                        ss << std::hex << input_values[k] << std::dec << " ";
                                     }
                                     BOOST_LOG_TRIVIAL(error) << ss.str();
                                     BOOST_LOG_TRIVIAL(error) << std::endl;
-                                    BOOST_LOG_TRIVIAL(error) << "Constraint " << j << " from lookup gate " << gate_idx << " from table "
+                                    BOOST_LOG_TRIVIAL(error) << "Constraint " << j << " from lookup gate " << gate_idx
+ << " from table "
                                         << table_name << " on row " << row << " is not satisfied."
                                         << std::endl;
                                     BOOST_LOG_TRIVIAL(error) << "Offending Lookup Constraint: " << std::endl;
                                     const auto &constraint = lookup_gates[gate_idx].constraints[j];
                                     BOOST_LOG_TRIVIAL(error) << "Table id: " << constraint.table_id << std::endl;
-                                    for (auto &lookup_input : constraint.lookup_input) {
+                                    for (auto &lookup_input: constraint.lookup_input) {
                                         BOOST_LOG_TRIVIAL(error) << lookup_input << std::endl;
                                     }
                                     return false;
                                 }
                             } catch (std::out_of_range &e) {
                                 BOOST_LOG_TRIVIAL(error) << "Lookup table " << table_name << " not found." << std::endl;
-                                BOOST_LOG_TRIVIAL(error) << "Table_id = " << lookup_gates[gate_idx].constraints[j].table_id << " table_name "
+                                BOOST_LOG_TRIVIAL(error) << "Table_id = " << lookup_gates[gate_idx].constraints[j].
+table_id << " table_name "
                                             << table_name << std::endl;
 
                                 return false;
@@ -331,10 +352,10 @@ namespace nil {
                     return true;
                 };
 
-                for (const auto& i : used_lookup_gates) {
+                for (const auto &i: used_lookup_gates) {
                     Column selector;
                     auto index = lookup_gates[i].tag_index;
-                    if ( index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
+                    if (index <= crypto3::zk::snark::PLONK_MAX_SELECTOR_ID) {
                         selector = assignments.selector(index);
                     } else if (index == crypto3::zk::snark::PLONK_SPECIAL_SELECTOR_ALL_ROWS_SELECTED) {
                         selector.resize(assignments.rows_amount(), 1);
@@ -346,7 +367,7 @@ namespace nil {
                     boost::asio::thread_pool lookup_pool(0);
                     std::vector<boost::thread> workers;
                     for (size_t i = 0; i < options_.thread_pool_size; ++i) {
-                        workers.emplace_back(worker_attrs, [&lookup_pool] () {
+                        workers.emplace_back(worker_attrs, [&lookup_pool]() {
                             lookup_pool.attach();
                         });
                     }
@@ -356,19 +377,20 @@ namespace nil {
                         progress_printer_.Reset(selector);
                     }
 
-                    for (auto range_start = 0; range_start < selector.size(); range_start += selector_range_per_thread) {
-                        boost::asio::post(lookup_pool, [=, &lookup_check_fn, this] () {
+                    for (auto range_start = 0; range_start < selector.size();
+                         range_start += selector_range_per_thread) {
+                        boost::asio::post(lookup_pool, [=, &lookup_check_fn, this]() {
                             if (!lookup_check_fn(i, range_start, range_start + selector_range_per_thread)) {
-                                check_state_.set_failed();
+                                failed_.store(true, std::memory_order_relaxed);
                             }
                         });
                     }
 
                     lookup_pool.wait();
-                    for (auto &w : workers) w.join();
+                    for (auto &w: workers) w.join();
 
-                    if (!check_state_.result) {
-                        return check_state_.result;
+                    if (failed_.load(std::memory_order_relaxed)) {
+                        return false;
                     }
 
                     if (verbose) {
@@ -376,7 +398,7 @@ namespace nil {
                     }
                 }
 
-                for (const auto& i : used_copy_constraints) {
+                for (const auto &i: used_copy_constraints) {
                     if (var_value(assignments, copy_constraints[i].first) !=
                         var_value(assignments, copy_constraints[i].second)) {
                         BOOST_LOG_TRIVIAL(error) << "Copy constraint number " << i << " is not satisfied."
@@ -391,27 +413,20 @@ namespace nil {
                 return true;
             }
 
-            std::set<std::vector<typename FieldType::value_type>>
+            const std::set<std::vector<typename FieldType::value_type>> &
             fetch_dynamic_table(
                 const circuit<crypto3::zk::snark::plonk_constraint_system<FieldType>> &bp,
                 const crypto3::zk::snark::plonk_assignment_table<FieldType> &assignments,
-                const std::string& table_name,
+                const std::string &table_name,
                 std::size_t table_id
             ) {
-                auto ret = used_dynamic_tables_.find(table_name);
-                if (ret != used_dynamic_tables_.end()) {
-                    return ret->second;
+                // Entries live until all workers join. std::map preserves references on insertion.
+                std::lock_guard<std::mutex> lock(used_dynamic_tables_mutex_);
+                auto entry = used_dynamic_tables_.find(table_name);
+                if (entry == used_dynamic_tables_.end()) {
+                    entry = used_dynamic_tables_.emplace(table_name, load_dynamic_lookup(bp, assignments, table_id)).first;
                 }
-
-                {
-                    std::lock_guard<std::mutex> lock(used_dynamic_tables_mutex_);
-                    ret = used_dynamic_tables_.find(table_name);
-                    if (ret != used_dynamic_tables_.end()) {
-                        return ret->second;
-                    }
-                    used_dynamic_tables_[table_name] = load_dynamic_lookup(bp, assignments, table_id);
-                    return used_dynamic_tables_[table_name];
-                }
+                return entry->second;
             };
 
             std::set<std::vector<typename FieldType::value_type>>
@@ -421,15 +436,15 @@ namespace nil {
                 std::size_t table_id
             ) {
                 std::set<std::vector<typename FieldType::value_type>> result;
-                auto &table = bp.lookup_tables()[table_id-1];
+                auto &table = bp.lookup_tables()[table_id - 1];
 
                 crypto3::zk::snark::plonk_column<FieldType> selector = assignments.selector(table.tag_index);
 
-                for( std::size_t selector_row = 0; selector_row < assignments.rows_amount(); selector_row++ ){
-                    if( selector_row < selector.size() && !selector[selector_row].is_zero() ){
-                        for( std::size_t op = 0; op < table.lookup_options.size(); op++){
+                for (std::size_t selector_row = 0; selector_row < assignments.rows_amount(); selector_row++) {
+                    if (selector_row < selector.size() && !selector[selector_row].is_zero()) {
+                        for (std::size_t op = 0; op < table.lookup_options.size(); op++) {
                             std::vector<typename FieldType::value_type> item(table.lookup_options[op].size());
-                            for( std::size_t i = 0; i < table.lookup_options[op].size(); i++){
+                            for (std::size_t i = 0; i < table.lookup_options[op].size(); i++) {
                                 crypto3::zk::snark::plonk_constraint<FieldType> expr = table.lookup_options[op][i];;
                                 item[i] = expr.evaluate(selector_row, assignments);
                             }
@@ -442,13 +457,13 @@ namespace nil {
 
         private:
             class progress_printer {
-                public:
+            public:
                 void Reset(const Column &c) {
                     total_ = 0;
                     processed_ = 0;
                     progress_ = 0;
 
-                    for (const auto &s : c)
+                    for (const auto &s: c)
                         if (!s.is_zero()) ++total_;
                 }
 
@@ -481,23 +496,13 @@ namespace nil {
                 std::mutex cout_mutex;
             };
 
-            struct check_state {
-                bool interrupted{false};
-                bool result{true};
-
-                void set_failed() {
-                    interrupted = true;
-                    result = false;
-                }
-            };
-
         private:
-            const satisfiability_check_options& options_;
+            const satisfiability_check_options &options_;
             std::mutex used_dynamic_tables_mutex_;
             std::map<std::string, std::set<std::vector<typename FieldType::value_type>>> used_dynamic_tables_;
             progress_printer progress_printer_;
-            check_state check_state_;
+            std::atomic_bool failed_{false};
         };
-    }    // namespace blueprint
-}    // namespace nil
-#endif    // CRYPTO3_BLUEPRINT_UTILS_PLONK_SATISFIABILITY_CHECK_HPP
+    } // namespace blueprint
+} // namespace nil
+#endif // CRYPTO3_BLUEPRINT_UTILS_PLONK_SATISFIABILITY_CHECK_HPP

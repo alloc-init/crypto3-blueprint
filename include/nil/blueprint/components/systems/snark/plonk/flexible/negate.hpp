@@ -46,8 +46,7 @@ namespace nil {
 
             template<typename BlueprintFieldType>
             class flexible_negate<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, BlueprintFieldType>
-                : public plonk_component<BlueprintFieldType> {
-
+                    : public plonk_component<BlueprintFieldType> {
             public:
                 using component_type = plonk_component<BlueprintFieldType>;
 
@@ -82,15 +81,15 @@ namespace nil {
                 constexpr static std::size_t get_rows_amount(std::size_t witness_amount,
                                                              std::size_t n) {
                     std::size_t cells = 2 * n;
-                    std::size_t one_row_cells = (witness_amount / 2)*2;
-                    return cells%one_row_cells == 0? cells/one_row_cells: cells/one_row_cells + 1;
+                    std::size_t one_row_cells = (witness_amount / 2) * 2;
+                    return cells % one_row_cells == 0 ? cells / one_row_cells : cells / one_row_cells + 1;
                 }
 
                 constexpr static const std::size_t gates_amount = 1;
                 const std::size_t rows_amount = get_rows_amount(this->witness_amount(), n);
 
                 struct input_type {
-	                std::vector<var> x; 
+                    std::vector<var> x;
 
                     std::vector<std::reference_wrapper<var>> all_vars() {
                         std::vector<std::reference_wrapper<var>> vars;
@@ -100,7 +99,7 @@ namespace nil {
                 };
 
                 struct result_type {
-		            std::vector<var> output; // the array with negated values
+                    std::vector<var> output; // the array with negated values
                     std::size_t n;
 
                     result_type(const flexible_negate &component, std::size_t start_row_index) {
@@ -111,11 +110,11 @@ namespace nil {
                         output.reserve(n);
                         std::size_t cur = 0;
                         for (std::size_t row = 0; row < rows_amount; row++) {
-                            if( cur >= n ) break;
-                            for(std::size_t block = 0; block < witness_amount / 2; block++, cur++ ){
-                                if( cur >= n ) break;
+                            if (cur >= n) break;
+                            for (std::size_t block = 0; block < witness_amount / 2; block++, cur++) {
+                                if (cur >= n) break;
                                 output.emplace_back(
-                                    var(component.W(2*block + 1), start_row_index + row, false)
+                                    var(component.W(2 * block + 1), start_row_index + row, false)
                                 );
                             }
                         }
@@ -130,42 +129,43 @@ namespace nil {
                 };
 
                 template<typename ContainerType>
-                explicit flexible_negate(ContainerType witness, std::size_t _n) :
-                    component_type(witness, {}, {}, get_manifest()),
-                    n(_n) {};
+                explicit flexible_negate(ContainerType witness, std::size_t _n) : component_type(witness, {}, {},
+                        get_manifest()),
+                    n(_n) {
+                };
 
                 template<typename WitnessContainerType, typename ConstantContainerType,
                          typename PublicInputContainerType>
                 flexible_negate(WitnessContainerType witness, ConstantContainerType constant,
-                         PublicInputContainerType public_input, std::size_t _n) :
-                    component_type(witness, constant, public_input, get_manifest()),
-                    n(_n) {};
+                                PublicInputContainerType public_input, std::size_t _n) : component_type(
+                        witness, constant, public_input, get_manifest()),
+                    n(_n) {
+                };
 
                 flexible_negate(
                     std::initializer_list<typename component_type::witness_container_type::value_type> witnesses,
                     std::initializer_list<typename component_type::constant_container_type::value_type>
-                        constants,
+                    constants,
                     std::initializer_list<typename component_type::public_input_container_type::value_type>
-                        public_inputs,
-                    std::size_t _n) :
-                    component_type(witnesses, constants, public_inputs, get_manifest()),
-                    n(_n) {};
+                    public_inputs,
+                    std::size_t _n) : component_type(witnesses, constants, public_inputs, get_manifest()),
+                                      n(_n) {
+                };
             };
 
             template<typename BlueprintFieldType>
             using plonk_flexible_negate =
-                flexible_negate<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
-                               BlueprintFieldType>;
+            flexible_negate<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>,
+                BlueprintFieldType>;
 
             template<typename BlueprintFieldType>
             typename plonk_flexible_negate<BlueprintFieldType>::result_type generate_assignments(
                 const plonk_flexible_negate<BlueprintFieldType> &component,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_negate<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::uint32_t start_row_index) {
-
                 using component_type = plonk_flexible_negate<BlueprintFieldType>;
                 using value_type = typename BlueprintFieldType::value_type;
 
@@ -176,34 +176,33 @@ namespace nil {
 
                 std::size_t cur = 0;
                 for (std::size_t row = 0; row < rows_amount; row++) {
-                    for (std::size_t block = 0; block < witness_amount/2; block++, cur++) {
+                    for (std::size_t block = 0; block < witness_amount / 2; block++, cur++) {
                         if (cur < n) {
                             value_type x = var_value(assignment, instance_input.x[cur]);
-                            value_type neg_x = - var_value(assignment, instance_input.x[cur]);
-                            assignment.witness(component.W(block*2), start_row_index + row) = x;
-                            assignment.witness(component.W(block*2 + 1), start_row_index + row) = neg_x;
+                            value_type neg_x = -var_value(assignment, instance_input.x[cur]);
+                            assignment.witness(component.W(block * 2), start_row_index + row) = x;
+                            assignment.witness(component.W(block * 2 + 1), start_row_index + row) = neg_x;
                         } else {
-                            assignment.witness(component.W(block*2), start_row_index + row) = 0;
-                            assignment.witness(component.W(block*2 + 1), start_row_index + row) = 0;
+                            assignment.witness(component.W(block * 2), start_row_index + row) = 0;
+                            assignment.witness(component.W(block * 2 + 1), start_row_index + row) = 0;
                         }
                     }
-                    for( std::size_t i = (witness_amount/2)*2; i <witness_amount; i++ ){
+                    for (std::size_t i = (witness_amount / 2) * 2; i < witness_amount; i++) {
                         assignment.witness(component.W(i), start_row_index + row) = 0;
                     }
                 }
 
                 return typename component_type::result_type(component, start_row_index);
-	        }
+            }
 
             template<typename BlueprintFieldType>
             std::size_t generate_gates(
                 const plonk_flexible_negate<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_negate<BlueprintFieldType>::input_type
-                    &instance_input) {
-
+                &instance_input) {
                 using component_type = plonk_flexible_negate<BlueprintFieldType>;
                 using var = typename component_type::var;
                 using constraint_type = crypto3::zk::snark::plonk_constraint<BlueprintFieldType>;
@@ -214,9 +213,9 @@ namespace nil {
                 constraints.reserve(component.n);
                 var t = var(component.W(0), 0, true);
                 const std::size_t witness_amount = component.witness_amount();
-                for( std::size_t block = 0; block < witness_amount/2; block++ ) {
+                for (std::size_t block = 0; block < witness_amount / 2; block++) {
                     var input_var = var(component.W(block * 2), 0, true),
-                        output_var = var(component.W(block * 2 + 1), 0, true);
+                            output_var = var(component.W(block * 2 + 1), 0, true);
 
                     constraints.emplace_back(input_var + output_var);
                 }
@@ -229,11 +228,10 @@ namespace nil {
                 const plonk_flexible_negate<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_negate<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using component_type = plonk_flexible_negate<BlueprintFieldType>;
                 using var = typename component_type::var;
 
@@ -244,11 +242,11 @@ namespace nil {
 
                 std::size_t cur = 0;
                 for (std::size_t row = 0; row < rows_amount; row++) {
-                    if(cur >= n) break;
-                    for (std::size_t block = 0; block < witness_amount/2; block++, cur++) {
-                        if(cur >= n) break;
+                    if (cur >= n) break;
+                    for (std::size_t block = 0; block < witness_amount / 2; block++, cur++) {
+                        if (cur >= n) break;
                         bp.add_copy_constraint(
-                            {instance_input.x[cur], var(component.W(2*block), start_row_index + row, false)});
+                            {instance_input.x[cur], var(component.W(2 * block), start_row_index + row, false)});
                     }
                 }
             }
@@ -258,11 +256,10 @@ namespace nil {
                 const plonk_flexible_negate<BlueprintFieldType> &component,
                 circuit<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>> &bp,
                 assignment<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>>
-                    &assignment,
+                &assignment,
                 const typename plonk_flexible_negate<BlueprintFieldType>::input_type
-                    &instance_input,
+                &instance_input,
                 const std::size_t start_row_index) {
-
                 using component_type = plonk_flexible_negate<BlueprintFieldType>;
 
                 std::size_t selector_index = generate_gates(component, bp, assignment, instance_input);
@@ -272,8 +269,8 @@ namespace nil {
 
                 return typename component_type::result_type(component, start_row_index);
             }
-        }    // namespace components
-    }        // namespace blueprint
-}    // namespace nil
+        } // namespace components
+    } // namespace blueprint
+} // namespace nil
 
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FLEXIBLE_NEGATE_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_FLEXIBLE_NEGATE_HPP

@@ -37,25 +37,24 @@ namespace nil {
     namespace crypto3 {
         namespace blueprint {
             namespace components {
-
                 template<typename ArithmetizationType, typename CurveType, std::size_t... WireIndexes>
                 class element_g1_tripling;
 
                 template<typename BlueprintFieldType, typename CurveType, std::size_t W0, std::size_t W1,
                          std::size_t W2, std::size_t W3, std::size_t W4, std::size_t W5, std::size_t W6, std::size_t W7>
-                class element_g1_tripling<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, CurveType, W0, W1, W2, W3,
-                                          W4, W5, W6, W7> : public component<BlueprintFieldType> {
-
+                class element_g1_tripling<crypto3::zk::snark::plonk_constraint_system<BlueprintFieldType>, CurveType, W0
+                            , W1, W2, W3,
+                            W4, W5, W6, W7> : public component<BlueprintFieldType> {
                     typedef snark::plonk_constraint_system<BlueprintFieldType> arithmetization_type;
                     typedef blueprint<arithmetization_type> blueprint_type;
 
                     element_g1_doubling_plonk<arithmetization_type, CurveType, W0, W1, W2, W3, W6> doubling_component;
                     element_g1_addition_plonk<arithmetization_type, CurveType, W0, W1, W2, W3, W4, W5, W7>
-                        addition_component;
+                    addition_component;
 
                 public:
-                    element_g1_tripling(blueprint_type &bp) :
-                        component<FieldType>(bp), doubling_component(bp), addition_component(bp) {
+                    element_g1_tripling(blueprint_type &bp) : component<FieldType>(bp), doubling_component(bp),
+                                                              addition_component(bp) {
                     }
 
                     void generate_gates() {
@@ -72,10 +71,9 @@ namespace nil {
                         addition_component.generate_assignments(P1.doubled(), P1, P2);
                     }
                 };
+            } // namespace components
+        } // namespace blueprint
+    } // namespace crypto3
+} // namespace nil
 
-            }    // namespace components
-        }        // namespace blueprint
-    }            // namespace crypto3
-}    // namespace nil
-
-#endif    // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_TRIPLING_COMPONENT_HPP
+#endif // CRYPTO3_BLUEPRINT_COMPONENTS_PLONK_CURVE_ELEMENT_TRIPLING_COMPONENT_HPP
